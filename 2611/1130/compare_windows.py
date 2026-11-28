@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
 R=Path(__file__).resolve().parent
 old=R.parent/'261124/three_trial_bode_sign_checked';new=R/'analysis_three_cycles_0p5'
 a=pd.read_csv(old/'phase_difference_com_minus_head.csv');b=pd.read_csv(new/'phase_difference_com_minus_head.csv')
@@ -23,7 +24,9 @@ for k,(s,n) in enumerate([('seguchi','瀬口'),('otsubo','大坪'),('takato','�
   x=g0[mask(g0)].merge(g1[mask(g1)],on='frequency_hz',suffixes=('_old','_new'))
   axes[k,1].semilogx(x.frequency_hz,x.gain_db_new-x.gain_db_old,'o-',label=label,color=col)
  axes[k,1].set(title=n+'  ゲインの変化 3周期−4周期',ylabel='ゲイン変化 [dB]');axes[k,1].axhline(0,color='gray',lw=.6)
- for ax in axes[k]:ax.grid(which='both',alpha=.25);ax.legend(fontsize=8);ax.set_xlabel('周波数 [Hz]')
+ for ax in axes[k]:
+  ax.grid(which='both',alpha=.25);ax.legend(fontsize=8);ax.set_xlabel('周波数 [Hz]');ax.set_xlim(.05,.5)
+  ax.xaxis.set_major_locator(FixedLocator([.05,.1,.2,.3,.5]));ax.xaxis.set_major_formatter(FuncFormatter(lambda x,pos:f'{x:g}'));ax.xaxis.set_minor_formatter(NullFormatter())
  print(s,'median phase change',round(abs(block.phase_change_deg).median(),1),'points >30 deg',sum(abs(block.phase_change_deg)>30))
 fig.suptitle('1周期目の除外による解析区間への依存性',fontsize=15)
 fig.savefig(R/'figures/window_comparison.png',dpi=160)

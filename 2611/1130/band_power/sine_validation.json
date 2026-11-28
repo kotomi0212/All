@@ -1,0 +1,11 @@
+{
+  "amplitude": 0.007,
+  "frequency_hz": 0.2,
+  "duration_s": 60.0,
+  "integration_lower_hz": 0.1,
+  "integration_upper_hz": 0.3,
+  "expected_power": 2.4500000000000003e-05,
+  "measured_power": 2.4499945028949762e-05,
+  "relative_error": 2.2437163363919765e-06,
+  "parseval_relative_error": 1.1102230246251565e-16
+}

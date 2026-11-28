@@ -5,6 +5,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
 
 OUT=Path(__file__).resolve().parent/'three_trial_bode_sign_checked'
 import argparse
@@ -13,6 +14,7 @@ if args.output:OUT=args.output.resolve()
 import json
 window=json.loads((OUT/'method.json').read_text(encoding='utf-8'))['window_s']
 d=pd.read_csv(OUT/'frequency_responses.csv')
+d=d[d.frequency_hz<=.5]
 plt.rcParams.update({'font.family':'Yu Gothic','font.size':10,'axes.unicode_minus':False})
 orders=['変位','速度','加速度']
 rows=[]
@@ -37,6 +39,8 @@ for subject,name in [('seguchi','瀬口'),('otsubo','大坪'),('takato','たか�
                 assert np.allclose(np.angle(np.exp(1j*np.deg2rad(delta-reference))),0,atol=1e-9)
             ax.set_title(f'刺激{orders[i]} → {orders[j]}')
             ax.set_ylim(-195,195);ax.set_yticks([-180,-90,0,90,180]);ax.grid(which='both',alpha=.25)
+            ax.set_xlim(.05,.5);ax.xaxis.set_major_locator(FixedLocator([.05,.1,.2,.3,.5]))
+            ax.xaxis.set_major_formatter(FuncFormatter(lambda x,pos:f'{x:g}'));ax.xaxis.set_minor_formatter(NullFormatter())
             if i==0:ax.set_ylabel('位相 [deg]')
             if j==2:ax.set_xlabel('周波数 [Hz]')
     axes[0,0].legend(ncol=2,fontsize=9)

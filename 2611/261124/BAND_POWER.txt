@@ -1,0 +1,57 @@
+FFT帯域パワー解析
+
+実行例（All/2611 から）
+  python 261124/analyze_band_power.py --config 261124/band_power_config.json
+
+既存のボード解析と trial_signals.py の前処理を共有する。
+頭部は既存の暫定重力補正済み加速度 tau=30 s、COMは符号・原点補正済み推定位置。
+回帰前の時系列を使い、平均と直線トレンドのみを除く。入力で割らない。
+10励起成分を除去した残差・回帰で再構成した時系列は使わない。
+頭部変位用の低域除去・1 Hzローパスは、この頭部加速度には適用されていない。
+
+主区間 [30,90) s。刺激の同一振幅コア [10,90) s 内で、頭部・COM・元のセンサ時刻が
+ともに連続な最長区間が60秒より長ければ、別フォルダに追加する。
+現在の3試行は [10,90) s の80秒版を追加できる。0-10秒・90-100秒のランプは含めない。
+元サンプル間隔の1.5倍を超える穴や非有限値をまたぐ補間はしない。
+微小な時計ずれは刺激経過時間に対応づけ、100 Hz等間隔へ線形補間する。
+
+周期Hann窓 w[n]=0.5-0.5*cos(2*pi*n/N)
+z[n] = mean/linear-trend removed time series
+P_two[k] = |FFT(w*z, n_fft)[k]|^2 / (fs * sum(w^2))
+片側PSDではDCと、存在する場合のNyquist以外を2倍する。
+P_head の単位: (m/s^2)^2/Hz。P_COM の単位: m^2/Hz。
+band_power = integral_{center-width/2}^{center+width/2} P(f) df
+band_RMS = sqrt(band_power)。頭部の単位m/s^2、COMの単位m。
+積分は区分線形補間したPSDの台形積分。各帯域境界も明示的に補間する。
+既定は中心0.01-0.50 Hzを0.01刻み、幅0.01 Hz（中心0.50の上端は0.505 Hz）。
+
+band_power_config.json で中心範囲・刻み・幅・fs・ゼロ埋め倍率・欠損判定を変更可能。
+例: python 261124/analyze_band_power.py --config MY_CONFIG.json --output NEW_FOLDER
+設定は出力先config.jsonにも保存する。
+
+N/fs=T、ゼロ埋め前の間隔df=fs/N=1/T、表示/積分点間隔はfs/n_fft。
+Hannの等価雑音帯域ENBW=fs*sum(w^2)/(sum(w))^2=1.5/Tも記録する。
+60秒版はdf=0.016667 Hz、ENBW=0.025 Hz。
+80秒版はdf=0.0125 Hz、ENBW=0.01875 Hz。
+0.01 Hzの出力帯域は集計用の区切りで、独立した分解能ではない。
+ゼロ埋めによって分解能が向上したとは解釈しない。
+
+出力（既定1130/band_power）
+  all_band_powers.csv: 全試行・信号・区間の帯域パワーとRMS、単位・区間・fs・df・ENBW
+  window_summary.csv: 全帯域離散PSD積分と窓重み付き平均二乗などの監査値
+  source_audit.json: 入力ファイルとSHA256
+  sine_validation.json: 既知振幅正弦波の A^2/2 と積分値の比較
+  試行/区間/*_bands.csv: 各信号の帯域結果
+  試行/区間/*_psd.csv: 0からNyquistまでの元の片側PSD
+  試行/区間/time_series_before_regression.csv: 等間隔化後と平均・トレンド除去後の時系列
+  試行/区間/metadata.json: 窓・再標本化・連続区間・設定
+  試行/区間/psd_and_band_power.png: 頭部/COMの全PSD、拡大PSD、帯域パワー棒グラフ
+
+注意: 頭部加速度とCOM変位は異なる物理量なので、パワーの絶対値を相互比較しない。
+同じ信号内の分布や区間差を見る。80秒版は1周期目を含むため、60秒版との差には
+記録長だけでなく時間依存性も含まれる。長い区間でも定常性を保証しない。
+重力補正、身体係数、機器間遅延等の既存の前処理に関する仮定も引き継ぐ。
+
+テスト
+  cd 261124
+  python -m unittest test_band_power

@@ -1,0 +1,9 @@
+{
+  "center_min_hz": 0.01,
+  "center_max_hz": 0.5,
+  "center_step_hz": 0.01,
+  "band_width_hz": 0.01,
+  "sampling_hz": 100.0,
+  "zero_padding_factor": 16,
+  "gap_factor": 1.5
+}

@@ -1,0 +1,72 @@
+{
+  "trial": "20261124_otsubo_100s_multicosine10_equal_velocity_001",
+  "window_label": "longer_80s",
+  "analysis_interval_s": [
+    10.0,
+    90.0
+  ],
+  "signals": {
+    "head_acceleration": {
+      "samples": 8000,
+      "n_fft": 128000,
+      "sampling_hz": 100.0,
+      "duration_s": 80.0,
+      "unpadded_df_hz": 0.0125,
+      "fft_df_hz": 0.00078125,
+      "zero_padding_factor": 16,
+      "window": "periodic Hann",
+      "window_power_mean": 0.3750000000000001,
+      "hann_enbw_hz": 0.018750000000000006,
+      "full_psd_discrete_power": 0.0043912180515763705,
+      "window_weighted_mean_square": 0.004391218051576371,
+      "detrending": "mean and linear trend only; no excitation regression or notch removal",
+      "source_sampling_hz": 99.99515890385689,
+      "source_max_step_s": 0.010000484144683242,
+      "resampling": "linear to uniform stimulus-time grid; no interpolation across missing samples",
+      "psd_unit": "(m/s^2)^2/Hz",
+      "band_power_unit": "(m/s^2)^2",
+      "band_rms_unit": "m/s^2"
+    },
+    "com_displacement": {
+      "samples": 8000,
+      "n_fft": 128000,
+      "sampling_hz": 100.0,
+      "duration_s": 80.0,
+      "unpadded_df_hz": 0.0125,
+      "fft_df_hz": 0.00078125,
+      "zero_padding_factor": 16,
+      "window": "periodic Hann",
+      "window_power_mean": 0.3750000000000001,
+      "hann_enbw_hz": 0.018750000000000006,
+      "full_psd_discrete_power": 1.897785518830513e-05,
+      "window_weighted_mean_square": 1.897785518830513e-05,
+      "detrending": "mean and linear trend only; no excitation regression or notch removal",
+      "source_sampling_hz": 99.99515894657414,
+      "source_max_step_s": 0.010000484182683067,
+      "resampling": "linear to uniform stimulus-time grid; no interpolation across missing samples",
+      "psd_unit": "m^2/Hz",
+      "band_power_unit": "m^2",
+      "band_rms_unit": "m"
+    }
+  },
+  "band_config": {
+    "center_min_hz": 0.01,
+    "center_max_hz": 0.5,
+    "center_step_hz": 0.01,
+    "band_width_hz": 0.01,
+    "sampling_hz": 100.0,
+    "zero_padding_factor": 16,
+    "gap_factor": 1.5
+  },
+  "integration": "piecewise-linear trapezoidal integral with interpolated exact lower/upper band boundaries",
+  "same_stimulus_core_s": [
+    10,
+    90
+  ],
+  "continuous_common_intervals_s": [
+    [
+      10,
+      90
+    ]
+  ]
+}

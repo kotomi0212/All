@@ -4,6 +4,7 @@ import numpy as np
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
 
 ROOT=Path(__file__).resolve().parent
 SOURCE=ROOT/'analysis_three_cycles_0p5'
@@ -24,7 +25,9 @@ for r,(s,n) in enumerate([('seguchi','瀬口'),('otsubo','大坪'),('takato','�
         axes[r,1].semilogx(xx,yy,'o-',ms=4,color=col,label=label)
     axes[r,0].set_title(n+'  ゲイン');axes[r,0].set_ylabel('変位比 [dB]')
     axes[r,1].set_title(n+'  位相');axes[r,1].set_ylabel('位相 [deg]');axes[r,1].set_ylim(-195,195);axes[r,1].set_yticks([-180,-90,0,90,180])
-    for ax in axes[r]:ax.grid(which='both',alpha=.25)
+    for ax in axes[r]:
+        ax.grid(which='both',alpha=.25);ax.set_xlim(.05,.5)
+        ax.xaxis.set_major_locator(FixedLocator([.05,.1,.2,.3,.5]));ax.xaxis.set_major_formatter(FuncFormatter(lambda x,pos:f'{x:g}'));ax.xaxis.set_minor_formatter(NullFormatter())
 axes[0,0].legend(ncol=2,fontsize=9)
 for ax in axes[-1]:ax.set_xlabel('周波数 [Hz]')
 fig.savefig(OUT/'gain_phase_displacement.png',dpi=200);plt.close(fig)

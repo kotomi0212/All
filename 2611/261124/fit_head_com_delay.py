@@ -41,6 +41,7 @@ for row,(subject,name) in enumerate([('seguchi','瀬口'),('otsubo','大坪'),('
             profile.plot(grid,np.sqrt(scores),color=color,label=label)
             profile.scatter([tau],[rmse],color=color,zorder=4)
     ax.axhline(0,c='gray',lw=.7);ax.set(title=name,xlabel='周波数 [Hz]',ylabel='位相差 [deg]',ylim=(-195,195),yticks=[-180,-90,0,90,180])
+    if max(f)<=.5:ax.set_xlim(.05,.5);ax.set_xticks([.05,.1,.2,.3,.4,.5])
     ax.legend(fontsize=8,loc='best');ax.grid(alpha=.25)
     profile.axvline(0,c='gray',ls='--',lw=.8)
     profile.set(title=f'{name}：時間遅れを変えたときの当てはまり',xlabel='τ [s]：正＝COMが遅れる／負＝COMが先行',ylabel='円周上の位相誤差 RMSE [deg]',xlim=(-2,2))

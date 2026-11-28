@@ -6,6 +6,8 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, FuncFormatter, NullFormatter
+from trial_signals import load_trial
 
 SOURCE = Path(__file__).resolve().parents[2]/'research_sync'
 PRIOR = SOURCE/'results/equal_velocity_20261124'
@@ -16,6 +18,14 @@ SUBJECTS = ['seguchi','otsubo','takato']
 NAMES = ['瀬口','大坪','たかと']
 ORDERS = ['変位','速度','加速度']
 START,END=10.,90.
+
+def frequency_axis(ax):
+    upper=.5 if max(FREQ)<=.5 else max(FREQ)
+    ax.set_xlim(.05,upper)
+    if upper==.5:
+        ax.xaxis.set_major_locator(FixedLocator([.05,.1,.2,.3,.5]))
+        ax.xaxis.set_major_formatter(FuncFormatter(lambda x,pos:f'{x:g}'))
+        ax.xaxis.set_minor_formatter(NullFormatter())
 
 def amplitude(t,y):
     mask = np.isfinite(t)&np.isfinite(y)&(t>=START)&(t<END)
@@ -32,24 +42,11 @@ def main():
     plt.rcParams.update({'font.family':'Yu Gothic','font.size':9,'axes.unicode_minus':False})
     results={}; rows=[]; s=2j*np.pi*FREQ
     for subject in SUBJECTS:
-        folder=SOURCE/'recordings/saved'/f'20261124_{subject}_100s_multicosine10_equal_velocity_001'
-        q=pd.read_csv(folder/f'{folder.name}_quest.csv')
-        head=pd.read_csv(PRIOR/'gravity_correction'/f'{subject}_gravity_corrected.csv')
-        b=pd.read_csv(folder/f'{folder.name}_combalance.csv')
-        meta=json.loads((folder/f'{folder.name}_metadata.json').read_text(encoding='utf-8-sig'))
-        mass=meta['weight_estimate']['body_mass_kg'];height=meta['participant']['height_cm']/100
-        mb=.978*mass;lb=.513*height;jb=.0473*mass*height**2
-        coefficient=jb/(mb*lb)+.039*height+lb
-        origin_below=-float(meta['device_parameters']['FpAz0'])
-        # User confirms same facing as the right-heel-drop reference.
-        # OEM quiet/AP swaps X/Y force and moment channels without negation.
-        # Match standing_analysis.py: Ny_contact=Mx-origin_below*Fy.
-        com_position=(b.sensor_Mx_Nm-(origin_below+coefficient)*b.sensor_Fy_N)/(mb*9.80665)
-        elapsed=np.interp(b.pc_estimated_sample_time_s,q.pc_mapped_time_s,q.stimulus_elapsed_s,left=np.nan,right=np.nan)
+        trial=load_trial(subject);q=trial['quest']
         inputs=[amplitude(q.stimulus_elapsed_s,q[c]) for c in
                 ['ap_displacement_m','ap_velocity_m_s','ap_acceleration_m_s2']]
-        ha=amplitude(head.stimulus_elapsed_s,head.corrected_accel_tau30_m_s2)
-        cx=amplitude(elapsed,com_position)
+        ha=amplitude(*trial['signals']['head_acceleration'])
+        cx=amplitude(*trial['signals']['com_displacement'])
         for kind,outputs in [('head',[ha/s**2,ha/s,ha]),('com',[cx,s*cx,s**2*cx])]:
             for i,u in enumerate(inputs):
                 assert np.all(abs(u)>1e-9)
@@ -75,7 +72,8 @@ def main():
                 unit=['m','m/s','m/s²']
                 ag.set_ylabel(f'ゲイン [dB re 1 ({unit[j]})/({unit[i]})]')
                 ap.set_ylabel('位相 [deg]');ap.set_ylim(-190,190);ap.set_yticks([-180,-90,0,90,180])
-                for ax in (ag,ap):ax.grid(True,which='both',alpha=.25)
+                for ax in (ag,ap):
+                    ax.grid(True,which='both',alpha=.25);frequency_axis(ax)
         axes[0,0].legend(ncol=2)
         for ax in axes[-1]:ax.set_xlabel('周波数 [Hz]')
         fig.suptitle(f'2026/11/24 {name} | 頭部IMUとCOM推定の比較\n{START:g}–{END:g} s | 頭部：暫定重力補正 τ=30 s・COM：既存男性身体係数 | 位相：機器間遅延未校正',fontsize=13)
@@ -94,7 +92,8 @@ def main():
                 unit=['m','m/s','m/s²']
                 ag.set_ylabel(f'ゲイン [dB re 1 ({unit[j]})/({unit[i]})]')
                 ap.set_ylabel('位相 [deg]');ap.set_ylim(-190,190);ap.set_yticks([-180,-90,0,90,180])
-                for ax in (ag,ap):ax.grid(True,which='both',alpha=.25)
+                for ax in (ag,ap):
+                    ax.grid(True,which='both',alpha=.25);frequency_axis(ax)
         axes[0,0].legend(ncol=3)
         for ax in axes[-1]:ax.set_xlabel('周波数 [Hz]')
         fig.suptitle(f'2026/11/24 等速度マルチサイン 3試行 | {title}\n解析区間 {START:g}–{END:g} s・励起10周波数の同時最小二乗 | 線は測定点の接続',fontsize=14)
@@ -113,7 +112,7 @@ def main():
 
 if __name__=='__main__':
     import argparse
-    parser=argparse.ArgumentParser();parser.add_argument('--start',type=float,default=10);parser.add_argument('--end',type=float,default=90);parser.add_argument('--output',type=Path);parser.add_argument('--max-frequency',type=float,default=1.5)
+    parser=argparse.ArgumentParser();parser.add_argument('--start',type=float,default=10);parser.add_argument('--end',type=float,default=90);parser.add_argument('--output',type=Path);parser.add_argument('--max-frequency',type=float,default=.5)
     args=parser.parse_args();START,END=args.start,args.end
     assert END>START and (END-START)>=20 and abs((END-START)/20-round((END-START)/20))<1e-8
     if args.output:OUT=args.output.resolve()

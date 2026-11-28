@@ -1,0 +1,74 @@
+[
+  {
+    "trial": "20261124_seguchi_100s_multicosine10_equal_velocity_001",
+    "kind": "quest",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261124_seguchi_100s_multicosine10_equal_velocity_001\\20261124_seguchi_100s_multicosine10_equal_velocity_001_quest.csv",
+    "sha256": "5f585c2b38be2dbd4d8c001d09093d432fc4829caadfb6d03cb8ae4f7cbba6c6"
+  },
+  {
+    "trial": "20261124_seguchi_100s_multicosine10_equal_velocity_001",
+    "kind": "force",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261124_seguchi_100s_multicosine10_equal_velocity_001\\20261124_seguchi_100s_multicosine10_equal_velocity_001_combalance.csv",
+    "sha256": "b6c168195f9b9308dcb7b3c2be42622a33b3975654d4935c106b573854beec9d"
+  },
+  {
+    "trial": "20261124_seguchi_100s_multicosine10_equal_velocity_001",
+    "kind": "metadata",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261124_seguchi_100s_multicosine10_equal_velocity_001\\20261124_seguchi_100s_multicosine10_equal_velocity_001_metadata.json",
+    "sha256": "ec7b50dcf4359a618dadbb5f1b6aaac686902ee244a9c6c0ff3eb561cd184775"
+  },
+  {
+    "trial": "20261124_seguchi_100s_multicosine10_equal_velocity_001",
+    "kind": "head",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\results\\equal_velocity_20261124\\gravity_correction\\seguchi_gravity_corrected.csv",
+    "sha256": "4f42336740c55acfdf64b3d45d9efbbbc7f38edabaf15278f0ea512b941411d6"
+  },
+  {
+    "trial": "20261124_otsubo_100s_multicosine10_equal_velocity_001",
+    "kind": "quest",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261124_otsubo_100s_multicosine10_equal_velocity_001\\20261124_otsubo_100s_multicosine10_equal_velocity_001_quest.csv",
+    "sha256": "33e622b75afec725b6a80b40de9bbff37caded35f07e30cd5c65dc44bff0c6db"
+  },
+  {
+    "trial": "20261124_otsubo_100s_multicosine10_equal_velocity_001",
+    "kind": "force",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261124_otsubo_100s_multicosine10_equal_velocity_001\\20261124_otsubo_100s_multicosine10_equal_velocity_001_combalance.csv",
+    "sha256": "34c31d9b633a654799b59c7fb91a53c6abf8acfa4b3ca7fe2272aebb303fe12e"
+  },
+  {
+    "trial": "20261124_otsubo_100s_multicosine10_equal_velocity_001",
+    "kind": "metadata",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261124_otsubo_100s_multicosine10_equal_velocity_001\\20261124_otsubo_100s_multicosine10_equal_velocity_001_metadata.json",
+    "sha256": "8650fe77ac8e3275b6339a57fc18ccb3722c6f484c94a1686d57e2f82425285d"
+  },
+  {
+    "trial": "20261124_otsubo_100s_multicosine10_equal_velocity_001",
+    "kind": "head",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\results\\equal_velocity_20261124\\gravity_correction\\otsubo_gravity_corrected.csv",
+    "sha256": "f2b92ab3456b8deddb209dc86b2246af3ae32cfda6f21683547620164dd44afb"
+  },
+  {
+    "trial": "20261124_takato_100s_multicosine10_equal_velocity_001",
+    "kind": "quest",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261124_takato_100s_multicosine10_equal_velocity_001\\20261124_takato_100s_multicosine10_equal_velocity_001_quest.csv",
+    "sha256": "d5f8ed7bb4f11812860302ae9af05793f21da903527b31439f29cfdf75a36afd"
+  },
+  {
+    "trial": "20261124_takato_100s_multicosine10_equal_velocity_001",
+    "kind": "force",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261124_takato_100s_multicosine10_equal_velocity_001\\20261124_takato_100s_multicosine10_equal_velocity_001_combalance.csv",
+    "sha256": "96cf6386bb82223f2be88a40fb1c9d703c475e380e7a82d96fd868ab5b41c05d"
+  },
+  {
+    "trial": "20261124_takato_100s_multicosine10_equal_velocity_001",
+    "kind": "metadata",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261124_takato_100s_multicosine10_equal_velocity_001\\20261124_takato_100s_multicosine10_equal_velocity_001_metadata.json",
+    "sha256": "46bed7674605f500a8c580542fc732380f33f5a91d660b324b1a0607938b6f67"
+  },
+  {
+    "trial": "20261124_takato_100s_multicosine10_equal_velocity_001",
+    "kind": "head",
+    "path": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\results\\equal_velocity_20261124\\gravity_correction\\takato_gravity_corrected.csv",
+    "sha256": "1f638a9ea4c40bccb7b9f4e77e92e409a13e514a5c005c7ba2344629b4616896"
+  }
+]
