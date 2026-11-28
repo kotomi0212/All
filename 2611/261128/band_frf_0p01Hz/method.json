@@ -1,0 +1,14 @@
+{
+  "band_full_width_hz": 0.01,
+  "center_step_hz": 0.01,
+  "center_grid": "Multiples of 0.01 Hz; use only bands entirely inside each stimulus sweep range",
+  "interval": "0-100 s; common observed range only",
+  "resampling": "Linear interpolation to common 100 Hz grid without extrapolation",
+  "processing": "Mean removal and Hann window, no filtering, no gravity compensation, no zero padding",
+  "spectra": "Sxy=conj(X)*Y, Sxx=abs(X)^2. Integrate complex Sxy and real Sxx separately, then divide.",
+  "integration": "Piecewise-linear interpolation of original FFT spectra at exact band boundaries and trapezoidal integration",
+  "phase": "arg(H) in [-180,180] deg; negative means output lags stimulus. Lines broken across phase wrap.",
+  "head": "External IMU Z acceleration, +Z=AP positive per user. Not converted to displacement.",
+  "note": "Original FFT spacing approximately 0.01 Hz; Hann broadening remains. Band integration does not create independent finer resolution.",
+  "validation": "Synthetic gain 2 / phase +30 deg convention check passed; 12 trials x 2 outputs, finite values verified."
+}

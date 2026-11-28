@@ -1,0 +1,87 @@
+{
+  "wavelet": "cmor1.5-1.0",
+  "library": "PyWavelets 1.8.0",
+  "input": "Reuse previous logged stimulus velocity CWT arrays without recalculation",
+  "output": "COM displacement estimate from raw_timeseries CSV, in mm",
+  "time": "0-100 s recorded overlap, common 90 Hz grid, linear interpolation, mean removal",
+  "frequency": "CWT computed on same 0.02-1 Hz grid as input; display limited to 0.02-0.6 Hz",
+  "power": "abs(CWT)^2; no scale correction, not PSD per Hz",
+  "normalization": "Each signal and each trial separately normalized by maximum power",
+  "processing": "COM only: order-4 Butterworth highpass 0.02 Hz, forward-backward sosfiltfilt (effective order 8), odd reflection padding 50 s or N-1, full available record filtered before 0-100 s crop. Input velocity unfiltered. Mean removal after filtering, no Hann taper",
+  "boundary": "Zero extension outside record; no edge masking, especially low frequencies affected near endpoints",
+  "display": "Left input velocity, right COM displacement. Dotted vertical lines at 10 and 95 s.",
+  "audit": [
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_001",
+      "com_samples": 8999,
+      "com_power_max": 6243.214564457162,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band1_up_001_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_002",
+      "com_samples": 8999,
+      "com_power_max": 5440.749102423392,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band2_up_002_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_003",
+      "com_samples": 8999,
+      "com_power_max": 12546.361882353269,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band3_up_003_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_004",
+      "com_samples": 8998,
+      "com_power_max": 5591.849246115865,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band1_down_004_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_005",
+      "com_samples": 8998,
+      "com_power_max": 7429.674355160395,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band2_down_005_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_006",
+      "com_samples": 8999,
+      "com_power_max": 5580.1566446171,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band3_down_006_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_009",
+      "com_samples": 8999,
+      "com_power_max": 6503.9188593873505,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band1_up_009_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_010",
+      "com_samples": 8999,
+      "com_power_max": 4453.812654656116,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band2_up_010_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_011",
+      "com_samples": 8998,
+      "com_power_max": 4737.166057959593,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band3_up_011_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_012",
+      "com_samples": 8998,
+      "com_power_max": 8245.703330072576,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band2_down_012_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_013",
+      "com_samples": 8999,
+      "com_power_max": 6748.069780064045,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band3_down_013_cwt.npz"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_014",
+      "com_samples": 8999,
+      "com_power_max": 1949.3589694380557,
+      "input_source": "C:\\Users\\atvma\\gitseguchi\\All\\2611\\261128\\wavelet_input_velocity\\20261128_seguchi_100s_sweep_band1_down_014_cwt.npz"
+    }
+  ]
+}

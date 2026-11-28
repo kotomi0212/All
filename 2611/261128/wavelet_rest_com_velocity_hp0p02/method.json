@@ -1,0 +1,29 @@
+{
+  "signal": "Estimated COM velocity in mm/s; no stimulus input or FRF",
+  "processing": "COM displacement resampled to 90 Hz, order-4 Butterworth HP 0.02 Hz applied forward/backward with odd reflection padding min(4500,N-1); differentiate with numpy.gradient edge_order=2; crop 0-60 s, mean removal",
+  "wavelet": "cmor1.5-1.0",
+  "frequency": "Same 240 frequencies 0.02-1 Hz as sweep; display 0.02-0.6 Hz",
+  "power": "abs(CWT)^2, no scale correction",
+  "color": "Independent LogNorm per trial, displayed power maximum*1e-4 to maximum, no maximum normalization",
+  "boundary": "Filter and CWT boundary effects remain, especially low frequency near endpoints; 60 s records shorter than sweep records",
+  "audit": [
+    {
+      "trial": "20261128_seguchi_60s_rest_007",
+      "n": 5400,
+      "color_min": 9.931718739673391,
+      "color_max": 99317.1873967339
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_008",
+      "n": 5400,
+      "color_min": 15.92940147493247,
+      "color_max": 159294.0147493247
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_015",
+      "n": 5400,
+      "color_min": 19.180491049088143,
+      "color_max": 191804.91049088142
+    }
+  ]
+}

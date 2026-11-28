@@ -1,0 +1,14 @@
+{
+  "definition": "Arithmetic mean of raw linear CWT power |W|^2 at each identical time-frequency point across three rest trials; not mean of log power or complex coefficients",
+  "trials": [
+    "20261128_seguchi_60s_rest_007_cwt.npz",
+    "20261128_seguchi_60s_rest_008_cwt.npz",
+    "20261128_seguchi_60s_rest_015_cwt.npz"
+  ],
+  "time_range_s": [
+    0.0,
+    59.988888888888894
+  ],
+  "n_time": 5400,
+  "n_frequency": 240
+}

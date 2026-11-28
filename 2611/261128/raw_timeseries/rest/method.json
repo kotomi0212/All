@@ -1,0 +1,63 @@
+{
+  "processing": "No software filtering, detrending, baseline subtraction or gravity compensation. Native signal sample grids retained.",
+  "com_formula": "COM=(Mx-(-FpAz0+Jb/(mb*lb)+0.039*h+lb)*Fy)/(mb*g); mb=.978*m; lb=.513*h; Jb=.0473*m*h^2",
+  "com_note": "Estimated COM, not a directly recorded displacement. Same AP sign convention as 261124/trial_signals.py. Absolute baseline retained.",
+  "imu_note": "External IMU channels 0,1,2 interpreted as sensor XYZ acceleration using OEM AccelPrf/Zero/Itf at G8. Anatomical AP orientation not newly validated; gravity retained. Original counts exported.",
+  "time_note": "PC estimated sample times mapped to stimulus elapsed seconds using recorded Quest timestamps. Device acquisition and display latencies uncalibrated.",
+  "trials": [
+    {
+      "trial": "20261128_seguchi_60s_rest_007",
+      "force_samples": 7006,
+      "stimulus_samples": 5400,
+      "time_range_s": [
+        -10.050604459644855,
+        60.00345396071272
+      ],
+      "body_mass_kg": 43.778,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_60s_rest_007"
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_008",
+      "force_samples": 7004,
+      "stimulus_samples": 5400,
+      "time_range_s": [
+        -10.032551593955688,
+        60.000426326686984
+      ],
+      "body_mass_kg": 43.666,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_60s_rest_008"
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_015",
+      "force_samples": 7004,
+      "stimulus_samples": 5399,
+      "time_range_s": [
+        -10.03354388907108,
+        60.000283658094325
+      ],
+      "body_mass_kg": 43.783,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_60s_rest_015"
+    }
+  ]
+}

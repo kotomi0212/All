@@ -1,0 +1,505 @@
+{
+  "method": "Single-sided peak amplitude FFT; mean subtraction; Hann window; coherent gain correction; no zero padding; no filtering or gravity compensation.",
+  "interval": "Sweep 0-100 s including onset/offset; rest 0-60 s. Only observed timestamps used.",
+  "resampling": "Linear interpolation at 90 Hz for stimulus, 100 Hz for force/IMU. No extrapolation.",
+  "head": "External IMU Z only, +Z = anatomical AP positive as specified by user.",
+  "display": "Linear frequency 0-1.0 Hz; full spectra exported in CSV. Individual panel amplitude limits automatic.",
+  "note": "Sweep spectra summarize the whole interval; not a frequency response or phase estimate.",
+  "audit": [
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_001",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_001",
+      "signal": "com",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_001",
+      "signal": "head_z",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_002",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_002",
+      "signal": "com",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_002",
+      "signal": "head_z",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_003",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_003",
+      "signal": "com",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_003",
+      "signal": "head_z",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_004",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_004",
+      "signal": "com",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_004",
+      "signal": "head_z",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_005",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_005",
+      "signal": "com",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_005",
+      "signal": "head_z",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_006",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_006",
+      "signal": "com",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_006",
+      "signal": "head_z",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_009",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_009",
+      "signal": "com",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_009",
+      "signal": "head_z",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_010",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_010",
+      "signal": "com",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_010",
+      "signal": "head_z",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_011",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_011",
+      "signal": "com",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_011",
+      "signal": "head_z",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_012",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_012",
+      "signal": "com",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_012",
+      "signal": "head_z",
+      "n": 9999,
+      "fs_hz": 100.0,
+      "df_hz": 0.010001000100010001,
+      "interval_s": [
+        0.0,
+        99.98
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_013",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_013",
+      "signal": "com",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_013",
+      "signal": "head_z",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_014",
+      "signal": "stimulus",
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "interval_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_014",
+      "signal": "com",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_014",
+      "signal": "head_z",
+      "n": 10000,
+      "fs_hz": 100.0,
+      "df_hz": 0.01,
+      "interval_s": [
+        0.0,
+        99.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_007",
+      "signal": "stimulus",
+      "n": 5399,
+      "fs_hz": 90.0,
+      "df_hz": 0.016669753658084832,
+      "interval_s": [
+        0.011111111111111112,
+        59.98888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_007",
+      "signal": "com",
+      "n": 6000,
+      "fs_hz": 100.0,
+      "df_hz": 0.016666666666666666,
+      "interval_s": [
+        0.0,
+        59.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_007",
+      "signal": "head_z",
+      "n": 6000,
+      "fs_hz": 100.0,
+      "df_hz": 0.016666666666666666,
+      "interval_s": [
+        0.0,
+        59.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_008",
+      "signal": "stimulus",
+      "n": 5399,
+      "fs_hz": 90.0,
+      "df_hz": 0.016669753658084832,
+      "interval_s": [
+        0.011111111111111112,
+        59.98888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_008",
+      "signal": "com",
+      "n": 6000,
+      "fs_hz": 100.0,
+      "df_hz": 0.016666666666666666,
+      "interval_s": [
+        0.0,
+        59.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_008",
+      "signal": "head_z",
+      "n": 6000,
+      "fs_hz": 100.0,
+      "df_hz": 0.016666666666666666,
+      "interval_s": [
+        0.0,
+        59.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_015",
+      "signal": "stimulus",
+      "n": 5399,
+      "fs_hz": 90.0,
+      "df_hz": 0.016669753658084832,
+      "interval_s": [
+        0.011111111111111112,
+        59.98888888888889
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_015",
+      "signal": "com",
+      "n": 6000,
+      "fs_hz": 100.0,
+      "df_hz": 0.016666666666666666,
+      "interval_s": [
+        0.0,
+        59.99
+      ]
+    },
+    {
+      "trial": "20261128_seguchi_60s_rest_015",
+      "signal": "head_z",
+      "n": 6000,
+      "fs_hz": 100.0,
+      "df_hz": 0.016666666666666666,
+      "interval_s": [
+        0.0,
+        59.99
+      ]
+    }
+  ]
+}

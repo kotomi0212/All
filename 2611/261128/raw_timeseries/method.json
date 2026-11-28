@@ -1,0 +1,225 @@
+{
+  "processing": "No software filtering, detrending, baseline subtraction or gravity compensation. Native signal sample grids retained.",
+  "com_formula": "COM=(Mx-(-FpAz0+Jb/(mb*lb)+0.039*h+lb)*Fy)/(mb*g); mb=.978*m; lb=.513*h; Jb=.0473*m*h^2",
+  "com_note": "Estimated COM, not a directly recorded displacement. Same AP sign convention as 261124/trial_signals.py. Absolute baseline retained.",
+  "imu_note": "External IMU channels 0,1,2 interpreted as sensor XYZ acceleration using OEM AccelPrf/Zero/Itf at G8. Anatomical AP orientation not newly validated; gravity retained. Original counts exported.",
+  "time_note": "PC estimated sample times mapped to stimulus elapsed seconds using recorded Quest timestamps. Device acquisition and display latencies uncalibrated.",
+  "trials": [
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_001",
+      "force_samples": 11006,
+      "stimulus_samples": 8999,
+      "time_range_s": [
+        -10.060879312036421,
+        99.99373820986746
+      ],
+      "body_mass_kg": 43.336,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band1_up_001"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_002",
+      "force_samples": 11006,
+      "stimulus_samples": 8999,
+      "time_range_s": [
+        -10.052770379485276,
+        100.0018772392924
+      ],
+      "body_mass_kg": 43.416,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band2_up_002"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_003",
+      "force_samples": 11004,
+      "stimulus_samples": 9000,
+      "time_range_s": [
+        -10.044716275968312,
+        99.9899026334105
+      ],
+      "body_mass_kg": 43.516,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band3_up_003"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_004",
+      "force_samples": 11004,
+      "stimulus_samples": 8998,
+      "time_range_s": [
+        -10.054513396229787,
+        99.9803438387207
+      ],
+      "body_mass_kg": 43.567,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band1_down_004"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_005",
+      "force_samples": 11004,
+      "stimulus_samples": 8999,
+      "time_range_s": [
+        -10.047476238868942,
+        99.98791666946953
+      ],
+      "body_mass_kg": 43.614,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band2_down_005"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_006",
+      "force_samples": 11006,
+      "stimulus_samples": 8998,
+      "time_range_s": [
+        -10.051049388316871,
+        100.00327610124664
+      ],
+      "body_mass_kg": 43.651,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band3_down_006"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_009",
+      "force_samples": 11006,
+      "stimulus_samples": 9000,
+      "time_range_s": [
+        -10.05281507924638,
+        100.00154656142529
+      ],
+      "body_mass_kg": 43.705,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band1_up_009"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_010",
+      "force_samples": 11006,
+      "stimulus_samples": 8999,
+      "time_range_s": [
+        -10.051497842709022,
+        100.00268486129207
+      ],
+      "body_mass_kg": 43.71,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band2_up_010"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_011",
+      "force_samples": 11004,
+      "stimulus_samples": 8999,
+      "time_range_s": [
+        -10.048780056519053,
+        99.98582655110218
+      ],
+      "body_mass_kg": 43.714,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band3_up_011"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_012",
+      "force_samples": 11002,
+      "stimulus_samples": 9000,
+      "time_range_s": [
+        -10.028258904404503,
+        99.98628768158406
+      ],
+      "body_mass_kg": 43.732,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band2_down_012"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_013",
+      "force_samples": 11004,
+      "stimulus_samples": 8999,
+      "time_range_s": [
+        -10.043940907175964,
+        99.99032796279351
+      ],
+      "body_mass_kg": 43.776,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band3_down_013"
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_014",
+      "force_samples": 11006,
+      "stimulus_samples": 9000,
+      "time_range_s": [
+        -10.053191970428283,
+        100.0017629556246
+      ],
+      "body_mass_kg": 43.778,
+      "height_m": 1.48,
+      "com_coefficient_m": 0.9564896922150867,
+      "imu_g_per_count": [
+        0.000244141,
+        0.000244141,
+        0.000244141
+      ],
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band1_down_014"
+    }
+  ]
+}

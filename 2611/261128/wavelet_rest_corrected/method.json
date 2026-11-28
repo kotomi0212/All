@@ -1,0 +1,178 @@
+{
+  "reference": "Pointwise arithmetic mean of linear |W|² across rest trials 007,008,015, same filter and derivative as sweep COM velocity",
+  "time_mapping": "As requested, sweep:rest horizontal time scale = 5:3. Baseline evaluated at rest t=0.6*sweep t, by linear interpolation; only points inside observed baseline timestamps retained. No frequency rescaling or CWT recomputation.",
+  "difference": "sweep_power - mapped_rest_mean_power; diverging linear color centered at zero, independent symmetric limits per panel",
+  "ratio": "sweep_power / mapped_rest_mean_power; nonpositive denominators masked, no pseudocount; logarithmic diverging color with 1 at center and independent reciprocal limits per panel",
+  "frequency": "Display 0.02-0.6 Hz",
+  "normalization": "No maximum normalization before averaging, subtraction or division",
+  "audit": [
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_001",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -124975.25053615891,
+        124975.25053615891
+      ],
+      "ratio_color_limits": [
+        2.9241990017574984e-07,
+        3419739.89936725
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_002",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -86397.9373751403,
+        86397.9373751403
+      ],
+      "ratio_color_limits": [
+        3.392501565218977e-07,
+        2947677.343033009
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_003",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -163708.45424286823,
+        163708.45424286823
+      ],
+      "ratio_color_limits": [
+        2.5251719608556688e-06,
+        396012.6341895323
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_004",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -161046.8675529202,
+        161046.8675529202
+      ],
+      "ratio_color_limits": [
+        1.5057361845422576e-06,
+        664126.9634520997
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_005",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -152217.4255396807,
+        152217.4255396807
+      ],
+      "ratio_color_limits": [
+        1.7618026822329173e-07,
+        5676004.5269802585
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_006",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -92891.27467024229,
+        92891.27467024229
+      ],
+      "ratio_color_limits": [
+        5.306456477465116e-07,
+        1884496.7526760877
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_009",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -105179.97234668248,
+        105179.97234668248
+      ],
+      "ratio_color_limits": [
+        1.1507559713234064e-06,
+        868993.9699812878
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_010",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -128431.63197819695,
+        128431.63197819695
+      ],
+      "ratio_color_limits": [
+        2.7960648553108575e-07,
+        3576454.9527547467
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_011",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -81079.19399845404,
+        81079.19399845404
+      ],
+      "ratio_color_limits": [
+        3.063027412749237e-07,
+        3264743.879985209
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_012",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -93911.3321306807,
+        93911.3321306807
+      ],
+      "ratio_color_limits": [
+        9.858457830317912e-07,
+        1014357.4352214402
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_013",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -211873.47536168175,
+        211873.47536168175
+      ],
+      "ratio_color_limits": [
+        5.914847293467187e-07,
+        1690660.722728171
+      ],
+      "invalid_ratio_count": 0
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_014",
+      "n_time": 8998,
+      "time_end_s": 99.97777777777779,
+      "difference_color_limits": [
+        -82635.73036116078,
+        82635.73036116078
+      ],
+      "ratio_color_limits": [
+        6.412160014595576e-08,
+        15595368.763782658
+      ],
+      "invalid_ratio_count": 0
+    }
+  ]
+}

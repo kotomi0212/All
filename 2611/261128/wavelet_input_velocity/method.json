@@ -1,0 +1,73 @@
+{
+  "signal": "Logged stimulus velocity in mm/s (ap_velocity_m_s from original Quest CSV, not numerical differentiation), no response signals",
+  "wavelet": "cmor1.5-1.0",
+  "library": "PyWavelets 1.8.0",
+  "time": "0-100 s, observed samples only, interpolate to 90 Hz; subtract whole-record mean",
+  "frequency": "0.02-1 Hz, 240 linearly spaced frequencies; display grid does not imply resolution",
+  "power": "abs(CWT coefficient)^2; no scale correction; not PSD per Hz",
+  "color": "Normalize power to maximum independently per trial; linear color 0-1; cannot compare absolute power across trials by color",
+  "boundaries": "PyWavelets zero extension outside record. No edge masking; low-frequency coefficients near record ends affected by boundaries.",
+  "processing": "No Hann taper, no filtering; CWT provides its own localized wavelet window",
+  "audit": [
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_001",
+      "n": 8999,
+      "power_max": 2987901.260556123
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_002",
+      "n": 8999,
+      "power_max": 1745097.2670514195
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_003",
+      "n": 8999,
+      "power_max": 907257.218934574
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_004",
+      "n": 8999,
+      "power_max": 2902429.41816513
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_005",
+      "n": 8999,
+      "power_max": 1720784.0244141277
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_006",
+      "n": 8999,
+      "power_max": 894444.1388044675
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_up_009",
+      "n": 8999,
+      "power_max": 2987909.0415487397
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_up_010",
+      "n": 8999,
+      "power_max": 1745120.3826609582
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_up_011",
+      "n": 8999,
+      "power_max": 907281.5134706992
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band2_down_012",
+      "n": 8999,
+      "power_max": 1720788.3950298987
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band3_down_013",
+      "n": 8999,
+      "power_max": 894477.70681308
+    },
+    {
+      "trial": "20261128_seguchi_100s_sweep_band1_down_014",
+      "n": 8999,
+      "power_max": 2902436.397568201
+    }
+  ]
+}

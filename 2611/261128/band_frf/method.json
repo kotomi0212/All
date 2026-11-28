@@ -1,0 +1,15 @@
+{
+  "input": "Logged stimulus displacement [m]",
+  "outputs": [
+    "COM displacement [m]",
+    "Head external IMU Z acceleration [m/s²]; +Z=AP positive per user"
+  ],
+  "interval": "0-100 s, restricted to overlap of recorded samples",
+  "resampling": "Linear interpolation to common 100 Hz grid, no extrapolation",
+  "processing": "Subtract each signal mean; identical Hann window; no filters or gravity compensation",
+  "spectra": "Sxy=conj(X)*Y; Sxx=conj(X)*X; one-sided density normalization",
+  "band_integration": "Piecewise-linear interpolation at exact stimulus band edges, trapezoidal integration of complex Sxy and real Sxx separately; divide after integration",
+  "result": "Gain=abs(H); phase=arg(H) in [-180,180] degrees. Negative phase means output lag with this convention.",
+  "note": "No conversion of head acceleration to displacement; gain units differ between outputs. No averaging between trials.",
+  "validation": "Synthetic sinusoid: gain 2 and output phase +30 deg recovered; 12 trials x 2 outputs verified."
+}
