@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>刺激12試行と100秒静止立位のパワー比</title>
+<style>body{max-width:1320px;margin:2rem auto;padding:0 1rem;color:#202b3b;font:16px/1.65 Meiryo,sans-serif}
+img{width:100%;height:auto}section{margin:2rem 0}table{border-collapse:collapse}th,td{padding:.35rem .8rem;border-bottom:1px solid #d8dde5;text-align:right}</style>
+<h1>刺激12試行と100秒静止立位のパワー比</h1>
+<p>静止立位016〜018の線形CWTパワーを、同じ5秒×0.02 Hzの各区画で等重み平均しました。
+刺激試行の各点を、その時刻と周波数を含む区画の静止平均で割りました。
+分子の時間・周波数解像度は元のままです。色は 10 log₁₀(比) のViridis表示で、共通範囲は±30 dBです。
+0 dBは静止の区画平均と同じ、+3 dBは約2倍です。
+刺激・静止立位ともCOIによる端部除外を行わず、記録端のパワーを含めています。</p>
+<section><h2>刺激側も静止立位と同じCWT計算法で再計算</h2>
+<p>両条件ともCOM速度（HP 0.02 Hz）、複素Morlet cmor1.5-1.0です。
+スイープの保存済みCOM速度を使い、静止立位と同じ数式から90 Hzの標本点にカーネルを直接評価しました。</p>
+<img src="matched_cwt_ratio_db.png" alt="計算法をそろえた12試行の背景比"></section>
+<section><h2>元の保存パワーを使った場合</h2>
+<p>こちらは元の12試行の保存パワーを同じ分母で割った結果です。
+刺激側はPyWaveletsの精度12、静止側はカーネルの直接評価です。低周波で生じる計算法の差も比に含まれます。</p>
+<img loading="lazy" src="stored_cwt_ratio_db.png" alt="保存済みパワー12試行の背景比"></section>
+<section><h2>刺激の瞬時周波数に沿った集計</h2>
+<p>10〜95秒のスイープ区間で、白線に最も近いCWT周波数の全時点を集計しました。</p>
+<table><thead><tr><th>試行</th><th>保存パワーの比の中央値 [dB]</th><th>計算法をそろえた比の中央値 [dB]</th>
+<th>計算法をそろえた比が+3 dB以上 [%]</th><th>全点の比</th></tr></thead><tbody><tr><th scope="row">band1_up_001</th><td>+21.39</td><td>+10.66</td><td>94</td><td><a href="band1_up_001_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band2_up_002</th><td>+17.71</td><td>+15.89</td><td>100</td><td><a href="band2_up_002_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band3_up_003</th><td>+11.76</td><td>+10.80</td><td>86</td><td><a href="band3_up_003_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band1_down_004</th><td>+26.13</td><td>+12.57</td><td>71</td><td><a href="band1_down_004_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band2_down_005</th><td>+17.52</td><td>+16.00</td><td>100</td><td><a href="band2_down_005_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band3_down_006</th><td>+12.55</td><td>+12.62</td><td>84</td><td><a href="band3_down_006_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band1_up_009</th><td>+22.33</td><td>+7.86</td><td>88</td><td><a href="band1_up_009_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band2_up_010</th><td>+16.45</td><td>+10.61</td><td>100</td><td><a href="band2_up_010_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band3_up_011</th><td>+11.87</td><td>+12.21</td><td>95</td><td><a href="band3_up_011_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band2_down_012</th><td>+18.68</td><td>+15.71</td><td>79</td><td><a href="band2_down_012_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band3_down_013</th><td>+9.48</td><td>+8.75</td><td>80</td><td><a href="band3_down_013_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band1_down_014</th><td>+23.58</td><td>+9.05</td><td>98</td><td><a href="band1_down_014_ratio.npz">NPZ</a></td></tr></tbody></table>
+<p><a href="sweep_summary.csv">集計CSV</a> · <a href="rest_grid_background.csv">静止立位の区画平均CSV</a>
+· <a href="../wavelet_rest_com_velocity_hp0p02/index.html">元の静止立位の図</a></p>
+<p>NPZの比は線形値で、行が周波数、列が時刻です。区画インデックスも含みます。
+横方向や縦方向の区画境界で、分母が切り替わって色が段状に変わることがあります。
+比はパワーの比較値で、刺激への同期や統計的有意性は評価していません。</p></section>
+</html>

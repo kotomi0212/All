@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>onishiさんの静止立位基準のCWTパワー比</title>
+<style>
+body{max-width:1200px;margin:2rem auto;padding:0 1rem;color:#202b3b;font:16px/1.65 Meiryo,sans-serif}
+img{width:100%;height:auto}table{border-collapse:collapse}th,td{padding:.35rem .8rem;border-bottom:1px solid #d8dde5;text-align:right}
+</style>
+<h1>onishiさんの静止立位基準のCWTパワー比</h1>
+<p>2026年11月29日の本人の100秒静止立位001を基準にしました。
+刺激時のCOM速度の各CWTパワーを、同じ時刻と周波数を含む静止立位の5秒×0.02 Hz区画の平均で割りました。
+両条件とも0.02 Hzハイパス後のCOM変位から速度を求め、90 Hz、複素Morlet、PyWavelets精度12で処理しました。
+記録端を含みます。</p>
+<h2>刺激の瞬時周波数に沿った集計</h2>
+<p>10〜95秒について、白線に最も近いCWT周波数の比を各時点で集計しました。</p>
+<table><thead><tr><th>試行</th><th>中央値［倍］</th><th>1倍超［%］</th>
+<th>2倍以上［%］</th><th>全点の比</th></tr></thead><tbody><tr><th scope="row">band2_up_005</th><td>1.45</td><td>62.0</td><td>38.0</td><td><a href="band2_up_005_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band3_up_004</th><td>2.06</td><td>72.2</td><td>51.0</td><td><a href="band3_up_004_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band2_down_002</th><td>1.56</td><td>62.7</td><td>41.0</td><td><a href="band2_down_002_ratio.npz">NPZ</a></td></tr><tr><th scope="row">band3_down_003</th><td>4.09</td><td>88.1</td><td>73.2</td><td><a href="band3_down_003_ratio.npz">NPZ</a></td></tr></tbody></table>
+<p><a href="sweep_summary.csv">集計CSV</a> · <a href="rest_grid_background.csv">静止立位001の区画平均CSV</a></p>
+<h2>帯域別のUpとDown</h2>
+<p>色は0〜10倍で共通です。10倍を超える値も集計とNPZには元の値で収録しています。
+下段のDownは比を計算した後に時間反転し、上下で周波数の変化方向をそろえました。</p>
+<img src="power_ratio_down_reversed.png" alt="帯域2・3のUpと時間反転したDownのパワー比">
+<p><a href="power_ratio.png">全試行を実時間で表示した図</a></p>
+<p>解析元の計測データのコミット <code>66d19a72f1af7261ced508f707d12d88e2a42f1d</code></p>
+</html>
