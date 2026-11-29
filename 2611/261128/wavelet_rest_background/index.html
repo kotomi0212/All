@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>静止立位を基準にしたCOM速度のCWT解析</title>
+<style>
+body{max-width:1320px;margin:2rem auto;padding:0 1rem;font:16px/1.65 Meiryo,sans-serif;color:#202b3b}
+section{margin:2.8rem 0} img{width:100%;height:auto}
+table{border-collapse:collapse;width:100%} th,td{border-bottom:1px solid #d8dde5;padding:.45rem;text-align:right}
+th:first-child{text-align:left} a{color:#185880} .scroll{overflow-x:auto}
+</style>
+<h1>静止立位を基準にしたCOM速度のCWT解析</h1>
+<p>2026年11月28日の静止立位3試行（007、008、015）と刺激12試行を比較しました。
+COMは変位に0.02 Hzのハイパスを適用してから微分した速度です。</p>
+<section><h2>背景比と刺激の瞬時周波数</h2>
+<p>色は 10 log₁₀(P/B) です。0 dBは背景と等しく、±3 dBは約2倍・約半分です。
+全試行で ±30 dB の共通スケールを使い、範囲外は端の色で表示します。
+白線は試行メタデータから計算した刺激の瞬時周波数です。点線で挟んだ10〜95秒が対数スイープ区間で、
+その前後は周波数が一定の振幅ランプです。灰色はCOIの端部影響域、または背景を算出できない領域です。</p>
+<img src="all_12_power_db.png" alt="12試行の背景比dBと刺激の瞬時周波数"></section>
+<section><h2>静止立位の背景パワー</h2>
+<p>未正規化のパワー |W|² を使用しました。cmor1.5-1.0 のガウス包絡のパワーが e⁻² に下がる
+距離 √1.5/f 秒をCOIの目安とし、各端から除外しました。静止立位の各試行で周波数別に平均し、
+3試行を等重みで平均しました。最低有効グリッド周波数は 0.0446 Hz です。
+0.0500 Hzで残る時間は各試行約 11.00 秒です。最寄りのCWTグリッド 0.0487 Hzでは
+約 9.69 秒で背景を推定しています。低周波の基準は限られた時間に基づきます。</p>
+<p><a href="rest_background.csv">周波数別の背景パワー・有効サンプル数 CSV</a> ·
+<a href="method.json">計算条件 JSON</a> ·
+<a href="https://psl.noaa.gov/people/gilbert.p.compo/Torrence_compo1998.pdf">Torrence &amp; Compo (1998)</a> ·
+<a href="https://pywavelets.readthedocs.io/en/latest/ref/cwt.html">PyWavelets のcmor定義</a></p>
+<img src="rest_background.png" alt="静止立位3試行の周波数別パワーとCOI除外後の時間"></section>
+<section><h2>白線に沿った比較</h2>
+<p>10〜95秒のスイープ区間で、瞬時周波数に最も近いCWTグリッドの有効値を集計しました。
+コヒーレンスの中央値は背景比が正で、入力・COMともCOIの有効域にある時点の集計です。</p>
+<div class="scroll"><table><thead><tr><th>試行</th><th>有効時間 [s]</th>
+<th>背景比中央値 [dB]</th><th>&gt; 0 dB [%]</th><th>≥ +3 dB [%]</th>
+<th>正の背景比での二乗コヒーレンス中央値</th><th>データ</th></tr></thead>
+<tbody><tr><th scope="row">band1_up_001</th><td>66.4</td><td>-3.4</td><td>25</td><td>7</td><td>0.07</td><td><a href="band1_up_001_along_sweep.csv">CSV</a> · <a href="band1_up_001.npz">NPZ</a></td></tr><tr><th scope="row">band2_up_002</th><td>83.6</td><td>+3.5</td><td>75</td><td>54</td><td>0.60</td><td><a href="band2_up_002_along_sweep.csv">CSV</a> · <a href="band2_up_002.npz">NPZ</a></td></tr><tr><th scope="row">band3_up_003</th><td>85.0</td><td>+6.4</td><td>85</td><td>72</td><td>0.45</td><td><a href="band3_up_003_along_sweep.csv">CSV</a> · <a href="band3_up_003.npz">NPZ</a></td></tr><tr><th scope="row">band1_down_004</th><td>66.9</td><td>-0.1</td><td>49</td><td>22</td><td>0.04</td><td><a href="band1_down_004_along_sweep.csv">CSV</a> · <a href="band1_down_004.npz">NPZ</a></td></tr><tr><th scope="row">band2_down_005</th><td>79.3</td><td>+4.3</td><td>71</td><td>58</td><td>0.62</td><td><a href="band2_down_005_along_sweep.csv">CSV</a> · <a href="band2_down_005.npz">NPZ</a></td></tr><tr><th scope="row">band3_down_006</th><td>84.7</td><td>+7.5</td><td>85</td><td>75</td><td>0.78</td><td><a href="band3_down_006_along_sweep.csv">CSV</a> · <a href="band3_down_006.npz">NPZ</a></td></tr><tr><th scope="row">band1_up_009</th><td>66.4</td><td>-2.4</td><td>29</td><td>10</td><td>0.02</td><td><a href="band1_up_009_along_sweep.csv">CSV</a> · <a href="band1_up_009.npz">NPZ</a></td></tr><tr><th scope="row">band2_up_010</th><td>83.6</td><td>+1.7</td><td>57</td><td>46</td><td>0.79</td><td><a href="band2_up_010_along_sweep.csv">CSV</a> · <a href="band2_up_010.npz">NPZ</a></td></tr><tr><th scope="row">band3_up_011</th><td>85.0</td><td>+5.8</td><td>88</td><td>72</td><td>0.72</td><td><a href="band3_up_011_along_sweep.csv">CSV</a> · <a href="band3_up_011.npz">NPZ</a></td></tr><tr><th scope="row">band2_down_012</th><td>79.3</td><td>+7.1</td><td>60</td><td>55</td><td>0.76</td><td><a href="band2_down_012_along_sweep.csv">CSV</a> · <a href="band2_down_012.npz">NPZ</a></td></tr><tr><th scope="row">band3_down_013</th><td>84.7</td><td>+5.0</td><td>80</td><td>65</td><td>0.28</td><td><a href="band3_down_013_along_sweep.csv">CSV</a> · <a href="band3_down_013.npz">NPZ</a></td></tr><tr><th scope="row">band1_down_014</th><td>66.9</td><td>-2.7</td><td>25</td><td>6</td><td>0.01</td><td><a href="band1_down_014_along_sweep.csv">CSV</a> · <a href="band1_down_014.npz">NPZ</a></td></tr></tbody></table></div>
+<p><a href="sweep_summary.csv">全12試行の集計 CSV（円平均位相と平均合成ベクトル長を含む）</a></p></section>
+<section><h2>コヒーレンスと位相差</h2>
+<p>刺激速度とCOM速度の複素CWTを再計算し、保存済みパワーと照合しました。二乗コヒーレンスは
+スケール補正した交差スペクトルと各パワーを時間・スケール方向に平滑化して計算しています。
+位相差は平滑化した W<sub>COM</sub> W<sub>刺激</sub><sup>*</sup> の偏角です。
+負はCOMの遅れを表します。コヒーレンスと位相差は記述値で、有意性は検定していません。
+位相差はコヒーレンス図とあわせて確認してください。</p>
+<p><a href="https://npg.copernicus.org/articles/11/561/2004/">Grinsted et al. (2004)</a></p>
+<img loading="lazy" src="all_12_coherence_squared.png" alt="12試行の二乗コヒーレンス">
+<img loading="lazy" src="all_12_phase_com_minus_stimulus_deg.png" alt="12試行の平滑化位相差"></section>
+<section><h2>線形パワー差</h2>
+<p>各時刻・周波数で P − B を計算し、負値も保存しました。赤は背景からの増加、青は減少です。
+図の色範囲は全試行の表示点における絶対値の98パーセンタイル（±9959）です。
+刺激時のパワーには、刺激に伴う揺れと自発的な揺れの干渉も含まれます。</p>
+<img loading="lazy" src="all_12_power_difference.png" alt="12試行の線形パワー差"></section>
+</html>

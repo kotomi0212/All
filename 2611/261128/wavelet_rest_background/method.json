@@ -1,0 +1,45 @@
+{
+  "rest_trials": [
+    {
+      "trial": "007",
+      "samples_at_0p05_hz": 990,
+      "seconds_at_0p05_hz": 11.0,
+      "start_at_0p05_hz": 24.5,
+      "end_at_0p05_hz": 35.48888888888889,
+      "seconds_at_nearest_grid_frequency": 9.68888888888889
+    },
+    {
+      "trial": "008",
+      "samples_at_0p05_hz": 990,
+      "seconds_at_0p05_hz": 11.0,
+      "start_at_0p05_hz": 24.5,
+      "end_at_0p05_hz": 35.48888888888889,
+      "seconds_at_nearest_grid_frequency": 9.68888888888889
+    },
+    {
+      "trial": "015",
+      "samples_at_0p05_hz": 990,
+      "seconds_at_0p05_hz": 11.0,
+      "start_at_0p05_hz": 24.5,
+      "end_at_0p05_hz": 35.48888888888889,
+      "seconds_at_nearest_grid_frequency": 9.68888888888889
+    }
+  ],
+  "wavelet": "cmor1.5-1.0",
+  "sampling_hz": 90,
+  "cwt_precision": 12,
+  "coi": "distance from first/last observed sample >= sqrt(1.5)*scale_seconds (cmor power envelope e^-2)",
+  "rest_aggregation": "Mean linear power within valid times per trial, then equally weight all three trials",
+  "db_limits": [
+    -30,
+    30
+  ],
+  "difference_limits": [
+    -9958.63999445267,
+    9958.63999445267
+  ],
+  "coherence": "Squared coherence from spectra divided by scale; Gaussian smoothing in time with sigma sqrt(1.5/2)*scale and 4-sigma truncation; full-width 0.6 octave box with log-scale cell overlap weights; smoothing uses only points valid for both signals",
+  "phase": "Argument in degrees of the smoothed COM * conjugate(stimulus) cross spectrum",
+  "stimulus_curve": "Trial metadata start/end carrier frequency and core time interval; exponential in core and held constant during onset and offset",
+  "npz": "Row = frequency, column = time_s for dB/difference or coherence_time_s for coherence/phase; NaN for invalid cells; plots subsample every ninth time point"
+}
