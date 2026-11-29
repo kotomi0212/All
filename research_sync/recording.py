@@ -76,7 +76,14 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
             summary['capture_end']=next((b for b in reversed(blocks) if b['kind']=='capture_stop'),None)
             summary['force_coordinates']='Native manufacturer sensor axes, before AP remapping. Device coefficients applied; no software filter.'
     from .imu_quality import external_imu_quality
-    summary['external_imu_quality']=external_imu_quality(output/'combalance.csv')
+    imu_quality=external_imu_quality(output/'combalance.csv')
+    transitions=[dict(status=r['status'],pc_monotonic_s=r['pc_monotonic_s']) for r in records
+                 if r['kind']=='imu_signal_status' and r.get('trial_id')==trial_id]
+    if transitions:
+        imu_quality['live_transitions']=transitions
+        if not imu_quality['warning']:
+            imu_quality['warning']='計測中に頭部IMUの信号を確認できない区間がありました。'
+    summary['external_imu_quality']=imu_quality
     from .named_recording import estimate_weight
     summary['weight_estimate']=estimate_weight(output,summary)
     (output/'metadata.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')

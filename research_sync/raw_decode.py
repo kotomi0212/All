@@ -12,8 +12,11 @@ def decode_payload(payload,batch):
     primary=np.frombuffer(payload[:38*batch],dtype='<u2').reshape(batch,19)
     adc=primary[:,:12].copy()
     imu=primary[:,12:].copy().view('<i2')
-    external=np.frombuffer(payload[38*batch:],dtype='<i2').reshape(batch,7).copy()
+    external=external_imu_samples(payload,batch).copy()
     return adc,imu,external
+
+def external_imu_samples(payload,batch):
+    return np.frombuffer(payload[38*batch:],dtype='<i2').reshape(batch,7)
 
 def force_engineering(adc,parameters):
     def get(name,size):

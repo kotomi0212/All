@@ -42,20 +42,21 @@ async def run(args):
     log=(out/'events.jsonl').open('x',encoding='utf-8',buffering=1)
     peers={};subscribers=set();tasks=set();finished=set();finishing=set();trial=None;capture=None
     height_request=None
-    stop_event=asyncio.Event();rtts=deque(maxlen=240)
+    stop_event=asyncio.Event();imu_check_stop=asyncio.Event();rtts=deque(maxlen=240)
     state=dict(phase='idle',trial_id=None,elapsed_s=0.,scheduled_pc_s=None,duration_s=config['duration_s'],
         eye_height_m=None,eye_height_q_s=None,height_pending=False,
         start_delay_s=args.start_delay,quest_xr=False,quest_visible=False,quest_rendering=False,
         quest_last_seen_s=None,sync_probes=0,rtt_median_ms=None,quest_software_current=False,
         vendor_available=None,combalance_state='待機（開始時に接続確認）' if args.vendor_directory else '実機取得なし',
-        sampling_hz=None,save_directory=str(out),last_export=None,last_error=None,completed_trials=0)
+        sampling_hz=None,save_directory=str(out),last_export=None,last_error=None,completed_trials=0,
+        imu_status='unchecked',imu_checking=False,imu_live=False)
     def record(kind,**data):
         log.write(json.dumps(dict(kind=kind,pc_monotonic_s=time.perf_counter(),pc_epoch_s=time.time(),**data),ensure_ascii=False)+'\n')
     def snapshot():
-        return dict(type='system_status',service_version='pc-acquisition-v7',**state,
+        return dict(type='system_status',service_version='pc-acquisition-v8',**state,
             pc_now_s=time.perf_counter(),quest_connected='quest' in list(peers.values()),
             vendor_enabled=bool(args.vendor_directory),scene=config['scene'],
-            busy=trial is not None or capture is not None or bool(finishing))
+            busy=trial is not None or capture is not None or bool(finishing) or state['imu_checking'])
     tls=None
     if bool(args.cert)!=bool(args.key):raise ValueError('Supply both certificate and key')
     if args.cert:
@@ -104,53 +105,119 @@ async def run(args):
             await current.stop();record('vendor_capture_stopped',directory=str(current.output))
         except Exception as exc:
             error=str(exc);record('vendor_capture_error',directory=str(current.output),message=error);state['last_error']=error
-            if current.process is None or current.process.returncode is None:raise
+            if current.process is not None and current.process.returncode is None:raise
         finally:
-            if capture is current and current.process is not None and current.process.returncode is not None:capture=None
+            if capture is current and (current.process is None or current.process.returncode is not None):
+                capture=None
+                state['imu_live']=False
         return error
     async def finish(identifier,reason):
         nonlocal trial
         if identifier is None or identifier in finished or identifier in finishing:return
         finishing.add(identifier)
         if trial==identifier:trial=None
-        current=capture;state.update(phase='saving',combalance_state='停止・CSV保存中' if current else state['combalance_state'])
+        current=capture;scheduled=state['scheduled_pc_s'] is not None
+        state.update(phase='saving',combalance_state='停止・CSV保存中' if current else state['combalance_state'])
         try:
             cleanup_error=await close_capture(current)
             destination=out/'trials'/identifier
             summary=await asyncio.to_thread(export_recording,out/'events.jsonl',identifier,destination,current.output if current else None,reason)
             record('csv_saved',trial_id=identifier,directory=str(destination),quest_frames=summary['quest_frames'],combalance_samples=summary['combalance_samples'])
             state['imu_warning']=summary.get('external_imu_quality',{}).get('warning')
-            state.update(phase='error' if cleanup_error else 'complete' if reason=='complete' else 'stopped',last_export=str(destination),
+            state.update(phase='error' if cleanup_error else 'complete' if reason=='complete' else 'stopped',
                 combalance_state='停止処理を確認してください' if cleanup_error else '待機・設定復元済み' if args.vendor_directory else '実機取得なし')
+            if scheduled:state['last_export']=str(destination)
             if reason=='complete':state['completed_trials']+=1
         except Exception as error:
             state.update(phase='error',last_error=str(error));record('finalize_error',trial_id=identifier,message=str(error))
         finally:finishing.discard(identifier);finished.add(identifier)
-    async def watch_capture(identifier,current):
-        await current.process.wait()
-        if trial==identifier and identifier not in finishing:
-            state['last_error']='ComBalance取得が予定より先に終了しました'
-            record('vendor_capture_error',trial_id=identifier,message=state['last_error'])
-            await broadcast(dict(type='stop',trial_id=identifier));await finish(identifier,'acquisition-ended-unexpectedly')
-    async def prepare(identifier,initiator,delay):
+    async def open_capture(directory,duration):
         nonlocal capture
+        current=VendorCapture(args.vendor_directory,directory,batch=2,duration=duration)
+        capture=current
+        state.update(imu_status='checking',imu_live=True)
+        record('vendor_capture_preparing',directory=str(directory))
+        meta=await current.start()
+        if capture is current:
+            record('vendor_capture_ready',directory=str(directory),metadata=meta,
+                   timing_kind='PC block receipt timestamps; acquisition latency uncalibrated')
+            state.update(combalance_state='取得中',sampling_hz=meta['Frequency'],vendor_available=True)
+        return current
+    async def wait_for_imu(current,timeout,active):
+        deadline=time.perf_counter()+timeout
+        while active():
+            if current.process.returncode is not None:
+                raise RuntimeError('ComBalance取得が予定より先に終了しました')
+            now=time.perf_counter()
+            state['imu_status']=current.imu_stream.poll(now)
+            if state['imu_status']=='receiving' or now>=deadline:
+                return state['imu_status']
+            await asyncio.sleep(.1)
+    async def check_imu():
+        try:
+            directory=out/'imu_checks'/str(uuid.uuid4())
+            current=await open_capture(directory,8)
+            result=await wait_for_imu(current,5,lambda:not imu_check_stop.is_set())
+            record('imu_check',directory=str(directory),status=result)
+            if result is None:state['imu_status']='unchecked'
+        except Exception as error:
+            state.update(imu_status='error',last_error='頭部IMUの確認に失敗しました: '+str(error))
+        finally:
+            try:
+                cleanup_error=await close_capture(capture)
+                state['combalance_state']='停止処理を確認してください' if cleanup_error else '待機・設定復元済み'
+            except Exception:
+                state['combalance_state']='停止処理を確認してください'
+            state['imu_checking']=False
+    async def watch_capture(identifier,current):
+        try:
+            while trial==identifier and capture is current:
+                if current.process.returncode is not None:
+                    raise RuntimeError('ComBalance取得が予定より先に終了しました')
+                now=time.perf_counter()
+                status=current.imu_stream.poll(now)
+                if status!=state['imu_status']:
+                    record('imu_signal_status',trial_id=identifier,status=status)
+                    state['imu_status']=status
+                if status!='receiving' and state['phase']=='countdown' and now<state['scheduled_pc_s']:
+                    raise RuntimeError('開始前に頭部IMUの信号が途切れました。頭部IMUの信号確認をやり直してください')
+                await asyncio.sleep(.2)
+        except Exception as error:
+            state['last_error']=str(error)
+            record('vendor_capture_error',trial_id=identifier,message=state['last_error'])
+            await broadcast(dict(type='stop',trial_id=identifier))
+            await finish(identifier,'acquisition-ended-unexpectedly')
+    async def prepare(identifier,initiator,delay):
         current=None
         try:
             if trial!=identifier:return
             state.update(phase='preparing',combalance_state='接続・取得準備中' if args.vendor_directory else '実機取得なし')
             if args.vendor_directory:
-                current=VendorCapture(args.vendor_directory,out/'trials'/identifier/'combalance_raw',batch=2,duration=config['duration_s']+delay+10);capture=current
-                record('vendor_capture_preparing',trial_id=identifier)
-                meta=await current.start()
-                record('vendor_capture_ready',trial_id=identifier,directory=str(current.output),metadata=meta,timing_kind='PC block receipt timestamps; acquisition latency uncalibrated')
-                state.update(combalance_state='取得中',sampling_hz=meta['Frequency'],vendor_available=True)
-                launch(watch_capture(identifier,current))
+                directory=out/'trials'/identifier/'combalance_raw'
+                duration=config['duration_s']+delay+10
+                current=await open_capture(directory,duration)
+                result=await wait_for_imu(current,3,lambda:trial==identifier)
+                if trial!=identifier:return
+                if result!='receiving':
+                    record('imu_capture_retry',trial_id=identifier,status=result)
+                    cleanup_error=await close_capture(current)
+                    if trial!=identifier:return
+                    if cleanup_error:raise RuntimeError(cleanup_error)
+                    directory.rename(directory.with_name('combalance_raw_attempt1'))
+                    state['combalance_state']='頭部IMU確認のため再接続中'
+                    current=await open_capture(directory,duration)
+                    result=await wait_for_imu(current,3,lambda:trial==identifier)
+                    if trial!=identifier:return
+                    if result!='receiving':
+                        raise RuntimeError('再接続後も頭部IMUの信号を確認できません。「頭部IMUの信号確認」で確認してください')
             if trial!=identifier or 'quest' not in peers.values():return
             scheduled=time.perf_counter()+delay
             state.update(phase='countdown',scheduled_pc_s=scheduled)
             record('command_start',trial_id=identifier,scheduled_pc_s=scheduled,initiator=initiator,start_delay_s=delay,stimulus=config,participant=state.get('participant'))
             await broadcast(dict(type='start',trial_id=identifier,scheduled_pc_s=scheduled,pc_sent_s=time.perf_counter(),duration_s=config['duration_s']))
+            if current is not None:launch(watch_capture(identifier,current))
         except Exception as error:
+            if trial!=identifier:return
             state['last_error']=str(error);record('start_failed',trial_id=identifier,message=str(error))
             await broadcast(dict(type='error',message='計測を開始できませんでした: '+str(error)))
             await finish(identifier,'start-failed')
@@ -173,6 +240,13 @@ async def run(args):
                 if kind=='ping' and role=='quest':
                     state.update(quest_last_seen_s=p2,quest_xr=bool(msg.get('xr_presenting')),quest_visible=bool(msg.get('visible')),quest_rendering=bool(msg.get('rendering')))
                     await ws.send(json.dumps(dict(type='pong',q1=msg['q1'],p2=p2,p3=time.perf_counter())))
+                elif kind=='check_imu' and role=='operator':
+                    if not args.vendor_directory or snapshot()['busy']:
+                        await ws.send(json.dumps(dict(type='error',message='ComBalance実機が使用可能で、試行が停止しているときに確認できます')));continue
+                    imu_check_stop.clear()
+                    state.update(imu_checking=True,imu_status='checking',last_error=None,imu_warning=None,
+                                 combalance_state='接続・取得準備中')
+                    launch(check_imu())
                 elif kind=='capture_height' and role=='operator':
                     if trial or capture is not None or finishing or 'quest' not in peers.values() or not state['quest_software_current']:
                         await ws.send(json.dumps(dict(type='error',message='試行の保存完了とQuestの接続を確認してください')));continue
@@ -198,7 +272,7 @@ async def run(args):
                     if not 3<=delay<=30:await ws.send(json.dumps(dict(type='error',message='開始待ち時間は3～30秒です')));continue
                     if not state['quest_software_current']:
                         await ws.send(json.dumps(dict(type='error',message='Quest Browserのページを一度再読み込みして表示を更新してください')));continue
-                    if trial or capture is not None or finishing or 'quest' not in peers.values():
+                    if snapshot()['busy'] or 'quest' not in peers.values():
                         await ws.send(json.dumps(dict(type='error',message='Questの接続と、前の試行の保存完了を確認してください')));continue
                     environment=msg.get('environment','grid')
                     if environment not in ('grid','grid_near','train'):
@@ -226,11 +300,13 @@ async def run(args):
                     config['scene']['environment']=environment
                     if environment=='grid_near':
                         config['scene'].update(frontWallDistanceM=1.5,gridLineWidthM=.05)
-                    state.update(duration_s=config['duration_s'],condition=condition,environment=environment)
-                    await broadcast(dict(type='config',stimulus=config))
                     trial=str(uuid.uuid4());state.update(trial_id=trial,elapsed_s=0.,scheduled_pc_s=None,last_error=None,imu_warning=None)
-                    launch(prepare(trial,role,delay))
+                    state.update(duration_s=config['duration_s'],condition=condition,environment=environment)
+                    identifier=trial
+                    await broadcast(dict(type='config',stimulus=config))
+                    launch(prepare(identifier,role,delay))
                 elif kind in ('stop','shutdown'):
+                    if state['imu_checking']:imu_check_stop.set()
                     identifier=trial;record('command_stop',trial_id=identifier)
                     await broadcast(dict(type='stop',trial_id=identifier));await finish(identifier,'pc-stop' if role=='operator' else 'quest-stop')
                     if kind=='shutdown' and role=='operator':stop_event.set()
@@ -277,7 +353,7 @@ async def run(args):
         if tasks:await asyncio.gather(*tasks,return_exceptions=True)
         publisher.cancel();hardware.cancel();await asyncio.gather(publisher,hardware,return_exceptions=True)
         if capture is not None:await close_capture(capture)
-        httpd.shutdown();log.close()
+        httpd.shutdown();httpd.server_close();log.close()
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--cert');p.add_argument('--key');p.add_argument('--token')

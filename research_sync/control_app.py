@@ -44,7 +44,7 @@ class ControlApp:
             ttk.Label(form,text=label).pack(side='left',padx=(0,5));entry=ttk.Entry(form,textvariable=var,width=width);entry.pack(side='left',padx=(0,12));self.participant_fields.append(entry)
         self.reset_number=ttk.Button(form,text='番号を1にリセット',command=lambda:self.trial_number.set('1'));self.reset_number.pack(side='left')
         cards=ttk.Frame(frame);cards.pack(fill='x',pady=14);self.cards={}
-        for i,(key,title) in enumerate([('quest','Quest接続'),('vr','VR描画'),('force','ComBalance'),('clock','時刻対応')]):
+        for i,(key,title) in enumerate([('quest','Quest接続'),('vr','VR描画'),('force','ComBalance'),('imu','頭部IMU'),('clock','時刻対応')]):
             box=ttk.LabelFrame(cards,text=title,padding=12);box.grid(row=0,column=i,sticky='nsew',padx=4);cards.columnconfigure(i,weight=1)
             var=tk.StringVar(value='未接続');self.cards[key]=var;ttk.Label(box,textvariable=var,style='Card.TLabel').pack(anchor='w')
         from .study_stimuli import available_conditions
@@ -60,6 +60,8 @@ class ControlApp:
         self.height_button=ttk.Button(height_row,text='目線高さを取得し直す',command=lambda:self.submit(self.command(dict(type='capture_height'))),state='disabled')
         self.height_button.pack(side='left');self.eye_height=tk.StringVar(value='未取得（Questを装着し、VRに入ってから取得）')
         ttk.Label(height_row,textvariable=self.eye_height).pack(side='left',padx=12)
+        self.imu_button=ttk.Button(height_row,text='頭部IMUの信号確認',command=lambda:self.submit(self.command(dict(type='check_imu'))),state='disabled')
+        self.imu_button.pack(side='left')
         row=ttk.Frame(frame);row.pack(fill='x',pady=8)
         self.connect_button=ttk.Button(row,text='USB接続・準備',command=self.prepare);self.connect_button.pack(side='left',ipady=12)
         ttk.Label(row,text='予約後の待ち時間').pack(side='left',padx=(22,5))
@@ -112,10 +114,11 @@ class ControlApp:
             except Exception:
                 if not (VENDOR/'MedicalFpAmp.dll').exists():raise FileNotFoundError('ComBalance制御ソフトのインストール先が見つかりません')
                 helper=ROOT/'bin/ManufacturerCapture.exe'
-                if not helper.exists():
+                source=ROOT/'ManufacturerCapture.cs'
+                if not helper.exists() or helper.stat().st_mtime_ns<source.stat().st_mtime_ns:
                     helper.parent.mkdir(exist_ok=True)
                     compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-                    await asyncio.to_thread(subprocess.run,[str(compiler),'/nologo','/target:exe','/reference:System.Web.Extensions.dll','/out:'+str(helper),str(ROOT/'ManufacturerCapture.cs')],check=True,capture_output=True,creationflags=HIDDEN)
+                    await asyncio.to_thread(subprocess.run,[str(compiler),'/nologo','/target:exe','/reference:System.Web.Extensions.dll','/out:'+str(helper),str(source)],check=True,capture_output=True,creationflags=HIDDEN)
                 save_root.mkdir(parents=True,exist_ok=True);name='session-'+datetime.now().strftime('%Y%m%d-%H%M%S')+'-'+uuid4().hex[:6]
                 startup=(save_root/(name+'-service.log')).open('x',encoding='utf-8')
                 token_path=ROOT/'recordings/.control-token';token_path.parent.mkdir(exist_ok=True)
@@ -132,7 +135,7 @@ class ControlApp:
                     try:info=await asyncio.to_thread(self.api);break
                     except Exception:continue
                 else:raise TimeoutError('計測サーバーの起動が確認できません')
-            if info['status'].get('service_version')!='pc-acquisition-v7':raise RuntimeError('古い計測サーバーが起動しています。旧計測ソフトを終了し、このソフトで再接続してください')
+            if info['status'].get('service_version')!='pc-acquisition-v8':raise RuntimeError('古い計測サーバーが起動しています。旧計測ソフトを終了し、このソフトで再接続してください')
             if not info['status']['vendor_enabled']:raise RuntimeError('このサーバーはComBalance実機取得が無効です')
             if self.connection_task is None or self.connection_task.done():self.connection_task=asyncio.create_task(self.connection_loop())
             self.events.put(('prepared',None))
@@ -169,6 +172,12 @@ class ControlApp:
         self.cards['vr'].set('表示の更新待ち' if s['quest_connected'] and not s['quest_software_current'] else '描画中' if s['quest_rendering'] and s['quest_xr'] else '装着・VR待ち')
         force=s['combalance_state'] if s['vendor_available'] is not False else 'USB未接続'
         self.cards['force'].set(force)
+        imu_status=s.get('imu_status','unchecked')
+        imu_labels=dict(unchecked='未確認',checking='確認中',no_data='データなし',all_zero='信号が全ゼロ',
+                        constant='信号に変化なし',receiving='信号確認済み',error='確認エラー')
+        imu_label=imu_labels[imu_status]
+        if imu_status=='receiving' and s.get('imu_live'):imu_label='受信中'
+        self.cards['imu'].set('USB未接続' if s['vendor_available'] is False else imu_label)
         self.cards['clock'].set(f'RTT {s["rtt_median_ms"]:.1f} ms' if s['rtt_median_ms'] is not None else '時計通信待ち')
         phase=s['phase'];labels=dict(idle='待機中',preparing='ComBalanceの接続・取得準備中…',running=f'計測中 {s["elapsed_s"]:.1f} / {s["duration_s"]:g}秒',saving='停止・CSV保存中…',complete='計測完了・保存確認待ち',stopped='中断・保存確認待ち',error='エラー: '+str(s.get('last_error') or '詳細を確認してください'))
         if phase=='countdown':text=f'約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒後に開始します。Questを装着して正面を向いてください。'
@@ -178,6 +187,7 @@ class ControlApp:
         height=s.get('eye_height_m');pending=s.get('height_pending',False)
         self.eye_height.set('取得中…' if pending else f'取得済み: {height:.3f} m（床基準）' if height is not None else '未取得（Questを装着し、VRに入ってから取得）')
         self.height_button['state']='normal' if self.connected and s['quest_software_current'] and s['quest_connected'] and not s['busy'] and not pending else 'disabled'
+        self.imu_button['state']='normal' if self.connected and s.get('vendor_enabled') and s['vendor_available'] is not False and not s['busy'] and not self.review_busy else 'disabled'
         for field in self.participant_fields:field['state']='disabled' if s['busy'] or self.review_busy else 'normal'
         self.reset_number['state']='disabled' if s['busy'] or self.review_busy else 'normal'
         self.condition_box['state']='disabled' if s['busy'] else 'readonly'
@@ -185,9 +195,12 @@ class ControlApp:
         self.folder_button['state']='disabled' if self.connected else 'normal'
         self.connect_button['state']='disabled' if s['busy'] or self.connecting else 'normal'
         self.start_button['state']='normal' if enabled and not pending and not self.review_busy else 'disabled';self.stop_button['state']='normal' if self.connected else 'disabled'
-        if s.get('imu_warning'):self.message.set(s['imu_warning'])
-        elif s['quest_connected'] and not s['quest_software_current']:self.message.set('Questで http://localhost:8443 を一度再読み込みしてください。PC操作用の表示に更新されます。')
+        if s.get('imu_checking'):self.message.set('頭部IMUを手で少し動かし、信号が変化するか確認します。')
         elif s.get('last_error'):self.message.set(s['last_error'])
+        elif s.get('imu_live') and phase=='running' and imu_status=='no_data':self.message.set('ComBalanceの受信が途切れています。床反力と頭部IMUのデータを確認してください。')
+        elif s.get('imu_live') and phase=='running' and imu_status!='receiving':self.message.set('頭部IMUの信号を確認できません。床反力の記録は継続しています。')
+        elif s.get('imu_warning'):self.message.set(s['imu_warning'])
+        elif s['quest_connected'] and not s['quest_software_current']:self.message.set('Questで http://localhost:8443 を一度再読み込みしてください。PC操作用の表示に更新されます。')
         elif self.named_directory:self.message.set('確定保存先: '+self.named_directory)
         else:self.message.set('準備完了後、PCで開始を予約してください。COM・FRF解析は実行しません。')
         path=s.get('last_export')
@@ -224,7 +237,9 @@ class ControlApp:
             if kind=='connected':self.connected=True;self.connect_button['state']='normal';self.connect_button['text']='USB接続を再確認'
             elif kind=='prepared':self.connect_button['state']='normal'
             elif kind=='status':self.show_status(value)
-            elif kind=='disconnected':self.connected=False;self.start_button['state']='disabled';self.phase.set('自動再接続中…')
+            elif kind=='disconnected':
+                self.connected=False;self.start_button['state']='disabled';self.imu_button['state']='disabled'
+                self.cards['imu'].set('未確認');self.phase.set('自動再接続中…')
             elif kind=='error':self.message.set(value);self.connect_button['state']='normal'
             elif kind=='named_saved':
                 self.review_busy=False;self.named_directory=value['directory'];self.trial_number.set(str(value['next_trial_number']))

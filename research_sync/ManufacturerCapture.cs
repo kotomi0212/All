@@ -58,7 +58,9 @@ class ManufacturerCapture {
             if(args.Length>3&&int.Parse(args[3])<=2)timerRequested=timeBeginPeriod(1)==0;
             Assembly assembly=Assembly.LoadFrom(Path.Combine(vendor,"MedicalFpAmp.dll"));type=assembly.GetType("Tecgihan.MedicalFpAmp",true);
             device=Activator.CreateInstance(type,new object[]{"research-sync",false});
-            Call("Connect");Wait();Call("GetMainParameters");Call("GetAdditionalParameters");Wait();
+            Call("Connect");Wait();
+            Call("GetMainParameters");Wait();
+            Call("GetAdditionalParameters");Wait();
             originalBatch=Convert.ToInt32(Get("Matome"));
             if(args.Length>3){int requested=int.Parse(args[3]);if(requested<1||requested>1000)throw new ArgumentException("Invalid requested batch");Call("SetMatome",requested);Wait();if(Convert.ToInt32(Get("Matome"))!=requested)throw new InvalidOperationException("Batch change not confirmed");}
             var data=new Dictionary<string,object>();

@@ -28,10 +28,15 @@ class ControlTests(unittest.TestCase):
         try:
             app.connected=True
             s=dict(quest_connected=True,quest_software_current=True,quest_rendering=False,quest_xr=False,
-                vendor_available=True,combalance_state='待機',rtt_median_ms=3.,phase='idle',elapsed_s=0,
+                vendor_available=True,vendor_enabled=True,combalance_state='待機',rtt_median_ms=3.,phase='idle',elapsed_s=0,
                 duration_s=90,trial_id=None,busy=False,last_error=None,last_export=None,save_directory='test',scheduled_pc_s=None)
             app.show_status(s);self.assertEqual(str(app.start_button['state']),'normal')
+            self.assertEqual(app.cards['imu'].get(),'未確認')
+            self.assertEqual(str(app.imu_button['state']),'normal')
             s['busy']=True;app.show_status(s);self.assertEqual(str(app.start_button['state']),'disabled')
+            self.assertEqual(str(app.imu_button['state']),'disabled')
+            s.update(imu_status='receiving',imu_live=True);app.show_status(s)
+            self.assertEqual(app.cards['imu'].get(),'受信中')
             s.update(busy=False,quest_software_current=False);app.show_status(s);self.assertEqual(str(app.start_button['state']),'disabled')
             root.update()
         finally:root.destroy();app.loop.call_soon_threadsafe(app.loop.stop)

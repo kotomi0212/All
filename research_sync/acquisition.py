@@ -2,6 +2,7 @@
 import asyncio
 import json
 from pathlib import Path
+from .imu_quality import ExternalImuStream
 
 class VendorCapture:
     def __init__(self,vendor,output,helper=None,batch=2,duration=110):
@@ -11,6 +12,7 @@ class VendorCapture:
         self.duration=duration
         self.collected=False
         self.lock=asyncio.Lock()
+        self.imu_stream = None
     async def start(self):
         async with self.lock:return await self._start()
     async def _start(self):
@@ -31,6 +33,7 @@ class VendorCapture:
             await asyncio.wait_for(ready(),12)
             metadata=json.loads((self.output/'device_parameters.json').read_text())
             if metadata.get('Matome')!=self.batch:raise RuntimeError('Unexpected capture batching')
+            self.imu_stream = ExternalImuStream(self.output/'raw_blocks.jsonl', self.batch)
             return metadata
         except BaseException:
             await asyncio.shield(self._stop());raise

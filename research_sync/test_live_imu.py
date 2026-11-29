@@ -1,0 +1,138 @@
+import asyncio
+import base64
+import json
+from pathlib import Path
+import struct
+import tempfile
+import time
+from types import SimpleNamespace
+import unittest
+from unittest.mock import patch
+
+from websockets.asyncio.client import connect
+
+from . import server
+from .imu_quality import ExternalImuStream
+from .test_fixation_sync import free_port
+
+
+def raw_block(index, at, first, second):
+    payload = struct.pack('<38H14h', *range(38), first, *([0] * 6), second, *([0] * 6))
+    block = dict(kind='raw_block', block_index=index, pc_before_read_s=at,
+                 pc_after_read_s=at, base64=base64.b64encode(payload).decode('ascii'))
+    return json.dumps(block).encode('ascii')
+
+
+class LiveImuTests(unittest.IsolatedAsyncioTestCase):
+    def test_stream_ignores_force_and_partial_records(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / 'raw_blocks.jsonl'
+            path.write_bytes(raw_block(0, 10, 0, 0) + b'\n')
+            stream = ExternalImuStream(path, 2)
+            self.assertEqual(stream.poll(10), 'all_zero')
+            changing = raw_block(2, 11, 5, -4)
+            with path.open('ab') as file:
+                file.write(raw_block(1, 10.5, 5, 5) + b'\n' + changing[:20])
+            self.assertEqual(stream.poll(11), 'constant')
+            with path.open('ab') as file:
+                file.write(changing[20:] + b'\n')
+            self.assertEqual(stream.poll(11.1), 'receiving')
+            with path.open('ab') as file:
+                file.write(raw_block(3, 12.7, 0, 0) + b'\n')
+            self.assertEqual(stream.poll(12.8), 'all_zero')
+            self.assertEqual(stream.poll(14.3), 'no_data')
+
+    async def test_check_retry_and_recording_after_signal_loss(self):
+        attempts = []
+        drop_signal = asyncio.Event()
+
+        class FakeCapture:
+            def __init__(self, vendor, output, batch, duration):
+                self.output = output
+                self.process = SimpleNamespace(returncode=None)
+                self.batch = batch
+                self.number = len(attempts) + 1
+                attempts.append(self.number)
+
+            async def start(self):
+                self.output.mkdir(parents=True)
+                metadata = dict(Frequency=100, Matome=self.batch,
+                                ForceZero=dict(values=[0] * 12),
+                                Prf=dict(values=[1] * 12), Npu=dict(values=[1] * 12),
+                                Itf6x12=dict(values=[0] * 72))
+                (self.output / 'device_parameters.json').write_text(json.dumps(metadata))
+                raw = self.output / 'raw_blocks.jsonl'
+                raw.touch()
+                self.imu_stream = ExternalImuStream(raw, self.batch)
+
+                async def capture():
+                    with raw.open('ab', buffering=0) as stream:
+                        index = 0
+                        while True:
+                            active = self.number in (1, 3) and not drop_signal.is_set()
+                            stream.write(raw_block(index, time.perf_counter(), 7 if active else 0,
+                                                   -3 if active else 0) + b'\n')
+                            index += 1
+                            await asyncio.sleep(.02)
+
+                self.task = asyncio.create_task(capture())
+                return metadata
+
+            async def stop(self):
+                self.task.cancel()
+                await asyncio.gather(self.task, return_exceptions=True)
+                self.process.returncode = 0
+
+        async def receive(ws, kind, predicate=lambda message: True):
+            while True:
+                message = json.loads(await asyncio.wait_for(ws.recv(), 9))
+                if message['type'] == kind and predicate(message):
+                    return message
+
+        async def send(ws, **message):
+            await ws.send(json.dumps(message))
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(server, 'VendorCapture', FakeCapture), patch.object(server, 'vendor_present', return_value=True):
+            output = Path(directory) / 'session'
+            port = free_port()
+            args = SimpleNamespace(output=output, token='test', http_port=0, ws_port=port, start_delay=3,
+                                   allow_desktop_simulation=True, vendor_directory='fake', cert=None, key=None,
+                                   stimulus='results/stimulus/stimulus.json')
+            running = asyncio.create_task(server.run(args))
+            try:
+                await asyncio.sleep(.1)
+                async with connect(f'ws://127.0.0.1:{port}') as operator:
+                    await send(operator, role='operator', token='test', subscribe_status=True)
+                    await send(operator, type='check_imu')
+                    await receive(operator, 'system_status', lambda m: m['imu_status']=='receiving' and not m['busy'])
+                    self.assertEqual(attempts, [1])
+                    async with connect(f'ws://127.0.0.1:{port}') as quest:
+                        await send(quest, role='quest', token='test')
+                        await receive(quest, 'config')
+                        await send(operator, type='start', condition='pilot_rest')
+                        start = await receive(quest, 'start')
+                        identifier = start['trial_id']
+                        self.assertEqual(attempts, [1, 2, 3])
+                        trial = output / 'trials' / identifier
+                        self.assertTrue((trial / 'combalance_raw_attempt1' / 'raw_blocks.jsonl').exists())
+                        await send(quest, type='frame', trial_id=identifier, q_apply_s=2, elapsed_s=1,
+                                   ap_m=0, ap_m_s=0, ap_m_s2=0, state='test', condition='pilot_rest')
+                        await receive(operator, 'system_status', lambda m: m['phase']=='running')
+                        drop_signal.set()
+                        await receive(operator, 'system_status', lambda m: m['phase']=='running' and m['imu_status']=='all_zero')
+                        await send(quest, type='ended', trial_id=identifier, reason='complete')
+                        await receive(operator, 'system_status', lambda m: m['phase']=='complete')
+                        metadata = json.loads((trial / 'metadata.json').read_text(encoding='utf-8'))
+                        self.assertEqual(metadata['external_imu_quality']['live_transitions'][-1]['status'], 'all_zero')
+                        self.assertTrue(metadata['external_imu_quality']['warning'])
+                        await send(operator, type='start', condition='pilot_rest')
+                        await receive(operator, 'system_status', lambda m: m['phase']=='stopped' and not m['busy'])
+                        self.assertEqual(attempts, [1, 2, 3, 4, 5])
+                        events = [json.loads(line) for line in (output / 'events.jsonl').read_text(encoding='utf-8').splitlines()]
+                        self.assertEqual(sum(event['kind']=='command_start' for event in events), 1)
+                    await send(operator, type='shutdown')
+                    await asyncio.wait_for(running, 5)
+            finally:
+                if not running.done():
+                    running.cancel()
+                    await asyncio.gather(running, return_exceptions=True)
