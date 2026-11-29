@@ -179,8 +179,6 @@ async def run(args):
                 if status!=state['imu_status']:
                     record('imu_signal_status',trial_id=identifier,status=status)
                     state['imu_status']=status
-                if status!='receiving' and state['phase']=='countdown' and now<state['scheduled_pc_s']:
-                    raise RuntimeError('開始前に頭部IMUの信号が途切れました。頭部IMUの信号確認をやり直してください')
                 await asyncio.sleep(.2)
         except Exception as error:
             state['last_error']=str(error)
@@ -196,20 +194,6 @@ async def run(args):
                 directory=out/'trials'/identifier/'combalance_raw'
                 duration=config['duration_s']+delay+10
                 current=await open_capture(directory,duration)
-                result=await wait_for_imu(current,3,lambda:trial==identifier)
-                if trial!=identifier:return
-                if result!='receiving':
-                    record('imu_capture_retry',trial_id=identifier,status=result)
-                    cleanup_error=await close_capture(current)
-                    if trial!=identifier:return
-                    if cleanup_error:raise RuntimeError(cleanup_error)
-                    directory.rename(directory.with_name('combalance_raw_attempt1'))
-                    state['combalance_state']='頭部IMU確認のため再接続中'
-                    current=await open_capture(directory,duration)
-                    result=await wait_for_imu(current,3,lambda:trial==identifier)
-                    if trial!=identifier:return
-                    if result!='receiving':
-                        raise RuntimeError('再接続後も頭部IMUの信号を確認できません。「頭部IMUの信号確認」で確認してください')
             if trial!=identifier or 'quest' not in peers.values():return
             scheduled=time.perf_counter()+delay
             state.update(phase='countdown',scheduled_pc_s=scheduled)
