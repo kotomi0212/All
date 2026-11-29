@@ -1,0 +1,75 @@
+{
+  "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band3_up_003\\20261128_seguchi_100s_sweep_band3_up_003_quest.csv",
+  "method": "Recorded software stimulus position and velocity; linear interpolation to 90 Hz within observed timestamps only; subtract mean; Hann window; coherent gain corrected single-sided amplitude FFT; no zero padding or filtering.",
+  "note": "FFT amplitudes describe an entire nonstationary sweep, not instantaneous sinusoidal amplitude or a frequency response. Recorded software transform is not an independent measurement of displayed motion.",
+  "summary": [
+    {
+      "signal": "ap_displacement_m",
+      "interval_s": [
+        0,
+        100
+      ],
+      "observed_grid_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ],
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "peak_frequency_hz": 0.3100344482720302,
+      "peak_amplitude": 18.2291408381875,
+      "unit": "mm"
+    },
+    {
+      "signal": "ap_displacement_m",
+      "interval_s": [
+        10,
+        95
+      ],
+      "observed_grid_s": [
+        10.0,
+        94.9888888888889
+      ],
+      "n": 7650,
+      "fs_hz": 90.0,
+      "df_hz": 0.011764705882352941,
+      "peak_frequency_hz": 0.32941176470588235,
+      "peak_amplitude": 20.425318715221085,
+      "unit": "mm"
+    },
+    {
+      "signal": "ap_velocity_m_s",
+      "interval_s": [
+        0,
+        100
+      ],
+      "observed_grid_s": [
+        0.011111111111111112,
+        99.9888888888889
+      ],
+      "n": 8999,
+      "fs_hz": 90.0,
+      "df_hz": 0.01000111123458162,
+      "peak_frequency_hz": 0.33003667074119347,
+      "peak_amplitude": 0.036611380671744874,
+      "unit": "m/s"
+    },
+    {
+      "signal": "ap_velocity_m_s",
+      "interval_s": [
+        10,
+        95
+      ],
+      "observed_grid_s": [
+        10.0,
+        94.9888888888889
+      ],
+      "n": 7650,
+      "fs_hz": 90.0,
+      "df_hz": 0.011764705882352941,
+      "peak_frequency_hz": 0.3411764705882353,
+      "peak_amplitude": 0.04228105471389003,
+      "unit": "m/s"
+    }
+  ]
+}
