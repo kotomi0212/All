@@ -55,7 +55,11 @@ def basename(metadata):
     commands=[c for c in metadata['pc_commands'] if c['kind']=='command_start']
     stamp=commands[0]['pc_epoch_s']
     date=datetime.fromtimestamp(stamp,timezone(timedelta(hours=9))).strftime('%Y%m%d')
-    stimulus=STIMULI[metadata['stimulus'].get('condition','multicosine')]
+    config = metadata['stimulus']
+    condition = config.get('condition', 'multicosine')
+    stimulus = STIMULI[condition]
+    if condition == 'pilot_rest' and 'duration_s' in config:
+        stimulus = f"{config['duration_s']:g}s_rest"
     return f"{date}_{subject}_{stimulus}_{p['trial_number']:03d}"
 
 def save_named(source,destination):

@@ -84,7 +84,7 @@ def available_conditions():
     result=dict(LABELS)
     result.update({'90秒 マルチコサイン30周波数（従来）':'multicosine',
         '30秒 注視点なし':'none','30秒 赤い固定点':'dot','30秒 ローディング表示':'spinner',
-        '静止60秒：ノイズ確認':'pilot_rest'})
+        '静止100秒：ノイズ確認':'pilot_rest'})
     for kind,title,T in [('single','単一0.20 Hz',40),('five','5周波数',100)]:
         for n in ((1,1.4,2,3) if kind=='five' else (1,2,3)):
             key=f'pilot_{kind}_x{str(n).replace(chr(46),chr(112))}'

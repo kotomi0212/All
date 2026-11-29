@@ -55,10 +55,11 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             expected_duration = 300 if condition == 'study_sweep300' else (
                                 90 if condition in ('multicosine','study_sweep90') else
                                 40 if condition.startswith('pilot_single') else
-                                100 if condition.startswith('pilot_five') or condition=='study_multicosine10' or condition in BAND_PROFILES else
-                                60 if condition=='pilot_rest' else 30)
+                                100 if condition.startswith('pilot_five') or condition in ('pilot_rest','study_multicosine10') or condition in BAND_PROFILES else 30)
                             self.assertEqual(config['duration_s'], expected_duration)
                             self.assertEqual(command['duration_s'], expected_duration)
+                            if condition == 'pilot_rest':
+                                self.assertEqual(config['analysis_interval_s'], [0, 100])
                             await quest.send(json.dumps(dict(type='received',trial_id=identifier,q_receive_s=1)))
                             for k in range(12):
                                 q=k*.25;await quest.send(json.dumps(dict(type='probe',q1=q,p2=q+100,p3=q+100.001,q4=q+.003)))

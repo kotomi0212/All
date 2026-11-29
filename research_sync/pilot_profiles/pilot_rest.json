@@ -2,11 +2,11 @@
   "schema": 4,
   "waveform": "pilot_acceleration_multicosine",
   "condition": "pilot_rest",
-  "duration_s": 60,
+  "duration_s": 100,
   "ramp_s": 5,
   "analysis_interval_s": [
     0,
-    60
+    100
   ],
   "frequencies_hz": [
     0.2

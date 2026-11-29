@@ -84,6 +84,19 @@ for(const id of ['pilot_single_x3','pilot_five_x1p4']){
 }
 console.log('PASS: 40/100-second pilot profiles log applied frames and finish at configured duration');
 
+const rest = harness();rest.open();rest.sync();
+const restConfig = JSON.parse(fs.readFileSync(__dirname+'/pilot_profiles/pilot_rest.json'));
+rest.deliver({type:'config',stimulus:restConfig});
+rest.deliver({type:'start',trial_id:'rest',scheduled_pc_s:rest.clock+103});
+drive(rest,1029);
+assert(!rest.messages.some(m=>m.type==='ended'),'Rest must continue until 100 seconds');
+drive(rest,2);
+const restFrames = rest.messages.filter(m=>m.type==='frame' && m.trial_id==='rest');
+assert(restFrames.some(m=>m.elapsed_s>99));
+assert(restFrames.every(m=>m.ap_m===0 && m.ap_m_s===0 && m.ap_m_s2===0));
+assert(rest.messages.some(m=>m.type==='ended' && m.trial_id==='rest' && m.reason==='complete'));
+console.log('PASS: standing rest stays motionless and finishes at 100 seconds');
+
 const bandSweepIds=Array.from({length:3},(_,i)=>['up','down'].map(d=>`study_sweep100_band${i+1}_${d}`)).flat();
 for(const id of ['study_sweep90','study_sweep300','study_multicosine10',...bandSweepIds]){
  const c=JSON.parse(fs.readFileSync(__dirname+'/study_profiles/'+id+'.json'));

@@ -3,9 +3,18 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from .named_recording import estimate_weight,save_named,participant_info
+from .named_recording import basename,estimate_weight,save_named,participant_info
 
 class NamedRecordingTests(unittest.TestCase):
+    def test_rest_name_uses_recorded_duration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            _, meta = self.fixture(Path(tmp))
+            for duration in (60, 100):
+                meta['stimulus'] = dict(condition='pilot_rest', duration_s=duration)
+                self.assertTrue(basename(meta).endswith(f'_{duration}s_rest_005'))
+            del meta['stimulus']['duration_s']
+            self.assertTrue(basename(meta).endswith('_60s_rest_005'))
+
     def fixture(self,root,unstable=False):
         source=root/'trial';source.mkdir()
         meta=dict(participant=dict(subject='被験者A',height_cm=170,trial_number=5),stimulus=dict(condition='dot'),pc_commands=[dict(kind='command_start',scheduled_pc_s=100,pc_epoch_s=1795215600)])

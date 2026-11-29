@@ -63,7 +63,7 @@ def generate():
     fits=[minimize(objective,p,method='Powell',options=dict(maxiter=80,ftol=1e-8)).x for p in best]
     phases=min(best+fits,key=objective).tolist()
     records=[]
-    for kind,freq,T,R,phase in [('single',[.2],40,5,[0.]),('five',f.tolist(),100,10,phases),('rest',[.2],60,5,[0.])]:
+    for kind,freq,T,R,phase in [('single',[.2],40,5,[0.]),('five',f.tolist(),100,10,phases),('rest',[.2],100,5,[0.])]:
         for multiple in ([1,1.4,2,3] if kind=='five' else [1,2,3] if kind=='single' else [0]):
             name='pilot_rest' if kind=='rest' else f'pilot_{kind}_x{str(multiple).replace(chr(46),chr(112))}'
             c=dict(schema=4,waveform='pilot_acceleration_multicosine',condition=name,duration_s=T,ramp_s=R,
