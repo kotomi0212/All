@@ -38,6 +38,10 @@ def load_com_velocity(folder):
 
 
 def load_filtered_com_velocity(folder, metadata, *, static=False):
+    return load_filtered_com_signal(folder, metadata, static=static, derivative_order=1)
+
+
+def load_filtered_com_signal(folder, metadata, *, derivative_order, static=False):
     name = folder.name
     quest = pd.read_csv(folder / f"{name}_quest.csv")
     balance = pd.read_csv(folder / f"{name}_combalance.csv")
@@ -66,13 +70,14 @@ def load_filtered_com_velocity(folder, metadata, *, static=False):
     full_time = np.arange(elapsed[0], elapsed[-1], DT)
     displacement = np.interp(full_time, elapsed, com_mm)
     sos = butter(4, 0.02, btype="highpass", fs=RATE_HZ, output="sos")
-    filtered = sosfiltfilt(sos, displacement, padlen=min(50 * RATE_HZ, len(displacement) - 1))
-    velocity = np.gradient(filtered, DT, edge_order=2)
+    signal = sosfiltfilt(sos, displacement, padlen=min(50 * RATE_HZ, len(displacement) - 1))
+    for _ in range(derivative_order):
+        signal = np.gradient(signal, DT, edge_order=2)
     time = np.arange(TIME_LIMIT * RATE_HZ) * DT
     time = time[(time >= full_time[0]) & (time <= full_time[-1])]
     if not static:
         time = time[(time >= quest_elapsed[0]) & (time <= quest_elapsed[-1])]
-    return time, np.interp(time, full_time, velocity)
+    return time, np.interp(time, full_time, signal)
 
 
 def grid_edges(first, last, width):
