@@ -1,0 +1,98 @@
+{
+  "claims": [
+    {
+      "id": "visual-amplitude",
+      "text": "視覚回転の振幅を大きくすると、姿勢応答のゲインが低下する",
+      "scope": "視覚刺激に対する動揺の振幅比。体の動揺そのものの大きさとは区別する。"
+    },
+    {
+      "id": "fixed-weights",
+      "text": "視覚寄与の変化を説明するには、感覚重みの可変化が必要である",
+      "scope": "モデル構造についての主張。重みを調整したモデルで説明できることと、調整が必須であることを区別する。"
+    },
+    {
+      "id": "vision-uniform",
+      "text": "支持面並進時、視覚を加えると全周波数帯で重心動揺のゲインが下がる",
+      "scope": "床の前後並進。連続照明の開眼と閉眼を比較した報告を周波数帯別に扱う。"
+    }
+  ],
+  "findings": [
+    {
+      "id": "asslaender2023",
+      "paperId": "10.1038/s41598-023-29713-7",
+      "claimId": "visual-amplitude",
+      "stance": "support",
+      "summary": "長周期PRTSの5つの視覚回転振幅で、全身重心の周波数応答ゲインが振幅とともに低下。",
+      "locator": "図2"
+    },
+    {
+      "id": "asslaender2025-gain",
+      "paperId": "10.1523/jneurosci.2303-24.2025",
+      "claimId": "visual-amplitude",
+      "stance": "support",
+      "summary": "PRTS視覚回転で、刺激振幅が大きいほど全身重心の応答ゲインが低下。",
+      "locator": "図1e"
+    },
+    {
+      "id": "peterka2002",
+      "paperId": "10.1152/jn.2002.88.3.1097",
+      "claimId": "fixed-weights",
+      "stance": "qualify",
+      "summary": "独立チャネルモデルで条件ごとの感覚重みを推定し、結果を再重み付けで説明した。可変重みが必須かどうかは別の問い。",
+      "locator": "Methods・Discussion"
+    },
+    {
+      "id": "asslaender2025-rfm",
+      "paperId": "10.1523/jneurosci.2303-24.2025",
+      "claimId": "fixed-weights",
+      "stance": "challenge",
+      "summary": "参照枠運動の推定を加えることで、感覚重みを固定したまま、視覚寄与の振幅依存性を再現した。",
+      "locator": "Results・Discussion"
+    },
+    {
+      "id": "akcay-low",
+      "paperId": "10.3389/fnhum.2021.615200",
+      "claimId": "vision-uniform",
+      "stance": "challenge",
+      "summary": "連続照明の開眼で平均ゲインが上昇（閉眼との比較 p < 10⁻⁶）。",
+      "locator": "図3・Results",
+      "band": {
+        "minHz": 0.0165,
+        "maxHz": 0.14,
+        "trend": "increase",
+        "measure": "全身重心動揺のFRFゲイン",
+        "comparison": "連続照明の開眼 vs 閉眼（床の前後並進）"
+      }
+    },
+    {
+      "id": "akcay-mid",
+      "paperId": "10.3389/fnhum.2021.615200",
+      "claimId": "vision-uniform",
+      "stance": "support",
+      "summary": "連続照明の開眼で平均ゲインが低下（閉眼との比較 p = 0.0002）。",
+      "locator": "図3・Results",
+      "band": {
+        "minHz": 0.15,
+        "maxHz": 0.57,
+        "trend": "decrease",
+        "measure": "全身重心動揺のFRFゲイン",
+        "comparison": "連続照明の開眼 vs 閉眼（床の前後並進）"
+      }
+    },
+    {
+      "id": "akcay-high",
+      "paperId": "10.3389/fnhum.2021.615200",
+      "claimId": "vision-uniform",
+      "stance": "qualify",
+      "summary": "3つの視覚条件で同様に高いゲインを報告。この帯域の有意差なしとは断定しない。",
+      "locator": "図3・Results",
+      "band": {
+        "minHz": 0.58,
+        "maxHz": 2.46,
+        "trend": "similar",
+        "measure": "全身重心動揺のFRFゲイン",
+        "comparison": "連続照明の開眼 vs 閉眼（床の前後並進）"
+      }
+    }
+  ]
+}
