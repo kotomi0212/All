@@ -144,3 +144,48 @@ for(const plane of ['front','back','left','right','floor','ceiling']){
  assert.equal(nearRoom.elements['#scene-'+plane].attributes.src[0],'#grid-standard');
 }
 console.log('PASS: 1.5 m wall uses the 5 cm texture on all six surfaces and switches back to standard');
+
+const corridor=harness();corridor.open();corridor.sync();
+let field;
+const query=corridor.ctx.document.querySelector;
+corridor.ctx.document.querySelector=selector=>selector==='#world'
+ ?{object3D:corridor.world,setObject3D:(name,object)=>{field=object;}}:query(selector);
+corridor.ctx.AFRAME.THREE={
+ BufferGeometry:class{setAttribute(name,attribute){this[name]=attribute;}},
+ Float32BufferAttribute:class{constructor(array,itemSize){this.array=Float32Array.from(array);this.itemSize=itemSize;}},
+ PointsMaterial:class{constructor(options){Object.assign(this,options);}},
+ Points:class{constructor(geometry,material){Object.assign(this,{geometry,material});}},
+};
+corridor.ctx.window.TrainScene={select(environment){
+ corridor.ctx.document.querySelector('#sweep-room').setAttribute('visible',environment!=='train');
+}};
+vm.runInNewContext(fs.readFileSync(__dirname+'/corridor-scene.js','utf8'),corridor.ctx);
+const c=defaultScene.corridor;
+corridor.deliver({type:'config',stimulus:{...config,scene:{...defaultScene,environment:'corridor'}}});
+assert(field.visible&&!field.frustumCulled);
+assert.equal(corridor.elements['#sweep-room'].attributes.visible[0],false);
+assert.equal(corridor.elements['a-sky'].attributes.color[0],c.backgroundColor);
+const points=field.geometry.position.array;
+assert.equal(points.length/3, c.pairsPerSurface*6);
+for(let i=0;i<points.length;i+=6){
+ assert.equal(points[i],-points[i+3]);assert.equal(points[i+1],points[i+4]);assert.equal(points[i+2],points[i+5]);
+ assert(Math.abs(points[i])===c.widthM/2||points[i+1]===0||points[i+1]===c.heightM);
+ assert(Math.abs(points[i+2])<c.tileLengthM/2);
+}
+const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <alphatest_fragment>'};
+field.material.onBeforeCompile(shader);
+assert(shader.vertexShader.includes('transformed.z = worldZ - originZ'));
+assert(shader.fragmentShader.includes('smoothstep(corridorFadeStart, corridorFadeEnd, corridorDepth)'));
+assert(shader.uniforms.corridorFadeEnd.value<shader.uniforms.corridorHalfLength.value);
+assert.equal(corridor.messages.findLast(m=>m.type==='setup').wall_distance_m,null);
+corridor.deliver({type:'start',trial_id:'corridor',scheduled_pc_s:corridor.clock+103});
+drive(corridor,42);
+const corridorFrame=corridor.messages.findLast(m=>m.type==='frame');
+assert.equal(corridorFrame.trial_id,'corridor');
+assert(Math.abs(corridor.world.position.z+corridorFrame.ap_m)<1e-12);
+corridor.deliver({type:'stop'});
+corridor.deliver({type:'config',stimulus:{...config,scene:defaultScene}});
+assert.equal(field.visible,false);
+assert.equal(corridor.elements['#sweep-room'].attributes.visible[0],true);
+assert.equal(corridor.elements['a-sky'].attributes.color[0],'#b8bcc2');
+console.log('PASS: point corridor uses symmetric surfaces, fades before wrapping, and follows the logged AP displacement');

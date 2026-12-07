@@ -19,6 +19,7 @@ function model(){
 function ready(){return !!config&&ws?.readyState===1&&now()-lastPong<2&&model()!==null&&immersed()&&visible()&&!returning&&lastFrame!==null&&now()-lastFrame<.25;}
 function applyScene(s={roomHeightM:3,roomSizeM:6,frontWallDistanceM:3,gridSpacingM:.5}){
   window.TrainScene?.select(s.environment||'grid');
+  window.CorridorScene?.select(s.environment,s.corridor);
   const w=s.roomSizeM,h=s.roomHeightM,d=s.frontWallDistanceM,g=s.gridSpacingM,z=w/2-d;
   const texture=s.gridLineWidthM===.05?'#grid-thick':'#grid-standard';
   for(const [id,width,height,position,rotation] of [
@@ -82,7 +83,12 @@ function onMessage(event){
     config=m.stimulus;applyScene(config.scene);
     if(['ap_velocity_log_downsweep','ap_velocity_log_band_sweep'].includes(config.waveform))ResearchWaveform.evaluate(0,config);
     window.FixationTarget?.configure(scene(),config.fixation);
-    send({type:'setup',q_s:now(),reference:'fixed local-floor origin',ap_positive:'world -Z',wall_distance_m:config.scene?.frontWallDistanceM??3,wall_width_m:config.scene?.roomSizeM??6,wall_height_m:config.scene?.roomHeightM??3,grid_spacing_m:config.scene?.gridSpacingM??.5,grid_line_width_m:config.scene?.gridLineWidthM??.005859375,alignment_required:false});
+    const s=config.scene,corridor=s?.environment==='corridor'?s.corridor:null;
+    send({type:'setup',q_s:now(),reference:'fixed local-floor origin',ap_positive:'world -Z',
+      environment:s?.environment??'grid',wall_distance_m:corridor?null:s?.frontWallDistanceM??3,
+      wall_width_m:corridor?.widthM??s?.roomSizeM??6,wall_height_m:corridor?.heightM??s?.roomHeightM??3,
+      grid_spacing_m:corridor?null:s?.gridSpacingM??.5,
+      grid_line_width_m:corridor?null:s?.gridLineWidthM??.005859375,alignment_required:false});
     if(pendingEnded){send(pendingEnded);pendingEnded=null;}
   }
   if(m.type==='capture_height'){
@@ -115,7 +121,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v9'});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v10'});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};

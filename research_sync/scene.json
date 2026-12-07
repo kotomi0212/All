@@ -3,5 +3,17 @@
   "roomSizeM": 6,
   "frontWallDistanceM": 3,
   "gridSpacingM": 0.5,
-  "gridLineWidthM": 0.005859375
+  "gridLineWidthM": 0.005859375,
+  "corridor": {
+    "widthM": 4,
+    "heightM": 3,
+    "tileLengthM": 120,
+    "fadeStartM": 30,
+    "fadeEndM": 50,
+    "pairsPerSurface": 1400,
+    "pointDiameterM": 0.025,
+    "seed": 28719,
+    "pointColor": "#d3e6ef",
+    "backgroundColor": "#0e1522"
+  }
 }

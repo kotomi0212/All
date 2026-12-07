@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import csv
 import json
@@ -5,7 +6,9 @@ from pathlib import Path
 import tempfile
 import tkinter as tk
 import unittest
-from unittest.mock import patch
+from queue import Queue
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock, patch
 import numpy as np
 from .control_app import ControlApp
 from .recording import export_recording
@@ -38,8 +41,40 @@ class ControlTests(unittest.TestCase):
             s.update(imu_status='receiving',imu_live=True);app.show_status(s)
             self.assertEqual(app.cards['imu'].get(),'受信中')
             s.update(busy=False,quest_software_current=False);app.show_status(s);self.assertEqual(str(app.start_button['state']),'disabled')
+            s.update(vendor_enabled=False,vendor_available=None,quest_software_current=True)
+            app.preview_mode=True;app.show_status(s)
+            self.assertEqual(str(app.start_button['state']),'normal')
+            self.assertEqual(app.start_button['text'],'映像再生を予約')
+            self.assertEqual(str(app.imu_button['state']),'disabled')
+            self.assertEqual(str(app.participant_fields[0]['state']),'disabled')
+            app.environment.set('点群の無限廊下')
+            app.subject.set('');app.height_cm.set('')
+            with patch.object(app,'command',new=Mock()) as command, patch.object(app,'submit'):
+                app.start()
+            request=command.call_args.args[0]
+            self.assertEqual(request['environment'],'corridor')
+            self.assertNotIn('participant',request)
             root.update()
         finally:root.destroy();app.loop.call_soon_threadsafe(app.loop.stop)
+    def test_preview_starts_without_vendor_library(self):
+        app=ControlApp.__new__(ControlApp)
+        app.connecting=True;app.connection_task=None;app.events=Queue()
+        app.connection_loop=AsyncMock()
+        app.api=Mock(side_effect=[ConnectionError(),dict(status=dict(service_version='pc-acquisition-v10',vendor_enabled=False))])
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);adb=root/'adb.exe';adb.touch()
+            with patch('research_sync.control_app.ROOT',root), patch('research_sync.control_app.ADB',adb), \
+                 patch('research_sync.control_app.VENDOR',root/'missing-vendor'), \
+                 patch('research_sync.control_app.subprocess.run',return_value=SimpleNamespace(stdout='quest\tdevice\n')) as run, \
+                 patch('research_sync.control_app.subprocess.Popen') as popen:
+                popen.return_value.poll.return_value=None
+                asyncio.run(app.prepare_async(root/'recordings',preview=True))
+            args=popen.call_args.args[0]
+            self.assertNotIn('--vendor-directory',args)
+            self.assertEqual(Path(args[args.index('--output')+1]).parent,root/'recordings'/'visual-preview')
+            self.assertEqual(run.call_count,3)
+            self.assertTrue(app.preview_mode)
+            self.assertEqual(app.events.get_nowait(),('prepared',None))
     def test_csv_acquisition_export_is_not_analysis(self):
         with tempfile.TemporaryDirectory(prefix='pc-record-test-') as tmp:
             root=Path(tmp);raw=root/'raw';raw.mkdir();records=[dict(kind='session',stimulus=dict(scene=dict(gridSpacingM=.5))),dict(kind='connected',role='quest')]

@@ -16,8 +16,8 @@ $('play').onclick=()=>{if(!config)return;if(time>=config.duration_s)time=0;playi
 $('reset').onclick=()=>{playing=false;time=0;$('play').textContent='再生';render();};
 $('time').oninput=()=>{time=Number($('time').value);origin=performance.now()/1000-time;render();};
 function tick(){if(playing&&config){time=Math.min(config.duration_s,performance.now()/1000-origin);if(time>=config.duration_s){playing=false;$('play').textContent='再生';}render();}requestAnimationFrame(tick);}requestAnimationFrame(tick);
-Promise.all([fetch('data/stimulus.json').then(r=>r.json()),fetch('data/verification.json').then(r=>r.json())]).then(([c,v])=>{
- config=c;verification=v;$('time').max=c.duration_s;
+Promise.all([fetch('data/stimulus.json').then(r=>r.json()),fetch('data/verification.json').then(r=>r.json()),fetch('scene.json').then(r=>r.json())]).then(([c,v,scene])=>{
+ config={...c,scene};verification=v;$('time').max=c.duration_s;
  $('max-v').textContent=v.maxima.velocity_m_s.value.toFixed(8)+' m/s';$('max-x').textContent=v.maxima.displacement_m.value.toFixed(5)+' m';$('component').textContent=v.common_acceleration_amplitude_m_s2.toFixed(8)+' m/s²';
  c.frequencies_hz.forEach((f,i)=>{const cell=document.createElement('div');cell.textContent=f.toFixed(2)+' Hz　'+v.measured_component_amplitudes_m_s2[i].toFixed(8);$('amplitudes').appendChild(cell);});render();
 }).catch(e=>$('error').textContent='読込エラー: '+e.message);

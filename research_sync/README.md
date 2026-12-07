@@ -113,7 +113,9 @@ python -m venv .venv
 
 `research_sync/計測ソフトを起動.cmd` で起動します。実計測にはMeta Quest Developer Hub、USBデバッグ許可、ComBalanceメーカーソフト・ドライバー、機器のUSB接続が必要です。メーカーDLLとドライバーはGitに含まれません。ADBとメーカーソフトの場所が既定値と異なる場合は `control_app.py` 冒頭の `ADB` と `VENDOR` を変更します。
 
-機器を接続しなくても刺激の再生・プレビューはできます。
+Questだけを接続する場合は、PCアプリの「VR映像確認（床反力計なし）」を選んでから接続します。格子室、電車、点群の無限廊下をQuest内で確認できます。
+
+PCブラウザーの単眼プレビューは、機器を接続せずに起動できます。
 
 ```powershell
 .\.venv\Scripts\python.exe -m research_sync.visual_preview_server --port 8873

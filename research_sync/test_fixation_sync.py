@@ -30,13 +30,16 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     except OSError:await asyncio.sleep(.1)
                 else:self.fail('Server did not start')
                 async with quest:
-                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v9')))
-                    await receive(quest,'config')
+                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v10')))
+                    self.assertFalse((await receive(quest,'config'))['vendor_enabled'])
                     from .study_stimuli import available_conditions
                     with urlopen(f'http://127.0.0.1:{http}/operator.html',timeout=5) as response:
                         html=response.read().decode('utf-8')
                     options=re.search(r'<select id="condition">(.*?)</select>',html).group(1)
                     self.assertEqual(re.findall(r'<option value="([^"]+)">',options),list(available_conditions().values()))
+                    self.assertIn('<option value="corridor">',html)
+                    with urlopen(f'http://127.0.0.1:{http}/corridor-scene.js',timeout=5) as response:
+                        self.assertIn(b'window.CorridorScene',response.read())
                     async with connect(f'ws://127.0.0.1:{ws}') as operator:
                         await operator.send(json.dumps(dict(role='operator',token='test')));await receive(operator,'config')
                         # Fixed-point trials must not start before an explicit height capture.
@@ -50,10 +53,15 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         from .band_sweeps import PROFILES as BAND_PROFILES
                         from .experiment_stimuli import PROFILES as EXPERIMENT_PROFILES
                         for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10',*BAND_PROFILES,*EXPERIMENT_PROFILES):
-                            environment='grid_near' if condition=='pilot_rest' else 'grid'
+                            environment=(
+                                'grid_near' if condition=='pilot_rest' else
+                                'corridor' if condition=='study_ap_constant_2p7cm_s_forward' else 'grid')
                             await operator.send(json.dumps(dict(type='start',condition=condition,environment=environment,start_delay_s=3,participant=dict(subject='A',height_cm=170,trial_number=5))))
                             config=(await receive(quest,'config'))['stimulus'];command=await receive(quest,'start');identifier=command['trial_id']
                             self.assertEqual(config['condition'],condition)
+                            self.assertEqual(config['scene']['environment'],environment)
+                            if environment=='corridor':
+                                self.assertEqual(config['scene']['corridor']['widthM'],4)
                             self.assertEqual(config['eye_height_m'],1.55)
                             self.assertEqual(config['scene']['frontWallDistanceM'],1.5 if environment=='grid_near' else 3)
                             self.assertEqual(config['scene']['gridSpacingM'],.5)

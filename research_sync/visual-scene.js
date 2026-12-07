@@ -1,15 +1,20 @@
 (() => {
-let config=null,time=0;
+let config=null,time=0,environment=null;
 window.addEventListener('message',event=>{
  if(event.origin!==location.origin||event.source!==parent||event.data.type!=='visual-set')return;
  if(event.data.config)config=event.data.config;
- window.TrainScene?.select(event.data.environment||'grid');
- const near=event.data.environment==='grid_near';
- const room=document.querySelector('#sweep-room');
- room.object3D.position.z=near?1.5:0;
- const texture=near?'#grid-thick':'#grid-standard';
- for(const plane of room.querySelectorAll('a-plane')){
-  if(plane.getAttribute('src')!==texture)plane.setAttribute('src',texture);
+ const nextEnvironment=event.data.environment||'grid';
+ if(nextEnvironment!==environment){
+  environment=nextEnvironment;
+  window.TrainScene?.select(environment);
+  window.CorridorScene?.select(environment,config?.scene?.corridor);
+  const near=environment==='grid_near';
+  const room=document.querySelector('#sweep-room');
+  room.object3D.position.z=near?1.5:0;
+  const texture=near?'#grid-thick':'#grid-standard';
+  for(const plane of room.querySelectorAll('a-plane')){
+   if(plane.getAttribute('src')!==texture)plane.setAttribute('src',texture);
+  }
  }
  if(Number.isFinite(event.data.time_s))time=event.data.time_s;
 });

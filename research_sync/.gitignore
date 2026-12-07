@@ -10,6 +10,7 @@ recordings/**/*.control-token
 recordings/**/.control-token
 recordings/**/*.request
 recordings/**/*.log
+recordings/visual-preview/
 recordings/**/*.pfx
 recordings/**/*.p12
 results/vendor_inspection*/
