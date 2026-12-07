@@ -1,0 +1,24 @@
+{
+  "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved",
+  "interval_s": [
+    0,
+    100
+  ],
+  "processing": "Native 100 Hz samples, no filtering, no centering; common equal-aspect position axes and common time color scale.",
+  "cop_ml_mm": "1000*(-My + z*Fx)/Fz",
+  "cop_ap_mm": "1000*(Mx - z*Fy)/Fz",
+  "z": "-FpAz0, contact plane correction in meters",
+  "axis_note": "AP positive follows research_sync local convention; ML sign is negative sensor My convention.",
+  "trials": [
+    "20261129_kishi_100s_sweep_band2_down_004",
+    "20261129_kishi_100s_sweep_band2_up_002",
+    "20261129_kishi_100s_sweep_band3_down_005",
+    "20261129_kishi_100s_sweep_band3_up_003",
+    "20261129_kishi_100s_rest_001",
+    "20261129_onishi_100s_sweep_band2_down_002",
+    "20261129_onishi_100s_sweep_band2_up_005",
+    "20261129_onishi_100s_sweep_band3_down_003",
+    "20261129_onishi_100s_sweep_band3_up_004",
+    "20261129_onishi_100s_rest_001"
+  ]
+}
