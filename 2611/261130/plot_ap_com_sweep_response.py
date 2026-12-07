@@ -35,7 +35,7 @@ def local_coherence(cycles, local_time, samples, center, trend_slope):
     return float(np.clip(abs(np.vdot(x, y)) ** 2 / power, 0, 1)) if power > 0 else np.nan
 
 
-def estimate_response(data, stimulus):
+def estimate_response(data, stimulus, *, output_column="com_ap_velocity_m_s"):
     onset = stimulus["onset_s"]
     duration = stimulus["sweep_s"]
     first_hz = stimulus["start_frequency_hz"]
@@ -44,7 +44,7 @@ def estimate_response(data, stimulus):
     total_cycles = first_hz * np.expm1(rate * duration) / rate
 
     time = data.t_s.to_numpy()
-    samples = data[["vr_ap_m_s", "com_ap_velocity_m_s"]].to_numpy()
+    samples = data[["vr_ap_m_s", output_column]].to_numpy()
     valid = (time >= onset) & (time <= onset + duration) & np.isfinite(samples).all(axis=1)
     time, samples = time[valid], samples[valid]
     cycles = first_hz * np.expm1(rate * (time - onset)) / rate
