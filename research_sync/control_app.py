@@ -32,7 +32,7 @@ class ControlApp:
         style=ttk.Style(root);style.configure('Title.TLabel',font=('Yu Gothic UI',22,'bold'));style.configure('Card.TLabel',font=('Yu Gothic UI',13))
         frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
         ttk.Label(frame,text='VR × ComBalance 計測',style='Title.TLabel').pack(anchor='w')
-        ttk.Label(frame,text='正弦波スイープ／等速並進／静止 ｜ USB接続 ｜ CSV保存',padding=(0,7)).pack(anchor='w')
+        ttk.Label(frame,text='段階正弦波／等速並進／静止 ｜ USB接続 ｜ CSV保存',padding=(0,7)).pack(anchor='w')
         ttk.Label(frame,text='初回だけQuest Browserで http://localhost:8443 を開き、VRボタンで入ってください。\n以後の開始・停止はこのPCで操作できます。',padding=(0,8)).pack(anchor='w')
         self.preference_path=ROOT/'recordings/naming_preferences.json'
         try:prefs=json.loads(self.preference_path.read_text(encoding='utf-8'))
@@ -135,7 +135,7 @@ class ControlApp:
                     try:info=await asyncio.to_thread(self.api);break
                     except Exception:continue
                 else:raise TimeoutError('計測サーバーの起動が確認できません')
-            if info['status'].get('service_version')!='pc-acquisition-v8':raise RuntimeError('古い計測サーバーが起動しています。旧計測ソフトを終了し、このソフトで再接続してください')
+            if info['status'].get('service_version')!='pc-acquisition-v9':raise RuntimeError('古い計測サーバーが起動しています。旧計測ソフトを終了し、このソフトで再接続してください')
             if not info['status']['vendor_enabled']:raise RuntimeError('このサーバーはComBalance実機取得が無効です')
             if self.connection_task is None or self.connection_task.done():self.connection_task=asyncio.create_task(self.connection_loop())
             self.events.put(('prepared',None))

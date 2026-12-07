@@ -1,19 +1,31 @@
-"""Visual AP protocols for the sweep and position-bias experiment."""
+"""Visual AP protocols for frequency-response and position-bias experiments."""
 
 PROFILES = {}
 LABELS = {}
 FILENAMES = {}
 
-for direction, first, last in (('up', .05, .70), ('down', .70, .05)):
-    condition = f'study_ap_sine_sweep_{direction}'
+FREQUENCIES_HZ = tuple(i / 10 for i in range(1, 8))
+RAMP_S = 3
+CYCLES_PER_FREQUENCY = 5
+
+for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[::-1])):
+    condition = f'study_ap_stepped_sine_{direction}'
+    blocks = []
+    time_s = 0
+    for frequency in frequencies:
+        start = time_s + RAMP_S
+        end = start + CYCLES_PER_FREQUENCY / frequency
+        blocks.append(dict(frequency_hz=frequency, analysis_interval_s=[start, end]))
+        time_s = end + RAMP_S
     PROFILES[condition] = dict(
-        schema=9, waveform='ap_position_log_sweep', condition=condition,
-        enabled=True, fixation=None, duration_s=200, direction=direction,
-        start_frequency_hz=first, end_frequency_hz=last,
-        displacement_amplitude_m=.01, analysis_interval_s=[10, 190],
+        schema=9, waveform='ap_position_stepped_sine', condition=condition,
+        enabled=True, fixation=None, duration_s=time_s, direction=direction,
+        displacement_amplitude_m=.01, ramp_s=RAMP_S,
+        cycles_per_frequency=CYCLES_PER_FREQUENCY, frequency_blocks=blocks,
     )
-    LABELS[f'正弦波スイープ {direction.upper()} {first:.2f}→{last:.2f} Hz（200秒）'] = condition
-    FILENAMES[condition] = f'200s_ap_sine_sweep_{direction}'
+    LABELS[f'段階正弦波 {direction.upper()} {frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz（各5周期）'] = condition
+    FILENAMES[condition] = f'ap_stepped_sine_5cycles_{direction}'
+    FILENAMES[f'study_ap_sine_sweep_{direction}'] = f'200s_ap_sine_sweep_{direction}'
 
 for speed_cm_s in (2.7, 3.6, 4.5):
     speed_label = f'{speed_cm_s:.1f}'.replace('.', 'p')

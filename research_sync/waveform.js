@@ -12,6 +12,14 @@
     };
   }
 
+  function windowedSine(A,phase,w,wd,u,ramp,rising){
+    const sin=Math.sin(phase),cos=Math.cos(phase);
+    const {e,d,dd}=smoothRamp(Math.max(0,Math.min(1,u)));
+    const ed=d/ramp*(rising?1:-1),edd=dd/ramp**2;
+    return {x:A*e*sin,v:A*(ed*sin+e*w*cos),
+      a:A*(edd*sin+2*ed*w*cos+e*(wd*cos-w*w*sin))};
+  }
+
   function evaluatePositionSweep(t,c){
     const T=c.duration_s;
     if(t<=0||t>=T)return{x:0,v:0,a:0};
@@ -24,14 +32,19 @@
     // through the constant-frequency segments on either side.
     const phase=w0*Math.expm1(k*sweepTime)/k+w*(t-start-sweepTime);
     const wd=t>=start&&t<end?k*w:0;
-    const sin=Math.sin(phase),cos=Math.cos(phase);
-    const ramp=t<start?start:T-end;
-    const rampTime=t<start?t:T-t;
-    const {e,d,dd}=smoothRamp(Math.min(1,rampTime/ramp));
-    const ed=d/ramp*(t<start?1:-1),edd=dd/ramp**2;
-    const A=c.displacement_amplitude_m;
-    return {x:A*e*sin,v:A*(ed*sin+e*w*cos),
-      a:A*(edd*sin+2*ed*w*cos+e*(wd*cos-w*w*sin))};
+    const rising=t<start,ramp=rising?start:T-end;
+    return windowedSine(c.displacement_amplitude_m,phase,w,wd,(rising?t:T-t)/ramp,ramp,rising);
+  }
+
+  function evaluateSteppedSine(t,c){
+    if(t<=0||t>=c.duration_s)return{x:0,v:0,a:0};
+    const ramp=c.ramp_s;
+    const block=c.frequency_blocks.find(b=>t<b.analysis_interval_s[1]+ramp);
+    const [start,end]=block.analysis_interval_s;
+    const w=2*Math.PI*block.frequency_hz;
+    const rising=t<start;
+    const u=rising?1+(t-start)/ramp:1+(end-t)/ramp;
+    return windowedSine(c.displacement_amplitude_m,w*(t-start),w,0,u,ramp,rising);
   }
 
   function evaluateConstantVelocity(t,c){
@@ -141,6 +154,7 @@
   }
 
   function evaluate(t,c){
+    if(c.waveform==='ap_position_stepped_sine')return evaluateSteppedSine(t,c);
     if(c.waveform==='ap_position_log_sweep')return evaluatePositionSweep(t,c);
     if(c.waveform==='ap_constant_velocity')return evaluateConstantVelocity(t,c);
     if(c.waveform==='ap_velocity_log_band_sweep')return evaluateBandSweep(t,c);

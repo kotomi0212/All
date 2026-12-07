@@ -36,6 +36,10 @@ class StudyStimuliTests(unittest.TestCase):
             c=select_stimulus({},condition)
             self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI)
         self.assertTrue(select_stimulus({},'pilot_rest')['enabled'])
+        for direction in ('up','down'):
+            retired = f'study_ap_sine_sweep_{direction}'
+            self.assertNotIn(retired, conditions.values())
+            self.assertIn(retired, STIMULI)
 
     def test_experiment_waveforms(self):
         code = """
@@ -49,18 +53,19 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
             with self.subTest(condition=condition):
                 c = select_stimulus({}, condition)
                 T = c['duration_s']
-                times = np.arange(0, T + .005, .01)
+                blocks = c.get('frequency_blocks', [])
+                transitions = [b['analysis_interval_s'][1] + c['ramp_s'] for b in blocks]
+                times = np.unique(np.r_[np.arange(0, T, .01), transitions, T])
                 result = subprocess.run(['node','-e',code], input=json.dumps(dict(c=c,t=times.tolist())),
                                         text=True,capture_output=True,check=True,cwd=ROOT.parents[1])
                 before, actual, after = np.array(json.loads(result.stdout)).transpose(1,0,2)
                 np.testing.assert_array_equal(actual[[0,-1]], 0)
                 np.testing.assert_array_less(np.max(abs(actual),axis=0), list(LIMITS.values()))
                 np.testing.assert_allclose((after[:,0]-before[:,0])/2e-6, actual[:,1], atol=1e-7)
-                start, end = c['analysis_interval_s']
-                interior = (times != start) & (times != end)
-                np.testing.assert_allclose((after[interior,1]-before[interior,1])/2e-6,
-                                           actual[interior,2], atol=1e-7)
+                np.testing.assert_allclose((after[:,1]-before[:,1])/2e-6,
+                                           actual[:,2], atol=1e-7)
                 if c['waveform'] == 'ap_constant_velocity':
+                    start, end = c['analysis_interval_s']
                     onset = c['baseline_interval_s'][1]
                     stop, return_start = c['post_motion_interval_s']
                     speed = c['velocity_m_s']
@@ -70,14 +75,23 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                     hold = actual[(times>=stop)&(times<return_start)]
                     np.testing.assert_allclose(hold, np.broadcast_to(expected,hold.shape))
                 else:
-                    f0, f1 = c['start_frequency_hz'], c['end_frequency_hz']
-                    self.assertEqual((f0,f1), (.05,.70) if c['direction']=='up' else (.70,.05))
-                    mask = (times>=start)&(times<end)
-                    u = (times[mask]-start)/(end-start)
-                    k = np.log(f1/f0)
-                    cycles = f0*(end-start)*np.expm1(k*u)/k
-                    expected = c['displacement_amplitude_m']*np.sin(2*np.pi*cycles)
-                    np.testing.assert_allclose(actual[mask,0], expected, atol=1e-12)
+                    frequencies = [.1,.2,.3,.4,.5,.6,.7]
+                    if c['direction'] == 'down':
+                        frequencies.reverse()
+                    self.assertEqual([b['frequency_hz'] for b in blocks], frequencies)
+                    self.assertEqual(c['cycles_per_frequency'], 5)
+                    np.testing.assert_allclose(actual[np.isin(times,transitions)], 0, atol=1e-12)
+                    previous_end = 0
+                    for block, transition in zip(blocks, transitions):
+                        f = block['frequency_hz']
+                        start, end = block['analysis_interval_s']
+                        self.assertAlmostEqual((end-start)*f, 5)
+                        self.assertAlmostEqual(start-previous_end, c['ramp_s'])
+                        mask = (times>=start)&(times<end)
+                        expected = .01*np.sin(2*np.pi*f*(times[mask]-start))
+                        np.testing.assert_allclose(actual[mask,0], expected, atol=1e-12)
+                        previous_end = transition
+                    self.assertEqual(T, previous_end)
 
     def test_equal_velocity_profile_and_blocked_conditions(self):
         from .low_band import BASE_A, profile as pilot_profile
