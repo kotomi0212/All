@@ -35,6 +35,7 @@
       shader.vertexShader = `
         uniform float corridorHalfLength;
         varying float corridorDepth;
+        varying float corridorPixelCoverage;
         ${shader.vertexShader}
       `.replace('#include <begin_vertex>', `
         #include <begin_vertex>
@@ -44,14 +45,19 @@
           2.0 * corridorHalfLength) - corridorHalfLength;
         transformed.z = worldZ - originZ;
         corridorDepth = abs(worldZ);
+      `).replace('#include <logdepthbuf_vertex>', `
+        // Hardware clamps tiny points to a pixel; fade their coverage instead.
+        corridorPixelCoverage = smoothstep(0.5, 1.5, gl_PointSize);
+        #include <logdepthbuf_vertex>
       `);
       shader.fragmentShader = `
         uniform float corridorFadeStart;
         uniform float corridorFadeEnd;
         varying float corridorDepth;
+        varying float corridorPixelCoverage;
         ${shader.fragmentShader}
       `.replace('#include <alphatest_fragment>', `
-        diffuseColor.a *= (1.0 - smoothstep(0.25, 0.5, length(gl_PointCoord - 0.5)))
+        diffuseColor.a *= corridorPixelCoverage * (1.0 - smoothstep(0.25, 0.5, length(gl_PointCoord - 0.5)))
           * (1.0 - smoothstep(corridorFadeStart, corridorFadeEnd, corridorDepth));
         #include <alphatest_fragment>
       `);

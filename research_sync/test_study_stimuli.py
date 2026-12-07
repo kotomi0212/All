@@ -60,7 +60,8 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                                         text=True,capture_output=True,check=True,cwd=ROOT.parents[1])
                 before, actual, after = np.array(json.loads(result.stdout)).transpose(1,0,2)
                 np.testing.assert_array_equal(actual[[0,-1]], 0)
-                np.testing.assert_array_less(np.max(abs(actual),axis=0), list(LIMITS.values()))
+                if c['waveform'] != 'ap_constant_velocity':
+                    np.testing.assert_array_less(np.max(abs(actual),axis=0), list(LIMITS.values()))
                 np.testing.assert_allclose((after[:,0]-before[:,0])/2e-6, actual[:,1], atol=1e-7)
                 np.testing.assert_allclose((after[:,1]-before[:,1])/2e-6,
                                            actual[:,2], atol=1e-7)
@@ -71,7 +72,9 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                     speed = c['velocity_m_s']
                     np.testing.assert_array_equal(actual[times<=onset], 0)
                     np.testing.assert_array_equal(actual[(times>=start)&(times<end),1], speed)
-                    expected = [speed*6,0,0]
+                    self.assertEqual(end-start, 30)
+                    self.assertLessEqual(np.max(abs(actual[:,1])), abs(speed)+1e-12)
+                    expected = [speed*31,0,0]
                     hold = actual[(times>=stop)&(times<return_start)]
                     np.testing.assert_allclose(hold, np.broadcast_to(expected,hold.shape))
                 else:

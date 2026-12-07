@@ -27,16 +27,16 @@ for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[:
     FILENAMES[condition] = f'ap_stepped_sine_5cycles_{direction}'
     FILENAMES[f'study_ap_sine_sweep_{direction}'] = f'200s_ap_sine_sweep_{direction}'
 
-for speed_cm_s in (2.7, 3.6, 4.5):
-    speed_label = f'{speed_cm_s:.1f}'.replace('.', 'p')
+for speed_cm_s in (1, 5, 10, 50, 100):
+    speed_label = f'{speed_cm_s:g}'.replace('.', 'p')
     for direction, sign, label in (('forward', 1, '前方'), ('backward', -1, '後方')):
         condition = f'study_ap_constant_{speed_label}cm_s_{direction}'
         PROFILES[condition] = dict(
             schema=9, waveform='ap_constant_velocity', condition=condition,
-            enabled=True, fixation=None, duration_s=23, direction=direction,
+            enabled=True, fixation=None, duration_s=102, direction=direction,
             velocity_m_s=sign * speed_cm_s / 100,
-            baseline_interval_s=[0, 5], analysis_interval_s=[6, 11],
-            post_motion_interval_s=[12, 17], return_interval_s=[17, 23],
+            baseline_interval_s=[0, 5], analysis_interval_s=[6, 36],
+            post_motion_interval_s=[37, 42], return_interval_s=[42, 102],
         )
-        LABELS[f'等速並進 {label} {speed_cm_s:.1f} cm/s（23秒）'] = condition
-        FILENAMES[condition] = f'23s_ap_constant_{speed_label}cm_s_{direction}'
+        LABELS[f'等速並進 {label} {speed_cm_s:g} cm/s（定常30秒・全102秒）'] = condition
+        FILENAMES[condition] = f'102s_ap_constant_{speed_label}cm_s_{direction}'

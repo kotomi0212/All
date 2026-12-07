@@ -172,11 +172,13 @@ for(let i=0;i<points.length;i+=6){
  assert(Math.abs(points[i])===c.widthM/2||points[i+1]===0||points[i+1]===c.heightM);
  assert(Math.abs(points[i+2])<c.tileLengthM/2);
 }
-const shader={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <alphatest_fragment>'};
+const shader={uniforms:{},vertexShader:'#include <begin_vertex>\n#include <logdepthbuf_vertex>',fragmentShader:'#include <alphatest_fragment>'};
 field.material.onBeforeCompile(shader);
 assert(shader.vertexShader.includes('transformed.z = worldZ - originZ'));
 assert(shader.fragmentShader.includes('smoothstep(corridorFadeStart, corridorFadeEnd, corridorDepth)'));
 assert(shader.uniforms.corridorFadeEnd.value<shader.uniforms.corridorHalfLength.value);
+assert(shader.vertexShader.includes('smoothstep(0.5, 1.5, gl_PointSize)'));
+assert(shader.fragmentShader.includes('diffuseColor.a *= corridorPixelCoverage'));
 assert.equal(corridor.messages.findLast(m=>m.type==='setup').wall_distance_m,null);
 corridor.deliver({type:'start',trial_id:'corridor',scheduled_pc_s:corridor.clock+103});
 drive(corridor,42);
