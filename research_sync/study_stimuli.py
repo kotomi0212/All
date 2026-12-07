@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import numpy as np
 from .band_sweeps import LABELS as BAND_LABELS, PROFILES as BAND_PROFILES, profile as band_profile
+from .experiment_stimuli import LABELS as EXPERIMENT_LABELS, PROFILES as EXPERIMENT_PROFILES
 
 ROOT=Path(__file__).resolve().parent/'study_profiles'
 LOW_BAND_EQUAL_VELOCITY = 'study_multicosine5_equal_velocity_low_band'
@@ -15,6 +16,8 @@ LABELS={
 LABELS.update(BAND_LABELS)
 
 def profile(condition):
+    if condition in EXPERIMENT_PROFILES:
+        return copy.deepcopy(EXPERIMENT_PROFILES[condition])
     if condition in BAND_PROFILES:
         return band_profile(condition)
     if condition == LOW_BAND_EQUAL_VELOCITY:
@@ -80,15 +83,5 @@ def profile(condition):
     return copy.deepcopy(c)
 
 def available_conditions():
-    """Only expose pilot conditions whose generated profiles are enabled."""
-    result=dict(LABELS)
-    result.update({'90秒 マルチコサイン30周波数（従来）':'multicosine',
-        '30秒 注視点なし':'none','30秒 赤い固定点':'dot','30秒 ローディング表示':'spinner',
-        '静止100秒：ノイズ確認':'pilot_rest'})
-    for kind,title,T in [('single','単一0.20 Hz',40),('five','5周波数',100)]:
-        for n in ((1,1.4,2,3) if kind=='five' else (1,2,3)):
-            key=f'pilot_{kind}_x{str(n).replace(chr(46),chr(112))}'
-            try:c=json.loads((ROOT.parent/'pilot_profiles'/(key+'.json')).read_text(encoding='utf-8'))
-            except (OSError,ValueError):continue
-            if c.get('enabled'):result[f'{title} {T}秒・成分振幅{n}倍']=key
-    return result
+    """Show the current experiment and its stationary comparison condition."""
+    return {**EXPERIMENT_LABELS, '静止100秒：ノイズ確認':'pilot_rest'}

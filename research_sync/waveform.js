@@ -2,6 +2,61 @@
   const apDownsweepCache=new WeakMap();
   const bandSweepCache=new WeakMap();
 
+  // Quintic ramp, its first two derivatives, and its integral on [0, 1].
+  function smoothRamp(u){
+    return {
+      e:u**3*(10-15*u+6*u*u),
+      d:30*u*u*(1-u)**2,
+      dd:60*u*(1-u)*(1-2*u),
+      integral:u**4*(2.5-3*u+u*u),
+    };
+  }
+
+  function evaluatePositionSweep(t,c){
+    const T=c.duration_s;
+    if(t<=0||t>=T)return{x:0,v:0,a:0};
+    const [start,end]=c.analysis_interval_s;
+    const sweepTime=Math.min(end-start,Math.max(0,t-start));
+    const k=Math.log(c.end_frequency_hz/c.start_frequency_hz)/(end-start);
+    const w0=2*Math.PI*c.start_frequency_hz;
+    const w=w0*Math.exp(k*sweepTime);
+    // Sweep the carrier in the analysis interval and keep phase continuous
+    // through the constant-frequency segments on either side.
+    const phase=w0*Math.expm1(k*sweepTime)/k+w*(t-start-sweepTime);
+    const wd=t>=start&&t<end?k*w:0;
+    const sin=Math.sin(phase),cos=Math.cos(phase);
+    const ramp=t<start?start:T-end;
+    const rampTime=t<start?t:T-t;
+    const {e,d,dd}=smoothRamp(Math.min(1,rampTime/ramp));
+    const ed=d/ramp*(t<start?1:-1),edd=dd/ramp**2;
+    const A=c.displacement_amplitude_m;
+    return {x:A*e*sin,v:A*(ed*sin+e*w*cos),
+      a:A*(edd*sin+2*ed*w*cos+e*(wd*cos-w*w*sin))};
+  }
+
+  function evaluateConstantVelocity(t,c){
+    const baselineEnd=c.baseline_interval_s[1];
+    const [start,end]=c.analysis_interval_s;
+    const postStart=c.post_motion_interval_s[0];
+    const [returnStart,returnEnd]=c.return_interval_s;
+    const speed=c.velocity_m_s,rise=start-baselineEnd,fall=postStart-end;
+    const finalX=speed*(rise/2+end-start+fall/2);
+    if(t<=baselineEnd||t>=returnEnd)return{x:0,v:0,a:0};
+    if(t<start){
+      const {e,d,integral}=smoothRamp((t-baselineEnd)/rise);
+      return{x:speed*rise*integral,v:speed*e,a:speed*d/rise};
+    }
+    if(t<end)return{x:speed*(rise/2+t-start),v:speed,a:0};
+    if(t<postStart){
+      const {e,d,integral}=smoothRamp((postStart-t)/fall);
+      return{x:finalX-speed*fall*integral,v:speed*e,a:-speed*d/fall};
+    }
+    if(t<returnStart)return{x:finalX,v:0,a:0};
+    const duration=returnEnd-returnStart;
+    const {e,d,dd}=smoothRamp((returnEnd-t)/duration);
+    return{x:finalX*e,v:-finalX*d/duration,a:finalX*dd/duration**2};
+  }
+
   function evaluateBandSweep(t,c){
     let data=bandSweepCache.get(c);
     if(!data){
@@ -86,6 +141,8 @@
   }
 
   function evaluate(t,c){
+    if(c.waveform==='ap_position_log_sweep')return evaluatePositionSweep(t,c);
+    if(c.waveform==='ap_constant_velocity')return evaluateConstantVelocity(t,c);
     if(c.waveform==='ap_velocity_log_band_sweep')return evaluateBandSweep(t,c);
     if(c.waveform==='ap_velocity_log_downsweep')return evaluateApDownsweep(t,c);
     if(c.waveform==='sampled_centered_sweep'){

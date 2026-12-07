@@ -3,11 +3,13 @@ import asyncio
 import csv
 import json
 from pathlib import Path
+import re
 import socket
 import subprocess
 import sys
 import tempfile
 import unittest
+from urllib.request import urlopen
 from websockets.asyncio.client import connect
 
 def free_port():
@@ -28,8 +30,13 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     except OSError:await asyncio.sleep(.1)
                 else:self.fail('Server did not start')
                 async with quest:
-                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v7')))
+                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v8')))
                     await receive(quest,'config')
+                    from .study_stimuli import available_conditions
+                    with urlopen(f'http://127.0.0.1:{http}/operator.html',timeout=5) as response:
+                        html=response.read().decode('utf-8')
+                    options=re.search(r'<select id="condition">(.*?)</select>',html).group(1)
+                    self.assertEqual(re.findall(r'<option value="([^"]+)">',options),list(available_conditions().values()))
                     async with connect(f'ws://127.0.0.1:{ws}') as operator:
                         await operator.send(json.dumps(dict(role='operator',token='test')));await receive(operator,'config')
                         # Fixed-point trials must not start before an explicit height capture.
@@ -41,7 +48,8 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         await operator.send(json.dumps(dict(type='start',condition='pilot_five_x2',start_delay_s=3)))
                         self.assertIn('上限', (await receive(operator,'error'))['message'])
                         from .band_sweeps import PROFILES as BAND_PROFILES
-                        for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10',*BAND_PROFILES):
+                        from .experiment_stimuli import PROFILES as EXPERIMENT_PROFILES
+                        for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10',*BAND_PROFILES,*EXPERIMENT_PROFILES):
                             environment='grid_near' if condition=='pilot_rest' else 'grid'
                             await operator.send(json.dumps(dict(type='start',condition=condition,environment=environment,start_delay_s=3,participant=dict(subject='A',height_cm=170,trial_number=5))))
                             config=(await receive(quest,'config'))['stimulus'];command=await receive(quest,'start');identifier=command['trial_id']
@@ -56,6 +64,8 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                                 90 if condition in ('multicosine','study_sweep90') else
                                 40 if condition.startswith('pilot_single') else
                                 100 if condition.startswith('pilot_five') or condition in ('pilot_rest','study_multicosine10') or condition in BAND_PROFILES else 30)
+                            if condition in EXPERIMENT_PROFILES:
+                                expected_duration = EXPERIMENT_PROFILES[condition]['duration_s']
                             self.assertEqual(config['duration_s'], expected_duration)
                             self.assertEqual(command['duration_s'], expected_duration)
                             if condition == 'pilot_rest':

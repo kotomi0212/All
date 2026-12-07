@@ -5,9 +5,10 @@ import subprocess
 import unittest
 import numpy as np
 from .study_stimuli import ROOT,LABELS,profile,available_conditions
+from .experiment_stimuli import PROFILES as EXPERIMENT_PROFILES
 from .trial_stimuli import select_stimulus
 from .named_recording import STIMULI
-from .low_band import evaluate
+from .low_band import LIMITS, evaluate
 
 class StudyStimuliTests(unittest.TestCase):
     def test_band_sweep_profiles_and_independent_copies(self):
@@ -18,7 +19,7 @@ class StudyStimuliTests(unittest.TestCase):
             self.assertEqual(c['duration_s'],100)
             self.assertEqual(c['analysis_interval_s'],[10,95])
             self.assertEqual(c['onset_s']+c['sweep_s']+c['offset_s'],100)
-            self.assertIn(name,available_conditions().values())
+            self.assertNotIn(name,available_conditions().values())
             self.assertIn(name,STIMULI)
             self.assertEqual(c,json.loads((ROOT/f'{name}.json').read_text(encoding='utf-8')))
             c['analysis_interval_s'][0]=0
@@ -30,23 +31,60 @@ class StudyStimuliTests(unittest.TestCase):
             with self.assertRaises(ValueError):select_stimulus({},old)
     def test_new_profiles_and_enabled_catalogue(self):
         conditions=available_conditions()
-        self.assertEqual(list(conditions.values())[:len(LABELS)],list(LABELS.values()))
-        self.assertNotIn('pilot_five_x2',conditions.values())
-        self.assertNotIn('pilot_five_x3',conditions.values())
-        for condition in LABELS.values():
+        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest'])
+        for condition in (*EXPERIMENT_PROFILES, *LABELS.values()):
             c=select_stimulus({},condition)
             self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI)
-        for condition in conditions.values():
-            if condition.startswith('pilot_'):
-                c=json.loads((ROOT.parent/'pilot_profiles'/(condition+'.json')).read_text())
-                self.assertTrue(c['enabled'])
+        self.assertTrue(select_stimulus({},'pilot_rest')['enabled'])
+
+    def test_experiment_waveforms(self):
+        code = """
+const fs = require('fs'), {evaluate} = require('./research_sync/waveform.js');
+const {c,t} = JSON.parse(fs.readFileSync(0,'utf8'));
+const h = 1e-6;
+console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
+    sample => Object.values(evaluate(sample,c))))));
+"""
+        for condition in EXPERIMENT_PROFILES:
+            with self.subTest(condition=condition):
+                c = select_stimulus({}, condition)
+                T = c['duration_s']
+                times = np.arange(0, T + .005, .01)
+                result = subprocess.run(['node','-e',code], input=json.dumps(dict(c=c,t=times.tolist())),
+                                        text=True,capture_output=True,check=True,cwd=ROOT.parents[1])
+                before, actual, after = np.array(json.loads(result.stdout)).transpose(1,0,2)
+                np.testing.assert_array_equal(actual[[0,-1]], 0)
+                np.testing.assert_array_less(np.max(abs(actual),axis=0), list(LIMITS.values()))
+                np.testing.assert_allclose((after[:,0]-before[:,0])/2e-6, actual[:,1], atol=1e-7)
+                start, end = c['analysis_interval_s']
+                interior = (times != start) & (times != end)
+                np.testing.assert_allclose((after[interior,1]-before[interior,1])/2e-6,
+                                           actual[interior,2], atol=1e-7)
+                if c['waveform'] == 'ap_constant_velocity':
+                    onset = c['baseline_interval_s'][1]
+                    stop, return_start = c['post_motion_interval_s']
+                    speed = c['velocity_m_s']
+                    np.testing.assert_array_equal(actual[times<=onset], 0)
+                    np.testing.assert_array_equal(actual[(times>=start)&(times<end),1], speed)
+                    expected = [speed*6,0,0]
+                    hold = actual[(times>=stop)&(times<return_start)]
+                    np.testing.assert_allclose(hold, np.broadcast_to(expected,hold.shape))
+                else:
+                    f0, f1 = c['start_frequency_hz'], c['end_frequency_hz']
+                    self.assertEqual((f0,f1), (.05,.70) if c['direction']=='up' else (.70,.05))
+                    mask = (times>=start)&(times<end)
+                    u = (times[mask]-start)/(end-start)
+                    k = np.log(f1/f0)
+                    cycles = f0*(end-start)*np.expm1(k*u)/k
+                    expected = c['displacement_amplitude_m']*np.sin(2*np.pi*cycles)
+                    np.testing.assert_allclose(actual[mask,0], expected, atol=1e-12)
 
     def test_equal_velocity_profile_and_blocked_conditions(self):
         from .low_band import BASE_A, profile as pilot_profile
         condition='study_multicosine10_equal_velocity'
         c=profile(condition)
         self.assertTrue(c['enabled'])
-        self.assertIn(condition,available_conditions().values())
+        self.assertNotIn(condition,available_conditions().values())
         self.assertTrue(select_stimulus({},condition)['enabled'])
         self.assertEqual(len(c['frequencies_hz']),10)
         np.testing.assert_allclose(np.array(c['acceleration_components_m_s2'])/(2*np.pi*np.array(c['frequencies_hz'])),c['velocity_component_m_s'])
