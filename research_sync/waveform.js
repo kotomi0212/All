@@ -70,6 +70,22 @@
     return{x:finalX*e,v:-finalX*d/duration,a:finalX*dd/duration**2};
   }
 
+  function evaluateConstantVelocityPair(t,c){
+    // Each leg uses the same speed envelope; only its direction changes.
+    let x=0,v=0,a=0;
+    for(const block of c.motion_blocks){
+      const [onset,stop]=block.motion_interval_s;
+      const [start,end]=block.analysis_interval_s;
+      const leg=evaluateConstantVelocity(t,{
+        baseline_interval_s:[0,onset], analysis_interval_s:[start,end],
+        post_motion_interval_s:[stop,Infinity], return_interval_s:[Infinity,Infinity],
+        velocity_m_s:block.velocity_m_s,
+      });
+      x+=leg.x;v+=leg.v;a+=leg.a;
+    }
+    return{x,v,a};
+  }
+
   function evaluateBandSweep(t,c){
     let data=bandSweepCache.get(c);
     if(!data){
@@ -156,6 +172,7 @@
   function evaluate(t,c){
     if(c.waveform==='ap_position_stepped_sine')return evaluateSteppedSine(t,c);
     if(c.waveform==='ap_position_log_sweep')return evaluatePositionSweep(t,c);
+    if(c.waveform==='ap_constant_velocity_pair')return evaluateConstantVelocityPair(t,c);
     if(c.waveform==='ap_constant_velocity')return evaluateConstantVelocity(t,c);
     if(c.waveform==='ap_velocity_log_band_sweep')return evaluateBandSweep(t,c);
     if(c.waveform==='ap_velocity_log_downsweep')return evaluateApDownsweep(t,c);

@@ -37,7 +37,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         html=response.read().decode('utf-8')
                     options=re.search(r'<select id="condition">(.*?)</select>',html).group(1)
                     self.assertEqual(re.findall(r'<option value="([^"]+)">',options),list(available_conditions().values()))
-                    self.assertIn('<option value="corridor">',html)
+                    self.assertIn('<option value="corridor" selected>',html)
                     with urlopen(f'http://127.0.0.1:{http}/corridor-scene.js',timeout=5) as response:
                         self.assertIn(b'window.CorridorScene',response.read())
                     async with connect(f'ws://127.0.0.1:{ws}') as operator:

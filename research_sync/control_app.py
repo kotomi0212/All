@@ -60,7 +60,7 @@ class ControlApp:
         self.condition=tk.StringVar(value=next(iter(self.conditions)))
         self.condition_box=ttk.Combobox(frame,textvariable=self.condition,values=list(self.conditions),state='readonly',width=56)
         self.condition_box.pack(anchor='w')
-        self.environment=tk.StringVar(value='従来の格子室')
+        self.environment=tk.StringVar(value='点群の無限廊下')
         ttk.Label(frame,text='情景').pack(anchor='w')
         self.environment_box=ttk.Combobox(frame,textvariable=self.environment,values=list(ENVIRONMENTS),state='readonly',width=56)
         self.environment_box.pack(anchor='w')

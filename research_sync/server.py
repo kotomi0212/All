@@ -37,6 +37,7 @@ async def run(args):
     config=json.loads((root/args.stimulus).read_text(encoding='utf-8'))
     default_config=json.loads(json.dumps(config))
     config['scene']=json.loads((root/'scene.json').read_text(encoding='utf-8'))
+    config['scene'].setdefault('environment','corridor')
     token=args.token or secrets.token_urlsafe(24)
     out=Path(args.output).resolve();out.mkdir(parents=True,exist_ok=False)
     log=(out/'events.jsonl').open('x',encoding='utf-8',buffering=1)
@@ -257,7 +258,7 @@ async def run(args):
                         await ws.send(json.dumps(dict(type='error',message='Quest Browserのページを一度再読み込みして表示を更新してください')));continue
                     if snapshot()['busy'] or 'quest' not in peers.values():
                         await ws.send(json.dumps(dict(type='error',message='Questの接続と、前の試行の保存完了を確認してください')));continue
-                    environment=msg.get('environment','grid')
+                    environment=msg.get('environment','corridor')
                     if environment not in ('grid','grid_near','train','corridor'):
                         await ws.send(json.dumps(dict(type='error',message='Unknown environment')));continue
                     condition=msg.get('condition','multicosine')

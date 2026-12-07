@@ -1,0 +1,749 @@
+{
+  "trial_id": "a5e1ad11-33c3-46ce-a510-7c9ef9498913",
+  "termination": "complete",
+  "quest_frames": 8460,
+  "quest_clock": {
+    "quest_origin_s": 7391.857669352792,
+    "pc_origin_s": 443093.782423627,
+    "slope": 0.9999620657432116,
+    "drift_ppm": -37.93425678844109,
+    "probe_span_s": 394.24964999999975,
+    "probes": 1579,
+    "selected": 788,
+    "rtt_min_s": 0.0016788000139058568,
+    "rtt_median_s": 0.0034726000239970745,
+    "rtt_p95_s": 0.004473370024243195,
+    "residual_rms_s": 0.00078189130787958,
+    "selected_residual_rms_s": 0.00014953604227355326,
+    "selected_residual_p95_abs_s": 0.00030378789524547744,
+    "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+    "asymmetry_allowance_max_s": 0.013739150004766998,
+    "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+    "quest_range_s": [
+      7195.1001,
+      7589.5999999999985
+    ]
+  },
+  "pc_time_basis": "Windows QPC / Python perf_counter seconds",
+  "scene": {
+    "roomHeightM": 3,
+    "roomSizeM": 6,
+    "frontWallDistanceM": 3,
+    "gridSpacingM": 0.5,
+    "gridLineWidthM": 0.005859375,
+    "corridor": {
+      "widthM": 4,
+      "heightM": 3,
+      "tileLengthM": 120,
+      "fadeStartM": 8,
+      "fadeEndM": 20,
+      "pairsPerSurface": 1400,
+      "pointDiameterM": 0.025,
+      "seed": 28719,
+      "pointColor": "#d3e6ef",
+      "backgroundColor": "#0e1522"
+    },
+    "environment": "corridor"
+  },
+  "processing": "Acquisition CSV export only; no filters, COM or FRF",
+  "events_file": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261207-195433-38fc0b\\events.jsonl",
+  "combalance_samples": 9906,
+  "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+  "pc_commands": [
+    {
+      "kind": "command_start",
+      "pc_monotonic_s": 443192.6987561,
+      "pc_epoch_s": 1796644982.9692585,
+      "trial_id": "a5e1ad11-33c3-46ce-a510-7c9ef9498913",
+      "scheduled_pc_s": 443197.6987514,
+      "initiator": "operator",
+      "start_delay_s": 5.0,
+      "stimulus": {
+        "schema": 10,
+        "waveform": "ap_constant_velocity_pair",
+        "condition": "study_ap_constant_5cm_s_forward_backward",
+        "enabled": true,
+        "fixation": null,
+        "duration_s": 94,
+        "direction": "forward_backward",
+        "velocity_m_s": 0.05,
+        "ramp_s": 1,
+        "baseline_interval_s": [
+          0,
+          5
+        ],
+        "inter_motion_interval_s": [
+          37,
+          57
+        ],
+        "post_motion_interval_s": [
+          89,
+          94
+        ],
+        "motion_blocks": [
+          {
+            "direction": "forward",
+            "velocity_m_s": 0.05,
+            "motion_interval_s": [
+              5,
+              37
+            ],
+            "analysis_interval_s": [
+              6,
+              36
+            ]
+          },
+          {
+            "direction": "backward",
+            "velocity_m_s": -0.05,
+            "motion_interval_s": [
+              57,
+              89
+            ],
+            "analysis_interval_s": [
+              58,
+              88
+            ]
+          }
+        ],
+        "eye_height_m": 1.4788006897344548,
+        "eye_height_q_s": 7444.738600000001,
+        "scene": {
+          "roomHeightM": 3,
+          "roomSizeM": 6,
+          "frontWallDistanceM": 3,
+          "gridSpacingM": 0.5,
+          "gridLineWidthM": 0.005859375,
+          "corridor": {
+            "widthM": 4,
+            "heightM": 3,
+            "tileLengthM": 120,
+            "fadeStartM": 8,
+            "fadeEndM": 20,
+            "pairsPerSurface": 1400,
+            "pointDiameterM": 0.025,
+            "seed": 28719,
+            "pointColor": "#d3e6ef",
+            "backgroundColor": "#0e1522"
+          },
+          "environment": "corridor"
+        }
+      },
+      "participant": {
+        "subject": "kamiya",
+        "height_cm": 158.0,
+        "trial_number": 1
+      }
+    }
+  ],
+  "stimulus": {
+    "schema": 10,
+    "waveform": "ap_constant_velocity_pair",
+    "condition": "study_ap_constant_5cm_s_forward_backward",
+    "enabled": true,
+    "fixation": null,
+    "duration_s": 94,
+    "direction": "forward_backward",
+    "velocity_m_s": 0.05,
+    "ramp_s": 1,
+    "baseline_interval_s": [
+      0,
+      5
+    ],
+    "inter_motion_interval_s": [
+      37,
+      57
+    ],
+    "post_motion_interval_s": [
+      89,
+      94
+    ],
+    "motion_blocks": [
+      {
+        "direction": "forward",
+        "velocity_m_s": 0.05,
+        "motion_interval_s": [
+          5,
+          37
+        ],
+        "analysis_interval_s": [
+          6,
+          36
+        ]
+      },
+      {
+        "direction": "backward",
+        "velocity_m_s": -0.05,
+        "motion_interval_s": [
+          57,
+          89
+        ],
+        "analysis_interval_s": [
+          58,
+          88
+        ]
+      }
+    ],
+    "eye_height_m": 1.4788006897344548,
+    "eye_height_q_s": 7444.738600000001,
+    "scene": {
+      "roomHeightM": 3,
+      "roomSizeM": 6,
+      "frontWallDistanceM": 3,
+      "gridSpacingM": 0.5,
+      "gridLineWidthM": 0.005859375,
+      "corridor": {
+        "widthM": 4,
+        "heightM": 3,
+        "tileLengthM": 120,
+        "fadeStartM": 8,
+        "fadeEndM": 20,
+        "pairsPerSurface": 1400,
+        "pointDiameterM": 0.025,
+        "seed": 28719,
+        "pointColor": "#d3e6ef",
+        "backgroundColor": "#0e1522"
+      },
+      "environment": "corridor"
+    }
+  },
+  "participant": {
+    "subject": "kamiya",
+    "height_cm": 158.0,
+    "trial_number": 1
+  },
+  "raw_directory": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261207-195433-38fc0b\\trials\\a5e1ad11-33c3-46ce-a510-7c9ef9498913\\combalance_raw",
+  "device_parameters": {
+    "ExternalMsAvailable": true,
+    "ExternalMsSerial": "IMU-0001",
+    "ExternalMsVersion": "Ver.1.1.0",
+    "ExternalMsSensorType": "ICM42605",
+    "Status": "Idle",
+    "Ready": false,
+    "Serial": "MFP-0006",
+    "Version": "Ver.1.1.0",
+    "Frequency": 100,
+    "Matome": 2,
+    "Prf": {
+      "shape": [
+        12
+      ],
+      "values": [
+        0.113181,
+        0.113181,
+        0.113181,
+        0.113181,
+        0.113181,
+        0.113181,
+        0.113181,
+        0.113181,
+        0.113181,
+        0.113181,
+        0.113181,
+        0.113181
+      ]
+    },
+    "Npu": {
+      "shape": [
+        12
+      ],
+      "values": [
+        0.455,
+        0.455,
+        0.307,
+        0.455,
+        0.455,
+        0.307,
+        0.455,
+        0.455,
+        0.307,
+        0.455,
+        0.455,
+        0.307
+      ]
+    },
+    "ForceZero": {
+      "shape": [
+        12
+      ],
+      "values": [
+        32816,
+        32729,
+        32837,
+        32892,
+        32656,
+        32877,
+        32881,
+        32872,
+        32857,
+        32735,
+        32797,
+        32885
+      ]
+    },
+    "Itf6x12": {
+      "shape": [
+        72
+      ],
+      "values": [
+        0.434367,
+        -0.196652,
+        0.040276,
+        0.400519,
+        0.069133,
+        -0.020584,
+        0.37562,
+        -0.001852,
+        0.049374,
+        0.339761,
+        -0.148077,
+        -0.073581,
+        -0.016005,
+        0.61695,
+        -0.106825,
+        0.085913,
+        0.479629,
+        0.039377,
+        0.184791,
+        0.487671,
+        0.046994,
+        0.08698,
+        0.627914,
+        0.03532,
+        -0.070802,
+        0.048385,
+        0.950318,
+        -0.028983,
+        -0.046322,
+        0.993393,
+        -0.048327,
+        0.02102,
+        1.05749,
+        -0.005106,
+        0.047116,
+        0.986901,
+        -0.004239,
+        -0.013808,
+        0.133575,
+        -0.001788,
+        -0.009996,
+        0.129671,
+        0.000226,
+        -0.012808,
+        -0.142486,
+        -0.004434,
+        -0.013904,
+        -0.131866,
+        0.042634,
+        -0.01511,
+        -0.127245,
+        0.034796,
+        -0.001284,
+        0.129884,
+        0.03232,
+        -0.002813,
+        0.146072,
+        0.033359,
+        -0.010444,
+        -0.137413,
+        -0.087004,
+        0.108893,
+        -0.021986,
+        -0.090166,
+        -0.076976,
+        0.002147,
+        0.043974,
+        -0.116529,
+        -0.01709,
+        0.079819,
+        0.085504,
+        0.000939
+      ]
+    },
+    "AccelRange": "G8",
+    "AccelBW": "H1000",
+    "GyroRange": "D2000",
+    "GyroBW": "H1000",
+    "AccelPrf": {
+      "shape": [
+        2,
+        3,
+        4
+      ],
+      "values": [
+        6.10352e-05,
+        0.00012207,
+        0.000244141,
+        0.000488281,
+        6.10352e-05,
+        0.00012207,
+        0.000244141,
+        0.000488281,
+        6.10352e-05,
+        0.00012207,
+        0.000244141,
+        0.000488281,
+        6.10352e-05,
+        0.00012207,
+        0.000244141,
+        0.000488281,
+        6.10352e-05,
+        0.00012207,
+        0.000244141,
+        0.000488281,
+        6.10352e-05,
+        0.00012207,
+        0.000244141,
+        0.000488281
+      ]
+    },
+    "AccelZero": {
+      "shape": [
+        2,
+        3,
+        4
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "AccelItf": {
+      "shape": [
+        2,
+        4,
+        9
+      ],
+      "values": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "GyroPrf": {
+      "shape": [
+        2,
+        3,
+        4
+      ],
+      "values": [
+        0.00762195,
+        0.0152439,
+        0.0304878,
+        0.0609756,
+        0.00762195,
+        0.0152439,
+        0.0304878,
+        0.0609756,
+        0.00762195,
+        0.0152439,
+        0.0304878,
+        0.0609756,
+        0.00762195,
+        0.0152439,
+        0.0304878,
+        0.0609756,
+        0.00762195,
+        0.0152439,
+        0.0304878,
+        0.0609756,
+        0.00762195,
+        0.0152439,
+        0.0304878,
+        0.0609756
+      ]
+    },
+    "GyroZero": {
+      "shape": [
+        2,
+        3,
+        4
+      ],
+      "values": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "GyroItf": {
+      "shape": [
+        2,
+        4,
+        9
+      ],
+      "values": [
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0,
+        1
+      ]
+    },
+    "FpAz0": -0.0123,
+    "FpA": 0.14,
+    "FpB": 0.14,
+    "FullScale": {
+      "shape": [
+        6
+      ],
+      "values": [
+        50,
+        50,
+        1000,
+        300,
+        300,
+        15
+      ]
+    },
+    "PacketLostByteCount": 0,
+    "PacketErrorCount": 0,
+    "pc_monotonic_s": 443192.5453658,
+    "qpc_frequency": 10000000,
+    "external_ms_available_before_initialize": true,
+    "original_batch_samples": 10,
+    "timer_resolution_1ms_request_succeeded": true,
+    "timing_note": "Host dequeue/read timestamps only; device acquisition timestamps not yet established"
+  },
+  "raw_sha256": "b702e48536da74768d140a93cdd5356d1d5ab49f52da145aed7a7a16c39ae748",
+  "batch_samples": 2,
+  "sampling_hz": 100.0,
+  "force_sample_clock_estimate": {
+    "method": "lower-envelope affine fit of block receipt times; provisional",
+    "slope": 1.000012256895693,
+    "intercept_pc_s": 443192.641495788,
+    "absolute_acquisition_latency_s": null,
+    "independently_validated": false
+  },
+  "capture_end": {
+    "kind": "capture_stop",
+    "pc_s": 443291.8241233,
+    "blocks": 4953,
+    "packet_lost_bytes": 0,
+    "packet_errors": 0
+  },
+  "force_coordinates": "Native manufacturer sensor axes, before AP remapping. Device coefficients applied; no software filter.",
+  "external_imu_quality": {
+    "status": "raw_signal_present_unvalidated",
+    "samples": 9906,
+    "nonzero_samples": 9906,
+    "channel_min": [
+      -6,
+      -3859,
+      1519,
+      -72,
+      -90,
+      -26,
+      496
+    ],
+    "channel_max": [
+      170,
+      -3621,
+      1894,
+      68,
+      -6,
+      45,
+      624
+    ],
+    "warning": "計測中に頭部IMUの信号を確認できない区間がありました。",
+    "calibration": "Raw counts only. Channel identities, physical units, orientation and gravity correction are not validated.",
+    "live_transitions": [
+      {
+        "status": "receiving",
+        "pc_monotonic_s": 443192.7201479
+      }
+    ]
+  },
+  "weight_estimate": {
+    "body_mass_kg": 63.554,
+    "status": "estimated_from_static_Fz_unvalidated",
+    "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
+    "sample_count": 200,
+    "interval_pc_s": [
+      443195.7015332941,
+      443197.6915576853
+    ],
+    "relative_rms": 0.0022758326340701924
+  },
+  "review_decision": "saved",
+  "original_recording": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261207-195433-38fc0b\\trials\\a5e1ad11-33c3-46ce-a510-7c9ef9498913",
+  "named_basename": "20261207_kamiya_94s_ap_constant_5cm_s_forward_backward_001"
+}

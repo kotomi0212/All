@@ -8,3 +8,6 @@ slprj/
 *.slxc
 /2611/261121/*/*_system_id/
 /tmp/sonobe2025_p*.png
+
+# Original session log is kept locally; compressed copy is versioned.
+/research_sync/recordings/session-20261207-195433-38fc0b/events.jsonl

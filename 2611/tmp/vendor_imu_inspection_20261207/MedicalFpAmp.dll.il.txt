@@ -1,0 +1,1671 @@
+sha256=3c1d25eaec354c37bf8c4be29dfea0429c90c1cb0dd47ee5b8f8e090897cb48c
+
+METHOD Tecgihan.My.MyApplication::.ctor signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 ldarg.0 None
+0002 call ApplicationBase::.ctor
+0007 ret None
+
+METHOD Tecgihan.My.MyComputer::.ctor signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 call Computer::.ctor
+0008 nop None
+0009 ret None
+
+METHOD Tecgihan.My.MySettings::.ctor signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 ldarg.0 None
+0002 call ApplicationSettingsBase::.ctor
+0007 ret None
+
+METHOD Tecgihan.MedicalFpAmp::.ctor signature=2002010e02 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+000c nop None
+000d ldarg.0 None
+000e call Object::.ctor
+0013 nop None
+0014 ldarg.0 None
+0015 ldc.i4 3120000
+001a newarr ::Byte
+001f stfld Tecgihan.MedicalFpAmp::dataBuffer
+0024 ldarg.0 None
+0025 ldc.i4.0 None
+0026 stfld Tecgihan.MedicalFpAmp::isDebug
+002b ldarg.0 None
+002c newobj Object::.ctor
+0031 call RuntimeHelpers::GetObjectValue
+0036 stfld Tecgihan.MedicalFpAmp::deviceLock
+003b ldarg.0 None
+003c newobj Object::.ctor
+0041 call RuntimeHelpers::GetObjectValue
+0046 stfld Tecgihan.MedicalFpAmp::bufferLock
+004b ldarg.0 None
+004c newobj ?::.ctor
+0051 stfld Tecgihan.MedicalFpAmp::ErrorList
+0056 ldarg.0 None
+0057 ldarg.0 None
+0058 ldftn Tecgihan.MedicalFpAmp::MainLoop
+005e newobj ThreadStart::.ctor
+0063 newobj Thread::.ctor
+0068 stfld Tecgihan.MedicalFpAmp::MainLoopThread
+006d ldarg.0 None
+006e newobj ArrayList::.ctor
+0073 stfld Tecgihan.MedicalFpAmp::taskList
+0078 ldarg.0 None
+0079 ldc.i4.0 None
+007a call Tecgihan.MedicalFpAmp::set_DataCount
+007f nop None
+0080 ldarg.0 None
+0081 ldc.i4.0 None
+0082 stfld Tecgihan.MedicalFpAmp::_PacketLostByteCount
+0087 ldarg.0 None
+0088 ldc.i4.0 None
+0089 stfld Tecgihan.MedicalFpAmp::_PacketErrorCount
+008e ldarg.0 None
+008f ldc.i4.s 12
+0091 newarr ::Int32
+0096 stfld Tecgihan.MedicalFpAmp::_AmpGain1st
+009b ldarg.0 None
+009c ldc.i4.s 12
+009e newarr ::Int32
+00a3 stfld Tecgihan.MedicalFpAmp::_AmpGain2nd
+00a8 ldarg.0 None
+00a9 ldc.i4.s 12
+00ab newarr ::Single
+00b0 stfld Tecgihan.MedicalFpAmp::_Prf
+00b5 ldarg.0 None
+00b6 ldc.i4.s 12
+00b8 newarr ::Single
+00bd stfld Tecgihan.MedicalFpAmp::_Npu
+00c2 ldarg.0 None
+00c3 ldc.i4.s 12
+00c5 newarr ::Single
+00ca stfld Tecgihan.MedicalFpAmp::_ForceZero
+00cf ldarg.0 None
+00d0 ldc.i4.s 72
+00d2 newarr ::Single
+00d7 stfld Tecgihan.MedicalFpAmp::_Itf6x12
+00dc ldarg.0 None
+00dd ldc.i4.s 9
+00df newarr ::Single
+00e4 stfld Tecgihan.MedicalFpAmp::_Itf3x3_1
+00e9 ldarg.0 None
+00ea ldc.i4.s 9
+00ec newarr ::Single
+00f1 stfld Tecgihan.MedicalFpAmp::_Itf3x3_2
+00f6 ldarg.0 None
+00f7 ldc.i4.s 9
+00f9 newarr ::Single
+00fe stfld Tecgihan.MedicalFpAmp::_Itf3x3_3
+0103 ldarg.0 None
+0104 ldc.i4.s 9
+0106 newarr ::Single
+010b stfld Tecgihan.MedicalFpAmp::_Itf3x3_4
+0110 ldarg.0 None
+0111 ldc.i4.2 None
+0112 ldtoken ::Axis
+0117 call Type::GetTypeFromHandle
+011c call Enum::GetValues
+0121 callvirt Array::get_Length
+0126 ldc.i4.1 None
+0127 sub.ovf None
+0128 ldc.i4.1 None
+0129 add.ovf None
+012a ldtoken ::RangeAccel
+012f call Type::GetTypeFromHandle
+0134 call Enum::GetValues
+0139 callvirt Array::get_Length
+013e ldc.i4.1 None
+013f sub.ovf None
+0140 ldc.i4.1 None
+0141 add.ovf None
+0142 newobj ?::.ctor
+0147 stfld Tecgihan.MedicalFpAmp::_AccelPrf
+014c ldarg.0 None
+014d ldc.i4.2 None
+014e ldtoken ::Axis
+0153 call Type::GetTypeFromHandle
+0158 call Enum::GetValues
+015d callvirt Array::get_Length
+0162 ldc.i4.1 None
+0163 sub.ovf None
+0164 ldc.i4.1 None
+0165 add.ovf None
+0166 ldtoken ::RangeAccel
+016b call Type::GetTypeFromHandle
+0170 call Enum::GetValues
+0175 callvirt Array::get_Length
+017a ldc.i4.1 None
+017b sub.ovf None
+017c ldc.i4.1 None
+017d add.ovf None
+017e newobj ?::.ctor
+0183 stfld Tecgihan.MedicalFpAmp::_AccelZero
+0188 ldarg.0 None
+0189 ldc.i4.2 None
+018a ldtoken ::RangeAccel
+018f call Type::GetTypeFromHandle
+0194 call Enum::GetValues
+0199 callvirt Array::get_Length
+019e ldc.i4.1 None
+019f sub.ovf None
+01a0 ldc.i4.1 None
+01a1 add.ovf None
+01a2 ldc.i4.s 9
+01a4 newobj ?::.ctor
+01a9 stfld Tecgihan.MedicalFpAmp::_AccelItf
+01ae ldarg.0 None
+01af ldc.i4.2 None
+01b0 ldtoken ::Axis
+01b5 call Type::GetTypeFromHandle
+01ba call Enum::GetValues
+01bf callvirt Array::get_Length
+01c4 ldc.i4.1 None
+01c5 sub.ovf None
+01c6 ldc.i4.1 None
+01c7 add.ovf None
+01c8 ldtoken ::RangeGyro
+01cd call Type::GetTypeFromHandle
+01d2 call Enum::GetValues
+01d7 callvirt Array::get_Length
+01dc ldc.i4.1 None
+01dd sub.ovf None
+01de ldc.i4.1 None
+01df add.ovf None
+01e0 newobj ?::.ctor
+01e5 stfld Tecgihan.MedicalFpAmp::_GyroPrf
+01ea ldarg.0 None
+01eb ldc.i4.2 None
+01ec ldtoken ::Axis
+01f1 call Type::GetTypeFromHandle
+01f6 call Enum::GetValues
+01fb callvirt Array::get_Length
+0200 ldc.i4.1 None
+0201 sub.ovf None
+0202 ldc.i4.1 None
+0203 add.ovf None
+0204 ldtoken ::RangeGyro
+0209 call Type::GetTypeFromHandle
+020e call Enum::GetValues
+0213 callvirt Array::get_Length
+0218 ldc.i4.1 None
+0219 sub.ovf None
+021a ldc.i4.1 None
+021b add.ovf None
+021c newobj ?::.ctor
+0221 stfld Tecgihan.MedicalFpAmp::_GyroZero
+0226 ldarg.0 None
+0227 ldc.i4.2 None
+0228 ldtoken ::RangeGyro
+022d call Type::GetTypeFromHandle
+0232 call Enum::GetValues
+0237 callvirt Array::get_Length
+023c ldc.i4.1 None
+023d sub.ovf None
+023e ldc.i4.1 None
+023f add.ovf None
+0240 ldc.i4.s 9
+0242 newobj ?::.ctor
+0247 stfld Tecgihan.MedicalFpAmp::_GyroItf
+024c ldarg.0 None
+024d ldc.i4.6 None
+024e newarr ::Single
+0253 stfld Tecgihan.MedicalFpAmp::_FullScale
+0258 ldarg.0 None
+0259 ldc.i4.0 None
+025a stfld Tecgihan.MedicalFpAmp::_Ready
+025f ldarg.0 None
+0260 ldarg.1 None
+0261 call Tecgihan.MedicalFpAmp::set_LogIndex
+0266 nop None
+0267 ldarg.0 None
+0268 ldarg.2 None
+0269 stfld Tecgihan.MedicalFpAmp::isDebug
+026e ldarg.0 None
+026f ldstr 'New'
+0274 ldc.i4.3 None
+0275 call Tecgihan.MedicalFpAmp::WriteLog
+027a nop None
+027b ldarg.0 None
+027c ldfld Tecgihan.MedicalFpAmp::MainLoopThread
+0281 ldc.i4.1 None
+0282 callvirt Thread::set_IsBackground
+0287 nop None
+0288 ldarg.0 None
+0289 ldfld Tecgihan.MedicalFpAmp::MainLoopThread
+028e callvirt Thread::Start
+0293 nop None
+0294 ret None
+
+METHOD Tecgihan.MedicalFpAmp::Connect signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 ldc.i4.1 None
+0004 call Tecgihan.MedicalFpAmp::AddTask
+0009 nop None
+000a ret None
+
+METHOD Tecgihan.MedicalFpAmp::SoftwareStart signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 ldc.i4.7 None
+0004 call Tecgihan.MedicalFpAmp::AddTask
+0009 nop None
+000a ret None
+
+METHOD Tecgihan.MedicalFpAmp::Start signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 ldc.i4.8 None
+0004 call Tecgihan.MedicalFpAmp::AddTask
+0009 nop None
+000a ret None
+
+METHOD Tecgihan.MedicalFpAmp::Stop signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 ldc.i4.s 9
+0005 call Tecgihan.MedicalFpAmp::AddTask
+000a nop None
+000b ret None
+
+METHOD Tecgihan.MedicalFpAmp::Ext signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 ldc.i4.5 None
+0004 call Tecgihan.MedicalFpAmp::AddTask
+0009 nop None
+000a ret None
+
+METHOD Tecgihan.MedicalFpAmp::Trig signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 ldc.i4.6 None
+0004 call Tecgihan.MedicalFpAmp::AddTask
+0009 nop None
+000a ret None
+
+METHOD Tecgihan.MedicalFpAmp::GetData signature=2001021d05 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+000c nop None
+000d nop None
+000e ldarg.0 None
+000f ldfld Tecgihan.MedicalFpAmp::bufferLock
+0014 stloc.1 None
+0015 ldloc.1 None
+0016 call ObjectFlowControl::CheckForSyncLockOnValueType
+001b nop None
+001c ldc.i4.0 None
+001d stloc.2 None
+001e ldloc.1 None
+001f ldloca.s local(0x0002)
+0021 call Monitor::Enter
+0026 nop None
+0027 ldarg.1 None
+0028 ldlen None
+0029 conv.i4 None
+002a ldarg.0 None
+002b ldfld Tecgihan.MedicalFpAmp::packetSize
+0030 clt None
+0032 stloc.3 None
+0033 ldloc.3 None
+0034 brfalse.s 96
+0036 ldarg.0 None
+0037 ldc.i4.7 None
+0038 stfld Tecgihan.MedicalFpAmp::_Status
+003d ldarg.0 None
+003e call MethodBase::GetCurrentMethod
+0043 callvirt MemberInfo::get_Name
+0048 ldstr ':配列サイズの不足を検知'
+004d call String::Concat
+0052 ldc.i4.0 None
+0053 call Tecgihan.MedicalFpAmp::WriteLog
+0058 nop None
+0059 ldc.i4.0 None
+005a stloc.0 None
+005b leave 260
+0060 nop None
+0061 ldarg.0 None
+0062 call Tecgihan.MedicalFpAmp::get_DataCount
+0067 ldc.i4.0 None
+0068 ceq None
+006a stloc.s local(0x0004)
+006c ldloc.s local(0x0004)
+006e brfalse.s 144
+0070 ldarg.0 None
+0071 call MethodBase::GetCurrentMethod
+0076 callvirt MemberInfo::get_Name
+007b ldstr ':データ無し'
+0080 call String::Concat
+0085 ldc.i4.2 None
+0086 call Tecgihan.MedicalFpAmp::WriteLog
+008b nop None
+008c ldc.i4.0 None
+008d stloc.0 None
+008e leave.s 260
+0090 nop None
+0091 ldarg.0 None
+0092 ldfld Tecgihan.MedicalFpAmp::dataBuffer
+0097 ldarg.0 None
+0098 ldfld Tecgihan.MedicalFpAmp::rptr
+009d ldarg.1 None
+009e ldc.i4.0 None
+009f ldarg.0 None
+00a0 ldfld Tecgihan.MedicalFpAmp::packetSize
+00a5 call Array::Copy
+00aa nop None
+00ab ldarg.0 None
+00ac ldflda Tecgihan.MedicalFpAmp::_DataCount
+00b1 dup None
+00b2 stloc.s local(0x0005)
+00b4 ldloc.s local(0x0005)
+00b6 ldind.i4 None
+00b7 ldc.i4.1 None
+00b8 sub.ovf None
+00b9 stind.i4 None
+00ba ldarg.0 None
+00bb ldflda Tecgihan.MedicalFpAmp::rptr
+00c0 dup None
+00c1 stloc.s local(0x0005)
+00c3 ldloc.s local(0x0005)
+00c5 ldind.i4 None
+00c6 ldarg.0 None
+00c7 ldfld Tecgihan.MedicalFpAmp::packetSize
+00cc add.ovf None
+00cd stind.i4 None
+00ce ldarg.0 None
+00cf ldfld Tecgihan.MedicalFpAmp::dataBuffer
+00d4 ldlen None
+00d5 conv.i4 None
+00d6 ldarg.0 None
+00d7 ldfld Tecgihan.MedicalFpAmp::rptr
+00dc ldarg.0 None
+00dd ldfld Tecgihan.MedicalFpAmp::packetSize
+00e2 add.ovf None
+00e3 clt None
+00e5 stloc.s local(0x0006)
+00e7 ldloc.s local(0x0006)
+00e9 brfalse.s 243
+00eb ldarg.0 None
+00ec ldc.i4.0 None
+00ed stfld Tecgihan.MedicalFpAmp::rptr
+00f2 nop None
+00f3 nop None
+00f4 ldc.i4.1 None
+00f5 stloc.0 None
+00f6 leave.s 260
+00f8 ldloc.2 None
+00f9 brfalse.s 258
+00fb ldloc.1 None
+00fc call Monitor::Exit
+0101 nop None
+0102 nop None
+0103 endfinally None
+0104 ldloc.0 None
+0105 ret None
+
+METHOD Tecgihan.MedicalFpAmp::MainLoop signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                   True
+mdPrivateScope                             False
+mdPublic                                   False
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+000c nop None
+000d ldarg.0 None
+000e call MethodBase::GetCurrentMethod
+0013 callvirt MemberInfo::get_Name
+0018 ldstr ':開始'
+001d call String::Concat
+0022 ldc.i4.3 None
+0023 call Tecgihan.MedicalFpAmp::WriteLog
+0028 nop None
+0029 nop None
+002a ldarg.0 None
+002b call Tecgihan.MedicalFpAmp::TaskHandler
+0030 nop None
+0031 ldarg.0 None
+0032 call Tecgihan.MedicalFpAmp::get_Status
+0037 ldc.i4.4 None
+0038 ceq None
+003a ldc.i4.0 None
+003b ceq None
+003d stloc.1 None
+003e ldloc.1 None
+003f brfalse.s 67
+0041 ldc.i4.1 None
+0042 stloc.0 None
+0043 nop None
+0044 ldarg.0 None
+0045 call Tecgihan.MedicalFpAmp::get_Status
+004a stloc.2 None
+004b ldloc.2 None
+004c switch [115, 115, 126, 144, 162, 126, 195, 195]
+0071 br.s 198
+0073 nop None
+0074 ldc.i4.s 100
+0076 call Thread::Sleep
+007b nop None
+007c br.s 210
+007e nop None
+007f ldarg.0 None
+0080 call Tecgihan.MedicalFpAmp::GetStatus
+0085 pop None
+0086 ldc.i4.s 100
+0088 call Thread::Sleep
+008d nop None
+008e br.s 210
+0090 nop None
+0091 ldarg.0 None
+0092 call Tecgihan.MedicalFpAmp::GetStatus
+0097 pop None
+0098 ldc.i4.s 10
+009a call Thread::Sleep
+009f nop None
+00a0 br.s 210
+00a2 nop None
+00a3 ldarg.0 None
+00a4 ldfld Tecgihan.MedicalFpAmp::isDebug
+00a9 ldc.i4.0 None
+00aa ceq None
+00ac stloc.3 None
+00ad ldloc.3 None
+00ae brfalse.s 185
+00b0 ldarg.0 None
+00b1 ldloca.s local(0x0000)
+00b3 call Tecgihan.MedicalFpAmp::DataHandler
+00b8 nop None
+00b9 ldc.i4.s 10
+00bb call Thread::Sleep
+00c0 nop None
+00c1 br.s 210
+00c3 nop None
+00c4 br.s 217
+00c6 nop None
+00c7 ldstr '設定もれ'
+00cc newobj ApplicationException::.ctor
+00d1 throw None
+00d2 nop None
+00d3 nop None
+00d4 br 41
+00d9 ldarg.0 None
+00da call MethodBase::GetCurrentMethod
+00df callvirt MemberInfo::get_Name
+00e4 ldstr ':終了'
+00e9 call String::Concat
+00ee ldc.i4.3 None
+00ef call Tecgihan.MedicalFpAmp::WriteLog
+00f4 nop None
+00f5 ret None
+
+METHOD Tecgihan.MedicalFpAmp::DataHandler signature=2001011002 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                   True
+mdPrivateScope                             False
+mdPublic                                   False
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+000c nop None
+000d ldarg.0 None
+000e ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw$Init
+0013 brtrue.s 39
+0015 ldarg.0 None
+0016 ldflda Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw$Init
+001b newobj StaticLocalInitFlag::.ctor
+0020 ldnull None
+0021 call ::?
+0026 pop None
+0027 ldc.i4.0 None
+0028 stloc.0 None
+0029 ldarg.0 None
+002a ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw$Init
+002f ldloca.s local(0x0000)
+0031 call Monitor::Enter
+0036 nop None
+0037 ldarg.0 None
+0038 ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw$Init
+003d ldfld StaticLocalInitFlag::State
+0042 brtrue.s 93
+0044 ldarg.0 None
+0045 ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw$Init
+004a ldc.i4.2 None
+004b stfld StaticLocalInitFlag::State
+0050 ldarg.0 None
+0051 newobj Stopwatch::.ctor
+0056 stfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw
+005b br.s 113
+005d ldarg.0 None
+005e ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw$Init
+0063 ldfld StaticLocalInitFlag::State
+0068 ldc.i4.2 None
+0069 bne.un.s 113
+006b newobj IncompleteInitialization::.ctor
+0070 throw None
+0071 leave.s 143
+0073 ldarg.0 None
+0074 ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw$Init
+0079 ldc.i4.1 None
+007a stfld StaticLocalInitFlag::State
+007f ldloc.0 None
+0080 brfalse.s 142
+0082 ldarg.0 None
+0083 ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw$Init
+0088 call Monitor::Exit
+008d nop None
+008e endfinally None
+008f ldarg.1 None
+0090 ldind.u1 None
+0091 stloc.1 None
+0092 ldloc.1 None
+0093 brfalse.s 184
+0095 ldarg.0 None
+0096 call Tecgihan.MedicalFpAmp::InitializeData
+009b nop None
+009c ldarg.0 None
+009d ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw
+00a2 callvirt Stopwatch::Reset
+00a7 nop None
+00a8 ldarg.0 None
+00a9 ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw
+00ae callvirt Stopwatch::Start
+00b3 nop None
+00b4 ldarg.1 None
+00b5 ldc.i4.0 None
+00b6 stind.i1 None
+00b7 nop None
+00b8 nop None
+00b9 nop None
+00ba ldarg.0 None
+00bb ldfld Tecgihan.MedicalFpAmp::deviceLock
+00c0 stloc.2 None
+00c1 ldloc.2 None
+00c2 call ObjectFlowControl::CheckForSyncLockOnValueType
+00c7 nop None
+00c8 ldc.i4.0 None
+00c9 stloc.3 None
+00ca ldloc.2 None
+00cb ldloca.s local(0x0003)
+00cd call Monitor::Enter
+00d2 nop None
+00d3 ldarg.0 None
+00d4 ldfld Tecgihan.MedicalFpAmp::dev
+00d9 ldloca.s local(0x0004)
+00db callvirt FT::GetRxByteCount
+00e0 ldc.i4.0 None
+00e1 ceq None
+00e3 stloc.s local(0x0006)
+00e5 ldloc.s local(0x0006)
+00e7 brfalse.s 273
+00e9 ldarg.0 None
+00ea ldc.i4.7 None
+00eb stfld Tecgihan.MedicalFpAmp::_Status
+00f0 ldarg.0 None
+00f1 call MethodBase::GetCurrentMethod
+00f6 callvirt MemberInfo::get_Name
+00fb ldstr ':受信バイト数取得に失敗'
+0100 call String::Concat
+0105 ldc.i4.1 None
+0106 call Tecgihan.MedicalFpAmp::WriteLog
+010b nop None
+010c leave 642
+0111 nop None
+0112 ldloc.s local(0x0004)
+0114 conv.u8 None
+0115 ldarg.0 None
+0116 ldfld Tecgihan.MedicalFpAmp::packetSize
+011b ldc.i4.4 None
+011c add.ovf None
+011d ldc.i4.4 None
+011e add.ovf None
+011f ldarg.0 None
+0120 call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+0125 sub.ovf None
+0126 conv.i8 None
+0127 clt None
+0129 stloc.s local(0x0007)
+012b ldloc.s local(0x0007)
+012d brfalse.s 390
+012f ldarg.0 None
+0130 ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw
+0135 callvirt Stopwatch::get_ElapsedMilliseconds
+013a ldarg.0 None
+013b ldfld Tecgihan.MedicalFpAmp::measureTimeout
+0140 conv.i8 None
+0141 cgt None
+0143 stloc.s local(0x0008)
+0145 ldloc.s local(0x0008)
+0147 brfalse.s 384
+0149 ldarg.0 None
+014a call MethodBase::GetCurrentMethod
+014f callvirt MemberInfo::get_Name
+0154 ldstr ':Measure Timeout'
+0159 call String::Concat
+015e ldc.i4.1 None
+015f call Tecgihan.MedicalFpAmp::WriteLog
+0164 nop None
+0165 ldarg.0 None
+0166 ldc.i4.1 None
+0167 stfld Tecgihan.MedicalFpAmp::_HasMeasureTimeout
+016c ldarg.0 None
+016d ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw
+0172 callvirt Stopwatch::Stop
+0177 nop None
+0178 ldarg.0 None
+0179 call Tecgihan.MedicalFpAmp::StopTask
+017e nop None
+017f nop None
+0180 nop None
+0181 leave 642
+0186 nop None
+0187 ldc.i4.4 None
+0188 ldarg.0 None
+0189 ldfld Tecgihan.MedicalFpAmp::packetSize
+018e add.ovf None
+018f ldc.i4.4 None
+0190 add.ovf None
+0191 ldc.i4.1 None
+0192 sub.ovf None
+0193 ldc.i4.1 None
+0194 add.ovf None
+0195 newarr ::Byte
+019a stloc.s local(0x0005)
+019c ldarg.0 None
+019d ldfld Tecgihan.MedicalFpAmp::dev
+01a2 ldloca.s local(0x0005)
+01a4 ldc.i4.4 None
+01a5 ldarg.0 None
+01a6 ldfld Tecgihan.MedicalFpAmp::packetSize
+01ab add.ovf None
+01ac ldc.i4.4 None
+01ad add.ovf None
+01ae ldarg.0 None
+01af call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+01b4 sub.ovf None
+01b5 conv.ovf.u4 None
+01b6 callvirt FT::ReadData
+01bb ldc.i4.0 None
+01bc ceq None
+01be stloc.s local(0x0009)
+01c0 ldloc.s local(0x0009)
+01c2 brfalse.s 492
+01c4 ldarg.0 None
+01c5 ldc.i4.7 None
+01c6 stfld Tecgihan.MedicalFpAmp::_Status
+01cb ldarg.0 None
+01cc call MethodBase::GetCurrentMethod
+01d1 callvirt MemberInfo::get_Name
+01d6 ldstr ':データ取得に失敗'
+01db call String::Concat
+01e0 ldc.i4.1 None
+01e1 call Tecgihan.MedicalFpAmp::WriteLog
+01e6 nop None
+01e7 leave 642
+01ec nop None
+01ed ldarg.0 None
+01ee ldloc.s local(0x0005)
+01f0 call Tecgihan.MedicalFpAmp::CorrectData
+01f5 ldc.i4.0 None
+01f6 ceq None
+01f8 stloc.s local(0x000A)
+01fa ldloc.s local(0x000A)
+01fc brfalse.s 547
+01fe ldarg.0 None
+01ff ldc.i4.7 None
+0200 stfld Tecgihan.MedicalFpAmp::_Status
+0205 ldarg.0 None
+0206 call MethodBase::GetCurrentMethod
+020b callvirt MemberInfo::get_Name
+0210 ldstr ':データ破損を検知'
+0215 call String::Concat
+021a ldc.i4.1 None
+021b call Tecgihan.MedicalFpAmp::WriteLog
+0220 nop None
+0221 leave.s 642
+0223 nop None
+0224 ldarg.0 None
+0225 ldloc.s local(0x0005)
+0227 call Tecgihan.MedicalFpAmp::SetDataToBuffer
+022c ldc.i4.0 None
+022d ceq None
+022f stloc.s local(0x000B)
+0231 ldloc.s local(0x000B)
+0233 brfalse.s 602
+0235 ldarg.0 None
+0236 ldc.i4.7 None
+0237 stfld Tecgihan.MedicalFpAmp::_Status
+023c ldarg.0 None
+023d call MethodBase::GetCurrentMethod
+0242 callvirt MemberInfo::get_Name
+0247 ldstr ':バッファオーバーフローを検知'
+024c call String::Concat
+0251 ldc.i4.1 None
+0252 call Tecgihan.MedicalFpAmp::WriteLog
+0257 nop None
+0258 leave.s 642
+025a nop None
+025b ldarg.0 None
+025c ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw
+0261 callvirt Stopwatch::Reset
+0266 nop None
+0267 ldarg.0 None
+0268 ldfld Tecgihan.MedicalFpAmp::$STATIC$DataHandler$2011102$sw
+026d callvirt Stopwatch::Start
+0272 nop None
+0273 leave.s 641
+0275 ldloc.3 None
+0276 brfalse.s 639
+0278 ldloc.2 None
+0279 call Monitor::Exit
+027e nop None
+027f nop None
+0280 endfinally None
+0281 nop None
+0282 ret None
+
+METHOD Tecgihan.MedicalFpAmp::CorrectData signature=2001021d05 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                   True
+mdPrivateScope                             False
+mdPublic                                   False
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+000c nop None
+000d ldc.i4.0 None
+000e ldarg.0 None
+000f call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+0014 clt None
+0016 stloc.3 None
+0017 ldloc.3 None
+0018 brfalse.s 71
+001a ldarg.1 None
+001b ldc.i4.0 None
+001c ldarg.1 None
+001d ldarg.0 None
+001e call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+0023 ldarg.1 None
+0024 ldlen None
+0025 conv.i4 None
+0026 ldarg.0 None
+0027 call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+002c sub.ovf None
+002d call Array::Copy
+0032 nop None
+0033 ldarg.0 None
+0034 ldfld Tecgihan.MedicalFpAmp::$STATIC$CorrectData$20121D5$nextData
+0039 ldarg.1 None
+003a ldarg.0 None
+003b call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+0040 call Array::Copy
+0045 nop None
+0046 nop None
+0047 nop None
+0048 ldc.i4.0 None
+0049 stloc.1 None
+004a ldc.i4.0 None
+004b stloc.s local(0x0004)
+004d ldarg.1 None
+004e ldloc.s local(0x0004)
+0050 ldelem.u1 None
+0051 ldc.i4 170
+0056 ceq None
+0058 stloc.s local(0x0005)
+005a ldloc.s local(0x0005)
+005c brfalse.s 101
+005e ldloc.1 None
+005f ldc.i4.1 None
+0060 add.ovf None
+0061 stloc.1 None
+0062 nop None
+0063 br.s 104
+0065 nop None
+0066 br.s 115
+0068 ldloc.s local(0x0004)
+006a ldc.i4.1 None
+006b add.ovf None
+006c stloc.s local(0x0004)
+006e ldloc.s local(0x0004)
+0070 ldc.i4.3 None
+0071 ble.s 77
+0073 ldc.i4.0 None
+0074 stloc.2 None
+0075 ldc.i4.0 None
+0076 stloc.s local(0x0006)
+0078 ldarg.1 None
+0079 ldloc.1 None
+007a ldarg.0 None
+007b ldfld Tecgihan.MedicalFpAmp::packetSize
+0080 add.ovf None
+0081 ldloc.s local(0x0006)
+0083 add.ovf None
+0084 ldelem.u1 None
+0085 ldc.i4.s 85
+0087 ceq None
+0089 stloc.s local(0x0007)
+008b ldloc.s local(0x0007)
+008d brfalse.s 150
+008f ldloc.2 None
+0090 ldc.i4.1 None
+0091 add.ovf None
+0092 stloc.2 None
+0093 nop None
+0094 br.s 153
+0096 nop None
+0097 br.s 164
+0099 ldloc.s local(0x0006)
+009b ldc.i4.1 None
+009c add.ovf None
+009d stloc.s local(0x0006)
+009f ldloc.s local(0x0006)
+00a1 ldc.i4.3 None
+00a2 ble.s 120
+00a4 ldarg.0 None
+00a5 ldc.i4.4 None
+00a6 ldloc.1 None
+00a7 sub.ovf None
+00a8 ldc.i4.4 None
+00a9 ldloc.2 None
+00aa sub.ovf None
+00ab add.ovf None
+00ac stfld Tecgihan.MedicalFpAmp::_PacketLostByteCount
+00b1 ldloc.1 None
+00b2 brfalse.s 186
+00b4 ldloc.2 None
+00b5 ldc.i4.0 None
+00b6 ceq None
+00b8 br.s 187
+00ba ldc.i4.1 None
+00bb stloc.s local(0x0008)
+00bd ldloc.s local(0x0008)
+00bf brfalse.s 225
+00c1 ldarg.0 None
+00c2 call MethodBase::GetCurrentMethod
+00c7 callvirt MemberInfo::get_Name
+00cc ldstr ':データ破損を検知'
+00d1 call String::Concat
+00d6 ldc.i4.1 None
+00d7 call Tecgihan.MedicalFpAmp::WriteLog
+00dc nop None
+00dd ldc.i4.0 None
+00de stloc.0 None
+00df br.s 329
+00e1 nop None
+00e2 ldc.i4.0 None
+00e3 ldarg.0 None
+00e4 call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+00e9 clt None
+00eb stloc.s local(0x0009)
+00ed ldloc.s local(0x0009)
+00ef brfalse.s 308
+00f1 ldarg.0 None
+00f2 ldarg.0 None
+00f3 call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+00f8 ldc.i4.1 None
+00f9 sub.ovf None
+00fa ldc.i4.1 None
+00fb add.ovf None
+00fc newarr ::Byte
+0101 stfld Tecgihan.MedicalFpAmp::$STATIC$CorrectData$20121D5$nextData
+0106 ldarg.1 None
+0107 ldarg.1 None
+0108 ldlen None
+0109 conv.i4 None
+010a ldarg.0 None
+010b call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+0110 sub.ovf None
+0111 ldarg.0 None
+0112 ldfld Tecgihan.MedicalFpAmp::$STATIC$CorrectData$20121D5$nextData
+0117 ldc.i4.0 None
+0118 ldarg.0 None
+0119 call Tecgihan.MedicalFpAmp::get_PacketLostByteCount
+011e call Array::Copy
+0123 nop None
+0124 ldarg.0 None
+0125 ldflda Tecgihan.MedicalFpAmp::_PacketErrorCount
+012a dup None
+012b stloc.s local(0x000A)
+012d ldloc.s local(0x000A)
+012f ldind.i4 None
+0130 ldc.i4.1 None
+0131 add.ovf None
+0132 stind.i4 None
+0133 nop None
+0134 nop None
+0135 ldarg.1 None
+0136 ldloc.1 None
+0137 ldarg.1 None
+0138 ldc.i4.0 None
+0139 ldarg.0 None
+013a ldfld Tecgihan.MedicalFpAmp::packetSize
+013f call Array::Copy
+0144 nop None
+0145 ldc.i4.1 None
+0146 stloc.0 None
+0147 br.s 329
+0149 ldloc.0 None
+014a ret None
+
+METHOD Tecgihan.MedicalFpAmp::SetDataToBuffer signature=2001021d05 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                   True
+mdPrivateScope                             False
+mdPublic                                   False
+mdRTSpecialName                            False
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                              False
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+000c nop None
+000d nop None
+000e ldarg.0 None
+000f ldfld Tecgihan.MedicalFpAmp::bufferLock
+0014 stloc.1 None
+0015 ldloc.1 None
+0016 call ObjectFlowControl::CheckForSyncLockOnValueType
+001b nop None
+001c ldc.i4.0 None
+001d stloc.2 None
+001e ldloc.1 None
+001f ldloca.s local(0x0002)
+0021 call Monitor::Enter
+0026 nop None
+0027 ldarg.1 None
+0028 ldc.i4.0 None
+0029 ldarg.0 None
+002a ldfld Tecgihan.MedicalFpAmp::dataBuffer
+002f ldarg.0 None
+0030 ldfld Tecgihan.MedicalFpAmp::wptr
+0035 ldarg.0 None
+0036 ldfld Tecgihan.MedicalFpAmp::packetSize
+003b call Array::Copy
+0040 nop None
+0041 ldarg.0 None
+0042 ldflda Tecgihan.MedicalFpAmp::wptr
+0047 dup None
+0048 stloc.3 None
+0049 ldloc.3 None
+004a ldind.i4 None
+004b ldarg.0 None
+004c ldfld Tecgihan.MedicalFpAmp::packetSize
+0051 add.ovf None
+0052 stind.i4 None
+0053 ldarg.0 None
+0054 ldfld Tecgihan.MedicalFpAmp::dataBuffer
+0059 ldlen None
+005a conv.i4 None
+005b ldarg.0 None
+005c ldfld Tecgihan.MedicalFpAmp::wptr
+0061 ldarg.0 None
+0062 ldfld Tecgihan.MedicalFpAmp::packetSize
+0067 add.ovf None
+0068 clt None
+006a stloc.s local(0x0004)
+006c ldloc.s local(0x0004)
+006e brfalse.s 120
+0070 ldarg.0 None
+0071 ldc.i4.0 None
+0072 stfld Tecgihan.MedicalFpAmp::wptr
+0077 nop None
+0078 nop None
+0079 ldarg.0 None
+007a ldfld Tecgihan.MedicalFpAmp::wptr
+007f ldarg.0 None
+0080 ldfld Tecgihan.MedicalFpAmp::rptr
+0085 ceq None
+0087 stloc.s local(0x0005)
+0089 ldloc.s local(0x0005)
+008b brfalse.s 173
+008d ldarg.0 None
+008e call MethodBase::GetCurrentMethod
+0093 callvirt MemberInfo::get_Name
+0098 ldstr ':バッファオーバーフローを検知'
+009d call String::Concat
+00a2 ldc.i4.1 None
+00a3 call Tecgihan.MedicalFpAmp::WriteLog
+00a8 nop None
+00a9 ldc.i4.0 None
+00aa stloc.0 None
+00ab leave.s 203
+00ad nop None
+00ae ldarg.0 None
+00af ldflda Tecgihan.MedicalFpAmp::_DataCount
+00b4 dup None
+00b5 stloc.3 None
+00b6 ldloc.3 None
+00b7 ldind.i4 None
+00b8 ldc.i4.1 None
+00b9 add.ovf None
+00ba stind.i4 None
+00bb ldc.i4.1 None
+00bc stloc.0 None
+00bd leave.s 203
+00bf ldloc.2 None
+00c0 brfalse.s 201
+00c2 ldloc.1 None
+00c3 call Monitor::Exit
+00c8 nop None
+00c9 nop None
+00ca endfinally None
+00cb ldloc.0 None
+00cc ret None
+
+METHOD .MyWebServices::.ctor signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 call Object::.ctor
+0008 nop None
+0009 ret None
+
+METHOD .ThreadSafeObjectProvider`1::.ctor signature=200001 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 call Object::.ctor
+0008 nop None
+0009 ldarg.0 None
+000a newobj ?::.ctor
+000f stfld ?::m_Context
+0014 ret None
+
+METHOD .ChInt::.ctor signature=2002010808 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 initobj ::ChInt
+0009 ldarg.0 None
+000a ldarg.1 None
+000b stfld .ChInt::ch
+0010 ldarg.0 None
+0011 ldarg.2 None
+0012 stfld .ChInt::value
+0017 ret None
+
+METHOD .IntSng::.ctor signature=200201080c flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 initobj ::IntSng
+0009 ldarg.0 None
+000a ldarg.1 None
+000b stfld .IntSng::intValue
+0010 ldarg.0 None
+0011 ldarg.2 None
+0012 stfld .IntSng::sngValue
+0017 ret None
+
+METHOD .ChSng::.ctor signature=200201080c flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 initobj ::ChSng
+0009 ldarg.0 None
+000a ldarg.1 None
+000b stfld .ChSng::ch
+0010 ldarg.0 None
+0011 ldarg.2 None
+0012 stfld .ChSng::value
+0017 ret None
+
+METHOD .DvAxAccRngSng::.ctor signature=20040108114011300c flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 initobj ::DvAxAccRngSng
+0009 ldarg.0 None
+000a ldarg.1 None
+000b stfld .DvAxAccRngSng::dv
+0010 ldarg.0 None
+0011 ldarg.2 None
+0012 stfld .DvAxAccRngSng::ax
+0017 ldarg.0 None
+0018 ldarg.3 None
+0019 stfld .DvAxAccRngSng::range
+001e ldarg.0 None
+001f ldarg.s argument(0x0004)
+0021 stfld .DvAxAccRngSng::value
+0026 ret None
+
+METHOD .DvAxGyrRngSng::.ctor signature=20040108114011340c flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 initobj ::DvAxGyrRngSng
+0009 ldarg.0 None
+000a ldarg.1 None
+000b stfld .DvAxGyrRngSng::dv
+0010 ldarg.0 None
+0011 ldarg.2 None
+0012 stfld .DvAxGyrRngSng::ax
+0017 ldarg.0 None
+0018 ldarg.3 None
+0019 stfld .DvAxGyrRngSng::range
+001e ldarg.0 None
+001f ldarg.s argument(0x0004)
+0021 stfld .DvAxGyrRngSng::value
+0026 ret None
+
+METHOD .DvAccRngIntSng::.ctor signature=200401081130080c flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 initobj ::DvAccRngIntSng
+0009 ldarg.0 None
+000a ldarg.1 None
+000b stfld .DvAccRngIntSng::dv
+0010 ldarg.0 None
+0011 ldarg.2 None
+0012 stfld .DvAccRngIntSng::range
+0017 ldarg.0 None
+0018 ldarg.3 None
+0019 stfld .DvAccRngIntSng::item
+001e ldarg.0 None
+001f ldarg.s argument(0x0004)
+0021 stfld .DvAccRngIntSng::value
+0026 ret None
+
+METHOD .DvGyrRngIntSng::.ctor signature=200401081134080c flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False
+0001 nop None
+0002 ldarg.0 None
+0003 initobj ::DvGyrRngIntSng
+0009 ldarg.0 None
+000a ldarg.1 None
+000b stfld .DvGyrRngIntSng::dv
+0010 ldarg.0 None
+0011 ldarg.2 None
+0012 stfld .DvGyrRngIntSng::range
+0017 ldarg.0 None
+0018 ldarg.3 None
+0019 stfld .DvGyrRngIntSng::item
+001e ldarg.0 None
+001f ldarg.s argument(0x0004)
+0021 stfld .DvGyrRngIntSng::value
+0026 ret None
+
+METHOD .GetMethodDelegate::.ctor signature=2002011c18 flags=mdAbstract                                 False
+mdAssem                                    False
+mdCheckAccessOnOverride                    False
+mdFamANDAssem                              False
+mdFamORAssem                               False
+mdFamily                                   False
+mdFinal                                    False
+mdHasSecurity                              False
+mdHideBySig                                False
+mdNewSlot                                  False
+mdPinvokeImpl                              False
+mdPrivate                                  False
+mdPrivateScope                             False
+mdPublic                                    True
+mdRTSpecialName                             True
+mdRequireSecObject                         False
+mdReuseSlot                                 True
+mdSpecialName                               True
+mdStatic                                   False
+mdUnknown1                                 False
+mdUnmanagedExport                          False
+mdVirtual                                  False

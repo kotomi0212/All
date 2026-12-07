@@ -1,4 +1,4 @@
-// Uses the installed manufacturer's public API. No calibration/configuration setters.
+// Uses the installed manufacturer's public API and OEM external IMU initialization.
 using System;
 using System.IO;
 using System.Reflection;
@@ -61,13 +61,18 @@ class ManufacturerCapture {
             Call("Connect");Wait();
             Call("GetMainParameters");Wait();
             Call("GetAdditionalParameters");Wait();
+            // Match OEM MainForm.InitializeMFPTask: external motion sensor
+            // initialization is separate from the force plate connection.
+            bool externalBefore=Convert.ToBoolean(Get("ExternalMsAvailable"));
+            if(!externalBefore){Call("SetExternalMsInitialize");Wait();}
             originalBatch=Convert.ToInt32(Get("Matome"));
             if(args.Length>3){int requested=int.Parse(args[3]);if(requested<1||requested>1000)throw new ArgumentException("Invalid requested batch");Call("SetMatome",requested);Wait();if(Convert.ToInt32(Get("Matome"))!=requested)throw new InvalidOperationException("Batch change not confirmed");}
             var data=new Dictionary<string,object>();
-            foreach(string name in new[]{"Status","Ready","Serial","Version","Frequency","Matome","Prf","Npu","ForceZero","Itf6x12","AccelRange","AccelBW","GyroRange","GyroBW","AccelPrf","AccelZero","AccelItf","GyroPrf","GyroZero","GyroItf","FpAz0","FpA","FpB","FullScale","PacketLostByteCount","PacketErrorCount"}){
+            foreach(string name in new[]{"ExternalMsAvailable","ExternalMsSerial","ExternalMsVersion","ExternalMsSensorType","Status","Ready","Serial","Version","Frequency","Matome","Prf","Npu","ForceZero","Itf6x12","AccelRange","AccelBW","GyroRange","GyroBW","AccelPrf","AccelZero","AccelItf","GyroPrf","GyroZero","GyroItf","FpAz0","FpA","FpB","FullScale","PacketLostByteCount","PacketErrorCount"}){
                 try{data[name]=Snapshot(name);}catch(Exception e){data[name]="unavailable: "+e.GetType().Name;}
             }
             data["pc_monotonic_s"]=Clock();data["qpc_frequency"]=Stopwatch.Frequency;
+            data["external_ms_available_before_initialize"]=externalBefore;
             data["original_batch_samples"]=originalBatch;
             data["timer_resolution_1ms_request_succeeded"]=timerRequested;
             data["timing_note"]="Host dequeue/read timestamps only; device acquisition timestamps not yet established";

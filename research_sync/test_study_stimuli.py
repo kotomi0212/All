@@ -60,23 +60,25 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                                         text=True,capture_output=True,check=True,cwd=ROOT.parents[1])
                 before, actual, after = np.array(json.loads(result.stdout)).transpose(1,0,2)
                 np.testing.assert_array_equal(actual[[0,-1]], 0)
-                if c['waveform'] != 'ap_constant_velocity':
+                if c['waveform'] != 'ap_constant_velocity_pair':
                     np.testing.assert_array_less(np.max(abs(actual),axis=0), list(LIMITS.values()))
                 np.testing.assert_allclose((after[:,0]-before[:,0])/2e-6, actual[:,1], atol=1e-7)
                 np.testing.assert_allclose((after[:,1]-before[:,1])/2e-6,
                                            actual[:,2], atol=1e-7)
-                if c['waveform'] == 'ap_constant_velocity':
-                    start, end = c['analysis_interval_s']
-                    onset = c['baseline_interval_s'][1]
-                    stop, return_start = c['post_motion_interval_s']
+                if c['waveform'] == 'ap_constant_velocity_pair':
                     speed = c['velocity_m_s']
-                    np.testing.assert_array_equal(actual[times<=onset], 0)
-                    np.testing.assert_array_equal(actual[(times>=start)&(times<end),1], speed)
-                    self.assertEqual(end-start, 30)
-                    self.assertLessEqual(np.max(abs(actual[:,1])), abs(speed)+1e-12)
-                    expected = [speed*31,0,0]
-                    hold = actual[(times>=stop)&(times<return_start)]
-                    np.testing.assert_allclose(hold, np.broadcast_to(expected,hold.shape))
+                    self.assertEqual(c['inter_motion_interval_s'], [37, 57])
+                    self.assertEqual(T, 94)
+                    self.assertLessEqual(np.max(abs(actual[:,1])), speed+1e-12)
+                    for block in c['motion_blocks']:
+                        start,end=block['analysis_interval_s']
+                        self.assertEqual(end-start,30)
+                        np.testing.assert_array_equal(actual[(times>=start)&(times<=end),1],block['velocity_m_s'])
+                    hold=actual[(times>=37)&(times<=57)]
+                    np.testing.assert_allclose(hold,np.broadcast_to([speed*31,0,0],hold.shape))
+                    first=actual[(times>=5)&(times<=37),1:]
+                    second=actual[(times>=57)&(times<=89),1:]
+                    np.testing.assert_allclose(first,-second,atol=1e-12)
                 else:
                     frequencies = [.1,.2,.3,.4,.5,.6,.7]
                     if c['direction'] == 'down':

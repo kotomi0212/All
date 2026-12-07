@@ -27,16 +27,21 @@ for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[:
     FILENAMES[condition] = f'ap_stepped_sine_5cycles_{direction}'
     FILENAMES[f'study_ap_sine_sweep_{direction}'] = f'200s_ap_sine_sweep_{direction}'
 
-for speed_cm_s in (1, 5, 10, 50, 100):
-    speed_label = f'{speed_cm_s:g}'.replace('.', 'p')
-    for direction, sign, label in (('forward', 1, '前方'), ('backward', -1, '後方')):
-        condition = f'study_ap_constant_{speed_label}cm_s_{direction}'
-        PROFILES[condition] = dict(
-            schema=9, waveform='ap_constant_velocity', condition=condition,
-            enabled=True, fixation=None, duration_s=102, direction=direction,
-            velocity_m_s=sign * speed_cm_s / 100,
-            baseline_interval_s=[0, 5], analysis_interval_s=[6, 36],
-            post_motion_interval_s=[37, 42], return_interval_s=[42, 102],
-        )
-        LABELS[f'等速並進 {label} {speed_cm_s:g} cm/s（定常30秒・全102秒）'] = condition
-        FILENAMES[condition] = f'102s_ap_constant_{speed_label}cm_s_{direction}'
+for speed_cm_s in (1, 5, 10, 50, 100, 500):
+    speed_label = f'{speed_cm_s:g}'
+    condition = f'study_ap_constant_{speed_label}cm_s_forward_backward'
+    PROFILES[condition] = dict(
+        schema=10, waveform='ap_constant_velocity_pair', condition=condition,
+        enabled=True, fixation=None, duration_s=94, direction='forward_backward',
+        velocity_m_s=speed_cm_s / 100, ramp_s=1,
+        baseline_interval_s=[0, 5], inter_motion_interval_s=[37, 57],
+        post_motion_interval_s=[89, 94],
+        motion_blocks=[
+            dict(direction='forward', velocity_m_s=speed_cm_s / 100,
+                 motion_interval_s=[5, 37], analysis_interval_s=[6, 36]),
+            dict(direction='backward', velocity_m_s=-speed_cm_s / 100,
+                 motion_interval_s=[57, 89], analysis_interval_s=[58, 88]),
+        ],
+    )
+    LABELS[f'等速並進 前→後 {speed_cm_s:g} cm/s（各30秒・間隔20秒・全94秒）'] = condition
+    FILENAMES[condition] = f'94s_ap_constant_{speed_label}cm_s_forward_backward'
