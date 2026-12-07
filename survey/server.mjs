@@ -11,7 +11,8 @@ const assets = new Map([
 ]);
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const stances = new Set(['support', 'challenge', 'qualify']);
-const trends = new Set(['increase', 'decrease', 'similar', 'mixed']);
+const trends = new Set(['increase', 'decrease', 'similar', 'mixed', 'observed', 'notDetected']);
+const frequencyRoles = new Set(['stimulus', 'harmonic', 'analysisBand', 'reportedRange']);
 
 function save(file, data) {
   const temporary = new URL(file.href + '.tmp-' + randomUUID());
@@ -42,7 +43,7 @@ function editPaper(input) {
   const fields = {};
   for (const { key } of db.columns) {
     const value = input.fields?.[key];
-    if (['year', 'participants'].includes(key) && value !== '' && value != null) {
+    if (['year', 'participants'].includes(key) && value !== '' && value != null && value !== '未確認' && value !== '該当なし') {
       const number = Number(value);
       if (!Number.isInteger(number) || number < 0) throw new InputError('出版年と被験者数は整数で入力してください。');
       fields[key] = number;
@@ -82,12 +83,27 @@ function editFinding(input) {
   const record = { id, paperId: input.paperId, claimId: input.claimId, stance: input.stance,
     summary: required(input.summary, '結果'), locator: required(input.locator, '根拠箇所') };
   if (input.band) {
-    const { minHz, maxHz, trend } = input.band;
+    const { trend, paradigm, role } = input.band;
+    let { minHz, maxHz } = input.band;
+    let pointsHz;
+    if (input.band.pointsHz !== undefined) {
+      if (!Array.isArray(input.band.pointsHz) || !input.band.pointsHz.length
+        || input.band.pointsHz.length > 100 || input.band.pointsHz.some((value) => !Number.isFinite(value) || value <= 0)) {
+        throw new InputError('個別の周波数は正の数をカンマで区切って入力してください。');
+      }
+      pointsHz = [...new Set(input.band.pointsHz)].sort((a, b) => a - b);
+      minHz = pointsHz[0];
+      maxHz = pointsHz.at(-1);
+    }
     if (!Number.isFinite(minHz) || !Number.isFinite(maxHz) || minHz <= 0 || maxHz < minHz || !trends.has(trend)) {
       throw new InputError('周波数は正の値で、下限以下にならない上限と傾向を入力してください。');
     }
+    if (role && !frequencyRoles.has(role)) throw new InputError('周波数の種類を確認してください。');
     record.band = { minHz, maxHz, trend, measure: required(input.band.measure, '評価指標'),
-      comparison: required(input.band.comparison, '比較条件') };
+      comparison: required(input.band.comparison, '比較条件'),
+      ...(paradigm ? { paradigm: required(paradigm, '外乱の種類') } : {}),
+      ...(role ? { role } : {}),
+      ...(pointsHz ? { pointsHz } : {}) };
   }
   upsert(db.findings, record);
   save(evidenceFile, db);

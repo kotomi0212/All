@@ -4,7 +4,9 @@ const content = document.querySelector('#content');
 const dialog = document.querySelector('#dialog');
 const body = document.querySelector('#dialog-body');
 const labels = { support: '支持', challenge: '反証', qualify: '限定・補足' };
-const directions = { increase: '上昇', decrease: '低下', similar: '同程度', mixed: '混在' };
+const directions = { increase: '上昇', decrease: '低下', similar: '同程度', mixed: '混在', observed: '観察あり', notDetected: '効果未検出' };
+const frequencyRoles = { stimulus: '刺激周波数', harmonic: '応答高調波', analysisBand: '解析帯域', reportedRange: '報告範囲' };
+const paradigms = ['視覚環境の前後並進', '視覚環境の回転', '視覚の回転・並進の比較', '支持面の前後並進', 'その他'];
 const viewNames = { papers: '論文一覧', claims: '主張と根拠', bands: '周波数別の傾向' };
 const shown = [['citation','論文','bib'],['population','対象','bib'],['analysis','応答解析','experiment'],
   ['motion','映像の運動','stimulus'],['surface','支持面','experiment'],['outputType','解析出力','measure'],
@@ -93,7 +95,7 @@ function claims() {
 
 function findingCard(finding) {
   const paper = getPaper(finding.paperId);
-  const band = finding.band ? `<span class="small">　${finding.band.minHz}–${finding.band.maxHz} Hz</span>` : '';
+  const band = finding.band ? `<span class="small">　${frequencyLabel(finding.band)}</span>` : '';
   return `<div class="finding">${link(paper.id, paper.fields.citation)}${band}
     <p>${escape(finding.summary)}</p><small>${escape(finding.locator)}</small>
     ${button('edit-finding', '編集', finding.id)}</div>`;
@@ -102,13 +104,13 @@ function findingCard(finding) {
 function bands() {
   const records = db.findings.filter((f) => f.band);
   const groups = [...new Set(records.map((f) => bandGroup(f.band)))];
-  const selected = state.band || groups[0] || '';
+  const selected = groups.includes(state.band) ? state.band : groups.find((g) => g === paradigms[0]) || groups[0] || '';
   const list = records.filter((f) => bandGroup(f.band) === selected)
     .sort((a, b) => a.band.minHz - b.band.minHz || a.band.maxHz - b.band.maxHz);
   content.innerHTML = `<div class="heading"><h1>周波数別の傾向</h1>
     ${button('edit-finding', '根拠を追加', '', true)}</div>
-    <div class="toolbar">${groups.length ? select('band', '評価指標・比較条件', groups.map((g) => [g,g]), selected) : ''}</div>
-    <p class="small">論文が報告した周波数範囲と変化の方向。横軸は対数目盛です。</p>
+    <div class="toolbar">${groups.length ? select('band', '外乱の種類', groups.map((g) => [g,g]), selected) : ''}</div>
+    <p class="small">横軸は周波数（Hz、対数目盛）。点は個別の周波数、帯は報告範囲、◇は応答高調波。行ごとに評価指標と比較条件が異なります。</p>
     ${list.length ? bandChart(list) : '<p>周波数帯つきの根拠がありません。</p>'}`;
   content.querySelector('[name="band"]')?.addEventListener('change', (event) => {
     state.band = event.target.value;
@@ -117,7 +119,12 @@ function bands() {
 }
 
 function bandGroup(band) {
-  return band.measure + '｜' + band.comparison;
+  return band.paradigm || 'その他';
+}
+
+function frequencyLabel(band) {
+  if (band.pointsHz) return band.pointsHz.join('、') + ' Hz';
+  return (band.minHz === band.maxHz ? band.minHz : `${band.minHz}–${band.maxHz}`) + ' Hz';
 }
 
 function bandChart(list) {
@@ -135,14 +142,18 @@ function bandChart(list) {
     `<span class="tick" style="left:${percent(hz)}%">${Number(hz.toPrecision(4))}</span>`).join('');
   const rows = list.map(({ band, paperId, id, summary, locator }) => {
     const paper = getPaper(paperId);
-    const range = band.minHz === band.maxHz ? `${band.minHz} Hz` : `${band.minHz}–${band.maxHz} Hz`;
+    const range = frequencyLabel(band);
     const description = `${range}、${directions[band.trend]}`;
-    return `<div class="band-row"><div>${link(paperId, paper.fields.citation)}<br><small>${range}</small>
-      <span class="tag ${band.trend}"> ${directions[band.trend]}</span></div>
-      <div class="track"><button type="button" class="band ${band.trend}" data-action="edit-finding" data-id="${escape(id)}"
-        style="left:${percent(band.minHz)}%;width:${percent(band.maxHz) - percent(band.minHz)}%"
-        aria-label="${escape(description)}" title="${escape(description)}"></button></div>
-      <p class="small band-detail">${escape(summary)} · ${escape(locator)}</p></div>`;
+    const marker = (left, width, kind, label) => `<button type="button" class="band ${band.trend} ${kind}"
+      data-action="edit-finding" data-id="${escape(id)}" style="left:${left}%;width:${width}%"
+      aria-label="${escape(label)}" title="${escape(label)}"></button>`;
+    const points = band.pointsHz || (band.minHz === band.maxHz ? [band.minHz] : null);
+    const marks = points
+      ? points.map((hz) => marker(percent(hz), 0, band.role === 'harmonic' ? 'point harmonic' : 'point', hz + ' Hz、' + directions[band.trend])).join('')
+      : marker(percent(band.minHz), percent(band.maxHz) - percent(band.minHz), '', description);
+    return `<div class="band-row"><div>${link(paperId, paper.fields.citation)}<br><small>${range} · ${frequencyRoles[band.role] || '周波数範囲'}</small>
+      <span class="tag ${band.trend}"> ${directions[band.trend]}</span></div><div class="track">${marks}</div>
+      <p class="small band-detail"><strong>${escape(band.measure)}</strong>｜${escape(band.comparison)}<br>${escape(summary)} · ${escape(locator)}</p></div>`;
   }).join('');
   return `<div class="sheet"><div class="chart"><div class="ticks"><small>論文・傾向</small>
     <div class="band-axis" aria-label="周波数（Hz）">${scale}</div></div>${rows}</div></div>`;
@@ -202,7 +213,7 @@ function showForm(title, fields, route, dataFrom, onSave) {
 function paperForm(id) {
   const fields = getPaper(id)?.fields || {};
   const controls = db.columns.map(({key,label}) => control(key,label,fields[key],
-    ['year','participants'].includes(key) ? 'number' : 'text',
+    ['year','participants'].includes(key) && (!fields[key] || Number.isFinite(Number(fields[key]))) ? 'number' : 'text',
     ['title','citation','doi'].includes(key) ? 'required' : '')).join('');
   showForm(id ? '論文を編集' : '論文を追加', controls, '/api/papers', (values) => ({ id, fields: values }), detail);
 }
@@ -226,15 +237,20 @@ function findingForm(id) {
     + select('stance','主張との関係',Object.entries(labels),f.stance)
     + control('locator','根拠箇所（図番号など）',f.locator,'text','required')
     + textarea('summary','結果と解釈',f.summary,true)
-    + '<h3 class="wide">周波数帯（任意）</h3>'
+    + '<h3 class="wide">周波数（任意）</h3>'
+    + select('paradigm','外乱の種類',[['','—'], ...paradigms.map(p => [p,p])],band.paradigm)
+    + select('role','周波数の種類',[['','—'], ...Object.entries(frequencyRoles)],band.role)
+    + control('pointsHz','個別の周波数（Hz、カンマ区切り）',band.pointsHz?.join(', '))
     + control('minHz','下限（Hz）',band.minHz,'number','step="any" min="0"')
     + control('maxHz','上限（Hz）',band.maxHz,'number','step="any" min="0"')
     + select('trend','変化の方向',[['','—'], ...Object.entries(directions)],band.trend)
     + control('measure','評価指標',band.measure) + control('comparison','比較条件',band.comparison);
   showForm(id ? '根拠を編集' : '根拠を追加', controls, '/api/findings',
-    ({ minHz,maxHz,trend,measure,comparison,...fields }) => ({
-      id,...fields,...(minHz || maxHz || trend || measure || comparison
-        ? { band: { minHz: Number(minHz), maxHz: Number(maxHz), trend, measure, comparison } } : {}),
+    ({ minHz,maxHz,pointsHz,trend,measure,comparison,paradigm,role,...fields }) => ({
+      id,...fields,...(minHz || maxHz || pointsHz || trend || measure || comparison || paradigm || role
+        ? { band: { minHz: Number(minHz), maxHz: Number(maxHz), trend, measure, comparison, paradigm, role,
+          ...(pointsHz.trim() ? { pointsHz: pointsHz.trim().split(/[,、\s]+/).map(Number) } : {}) } }
+        : {}),
     }), () => dialog.close());
 }
 

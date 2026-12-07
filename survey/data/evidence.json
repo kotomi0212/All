@@ -14,6 +14,31 @@
       "id": "vision-uniform",
       "text": "支持面並進時、視覚を加えると全周波数帯で重心動揺のゲインが下がる",
       "scope": "床の前後並進。連続照明の開眼と閉眼を比較した報告を周波数帯別に扱う。"
+    },
+    {
+      "id": "visual-ap-amplitude",
+      "text": "視覚環境の前後並進で、刺激振幅を増すと頭部動揺比が増える",
+      "scope": "Sparto 2006の安静時基準で正規化した頭部変位。0.4 Hzを共通の境界・共振とする根拠はない。"
+    },
+    {
+      "id": "visual-ap-speed",
+      "text": "視覚環境の前後並進のピーク速度は体節動揺に影響する",
+      "scope": "Dokka 2009。角変位RMSと頭部変位の相互相関の結果を分けて扱う。"
+    },
+    {
+      "id": "visual-ap-locking",
+      "text": "視覚環境の前後並進で、刺激の基本周波数に姿勢応答が現れる",
+      "scope": "頭部・COPのパワー増加と、体節・COPの位相同期は別指標。応答の高調波は基本周波数と区別する。"
+    },
+    {
+      "id": "visual-ap-phase",
+      "text": "映像の前後並進に対する身体動揺の相対位相は周波数で異なる",
+      "scope": "位相先行・遅れの比較。振幅や応答ゲインの最大周波数を意味しない。"
+    },
+    {
+      "id": "visual-motion-contrast",
+      "text": "姿勢応答への映像の速度・運動様式の影響は周波数で変わる",
+      "scope": "視覚回転と並進、角速度と並進速度、動揺量とFRFゲインを区別する。研究内での比較に基づく。"
     }
   ],
   "findings": [
@@ -61,7 +86,9 @@
         "maxHz": 0.14,
         "trend": "increase",
         "measure": "全身重心動揺のFRFゲイン",
-        "comparison": "連続照明の開眼 vs 閉眼（床の前後並進）"
+        "comparison": "連続照明の開眼 vs 閉眼（床の前後並進）",
+        "paradigm": "支持面の前後並進",
+        "role": "analysisBand"
       }
     },
     {
@@ -76,7 +103,9 @@
         "maxHz": 0.57,
         "trend": "decrease",
         "measure": "全身重心動揺のFRFゲイン",
-        "comparison": "連続照明の開眼 vs 閉眼（床の前後並進）"
+        "comparison": "連続照明の開眼 vs 閉眼（床の前後並進）",
+        "paradigm": "支持面の前後並進",
+        "role": "analysisBand"
       }
     },
     {
@@ -91,8 +120,404 @@
         "maxHz": 2.46,
         "trend": "similar",
         "measure": "全身重心動揺のFRFゲイン",
-        "comparison": "連続照明の開眼 vs 閉眼（床の前後並進）"
+        "comparison": "連続照明の開眼 vs 閉眼（床の前後並進）",
+        "paradigm": "支持面の前後並進",
+        "role": "analysisBand"
       }
+    },
+    {
+      "id": "sparto-010",
+      "paperId": "10.3233/ves-2006-16306",
+      "claimId": "visual-ap-amplitude",
+      "stance": "qualify",
+      "summary": "0.1 Hzでは振幅の効果が見られなかった。",
+      "locator": "図5・Results",
+      "band": {
+        "minHz": 0.1,
+        "maxHz": 0.1,
+        "pointsHz": [
+          0.1
+        ],
+        "trend": "notDetected",
+        "measure": "頭部変位の正規化RMS",
+        "comparison": "刺激振幅4・8・12 cm",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "sparto-025",
+      "paperId": "10.3233/ves-2006-16306",
+      "claimId": "visual-ap-amplitude",
+      "stance": "support",
+      "summary": "振幅が大きいほど安静時に対する揺れ比が増加。振幅間すべての有意差を示す結果ではない。",
+      "locator": "図5・Results",
+      "band": {
+        "minHz": 0.25,
+        "maxHz": 0.25,
+        "pointsHz": [
+          0.25
+        ],
+        "trend": "increase",
+        "measure": "頭部変位の正規化RMS",
+        "comparison": "刺激振幅4・8・12 cm",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "sparto-040",
+      "paperId": "10.3233/ves-2006-16306",
+      "claimId": "visual-ap-amplitude",
+      "stance": "support",
+      "summary": "振幅による揺れ比の増加は0.25 Hzより強い。周波数×振幅 p<0.001。絶対動揺の最大周波数を示す結果ではない。",
+      "locator": "図5・Results",
+      "band": {
+        "minHz": 0.4,
+        "maxHz": 0.4,
+        "pointsHz": [
+          0.4
+        ],
+        "trend": "increase",
+        "measure": "頭部変位の正規化RMS",
+        "comparison": "刺激振幅4・8・12 cm",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "dokka-rms",
+      "paperId": "10.1016/j.gaitpost.2009.05.001",
+      "claimId": "visual-ap-speed",
+      "stance": "support",
+      "summary": "4周波数を合わせた解析で速度の主効果あり。周波数の主効果と速度×周波数の交互作用は未検出。各点で個別の速度効果を検定したという意味ではない。",
+      "locator": "図2a・表2",
+      "band": {
+        "minHz": 0.05,
+        "maxHz": 0.55,
+        "pointsHz": [
+          0.05,
+          0.1,
+          0.2,
+          0.55
+        ],
+        "trend": "observed",
+        "measure": "頭部・体幹・大腿・下腿の角変位RMS",
+        "comparison": "ピーク速度5水準",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "dokka-correlation-other",
+      "paperId": "10.1016/j.gaitpost.2009.05.001",
+      "claimId": "visual-ap-speed",
+      "stance": "qualify",
+      "summary": "0.05、0.1、0.55 Hzでは相互相関係数に速度の効果が検出されなかった。",
+      "locator": "図2b・Results",
+      "band": {
+        "minHz": 0.05,
+        "maxHz": 0.55,
+        "pointsHz": [
+          0.05,
+          0.1,
+          0.55
+        ],
+        "trend": "notDetected",
+        "measure": "刺激と頭部変位の相互相関係数",
+        "comparison": "ピーク速度5水準",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "dokka-correlation-020",
+      "paperId": "10.1016/j.gaitpost.2009.05.001",
+      "claimId": "visual-ap-speed",
+      "stance": "support",
+      "summary": "125・188 cm/sは1.2・3.7 cm/sより相互相関が大きい。0.2 Hzに限るのはこの指標の結果。",
+      "locator": "図2b・Results",
+      "band": {
+        "minHz": 0.2,
+        "maxHz": 0.2,
+        "pointsHz": [
+          0.2
+        ],
+        "trend": "increase",
+        "measure": "刺激と頭部変位の相互相関係数",
+        "comparison": "ピーク速度5水準",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "ashida-fundamental",
+      "paperId": "10.3389/frvir.2022.1026718",
+      "claimId": "visual-ap-locking",
+      "stance": "support",
+      "summary": "対応する基本周波数で頭部・COPのパワーが増加。二つの指標の振幅が同一という意味ではない。",
+      "locator": "図3A・補足表S2",
+      "band": {
+        "minHz": 0.05,
+        "maxHz": 0.1,
+        "pointsHz": [
+          0.05,
+          0.1
+        ],
+        "trend": "increase",
+        "measure": "頭部・COPの対数パワー",
+        "comparison": "静止刺激・反転周期別の比較",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "ashida-harmonics-005",
+      "paperId": "10.3389/frvir.2022.1026718",
+      "claimId": "visual-ap-locking",
+      "stance": "qualify",
+      "summary": "0.05 Hz刺激で3次0.15 Hz・5次0.25 Hzのピークを観察。著者は矩形波に近い姿勢応答を示唆。奇数次高調波の出現だけでは波形を特定できず、高調波の正式な検定も行っていない。",
+      "locator": "図3A・Results",
+      "band": {
+        "minHz": 0.15,
+        "maxHz": 0.25,
+        "pointsHz": [
+          0.15,
+          0.25
+        ],
+        "trend": "observed",
+        "measure": "頭部・COPの対数パワー",
+        "comparison": "0.05 Hz刺激の3次・5次成分",
+        "paradigm": "視覚環境の前後並進",
+        "role": "harmonic"
+      }
+    },
+    {
+      "id": "ashida-harmonics-010",
+      "paperId": "10.3389/frvir.2022.1026718",
+      "claimId": "visual-ap-locking",
+      "stance": "qualify",
+      "summary": "0.1 Hz刺激で3次0.30 Hz・5次0.50 Hzのピークを観察。著者は矩形波に近い姿勢応答を示唆。これらは応答の奇数次高調波で、正式な検定は行っていない。",
+      "locator": "図3A・Results",
+      "band": {
+        "minHz": 0.3,
+        "maxHz": 0.5,
+        "pointsHz": [
+          0.3,
+          0.5
+        ],
+        "trend": "observed",
+        "measure": "頭部・COPの対数パワー",
+        "comparison": "0.1 Hz刺激の3次・5次成分",
+        "paradigm": "視覚環境の前後並進",
+        "role": "harmonic"
+      }
+    },
+    {
+      "id": "engel-cop",
+      "paperId": "10.1016/j.gaitpost.2021.03.010",
+      "claimId": "visual-ap-locking",
+      "stance": "support",
+      "summary": "COPは3つの刺激周波数でそれぞれ有意に位相同期（補正後 p<0.0005）。ゲインや動揺振幅の増加を示す指標ではない。",
+      "locator": "図2・§3.1",
+      "band": {
+        "minHz": 0.2,
+        "maxHz": 1.2,
+        "pointsHz": [
+          0.2,
+          0.8,
+          1.2
+        ],
+        "trend": "observed",
+        "measure": "COPの位相同期値（PLV）",
+        "comparison": "静止対照との比較",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "engel-segments-020",
+      "paperId": "10.1016/j.gaitpost.2021.03.010",
+      "claimId": "visual-ap-locking",
+      "stance": "support",
+      "summary": "0.2 Hzでは広い体節で強い位相同期を報告。",
+      "locator": "図5・§3.2",
+      "band": {
+        "minHz": 0.2,
+        "maxHz": 0.2,
+        "pointsHz": [
+          0.2
+        ],
+        "trend": "observed",
+        "measure": "体節の位相同期値（PLV）",
+        "comparison": "刺激周波数での体節間の分布",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "engel-segments-higher",
+      "paperId": "10.1016/j.gaitpost.2021.03.010",
+      "claimId": "visual-ap-locking",
+      "stance": "qualify",
+      "summary": "0.8・1.2 Hzでは全体の同期が弱まり、主に下部体幹から股関節周辺に集中。",
+      "locator": "図5・§3.2",
+      "band": {
+        "minHz": 0.8,
+        "maxHz": 1.2,
+        "pointsHz": [
+          0.8,
+          1.2
+        ],
+        "trend": "decrease",
+        "measure": "体節の位相同期値（PLV）",
+        "comparison": "0.2 Hzとの記述的比較",
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus"
+      }
+    },
+    {
+      "id": "dijkstra-phase-low",
+      "paperId": "10.1007/bf00198467",
+      "claimId": "visual-ap-phase",
+      "stance": "support",
+      "summary": "0.2 Hz未満の提示条件で身体動揺が刺激より先行する傾向。",
+      "locator": "図5・Results",
+      "band": {
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus",
+        "measure": "刺激と身体動揺の相対位相",
+        "comparison": "平均絶対速度をそろえた刺激周波数の比較",
+        "trend": "observed",
+        "minHz": 0.05,
+        "maxHz": 0.1,
+        "pointsHz": [
+          0.05,
+          0.1
+        ]
+      }
+    },
+    {
+      "id": "dijkstra-phase-high",
+      "paperId": "10.1007/bf00198467",
+      "claimId": "visual-ap-phase",
+      "stance": "support",
+      "summary": "0.3 Hz超の提示条件で身体動揺が刺激より遅れる傾向。",
+      "locator": "図5・Results",
+      "band": {
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus",
+        "measure": "刺激と身体動揺の相対位相",
+        "comparison": "平均絶対速度をそろえた刺激周波数の比較",
+        "trend": "observed",
+        "minHz": 0.4,
+        "maxHz": 0.5,
+        "pointsHz": [
+          0.4,
+          0.5
+        ]
+      }
+    },
+    {
+      "id": "kiemel2006-detectable",
+      "paperId": "10.1152/jn.01144.2004",
+      "claimId": "visual-ap-locking",
+      "stance": "support",
+      "summary": "合成波形の低い方8成分（0.024–1.432 Hz）で、両振幅条件とも重心応答ゲインが有意にゼロを超えた。帯は8個の離散成分の範囲。",
+      "locator": "Results（Gain and phase functions）",
+      "band": {
+        "paradigm": "視覚環境の前後並進",
+        "role": "reportedRange",
+        "measure": "重心変位のFRFゲイン",
+        "comparison": "低・高振幅",
+        "trend": "observed",
+        "minHz": 0.024,
+        "maxHz": 1.432
+      }
+    },
+    {
+      "id": "kiemel2006-high",
+      "paperId": "10.1152/jn.01144.2004",
+      "claimId": "visual-ap-locking",
+      "stance": "qualify",
+      "summary": "2.104、2.936 Hzではゲインがゼロを超えることを確認できず、位相の解釈を避けた。",
+      "locator": "Results（Gain and phase functions）",
+      "band": {
+        "paradigm": "視覚環境の前後並進",
+        "role": "stimulus",
+        "measure": "重心変位のFRFゲイン",
+        "comparison": "低・高振幅",
+        "trend": "notDetected",
+        "minHz": 2.104,
+        "maxHz": 2.936,
+        "pointsHz": [
+          2.104,
+          2.936
+        ]
+      }
+    },
+    {
+      "id": "hanssens-low",
+      "paperId": "10.1007/s00221-013-3592-3",
+      "claimId": "visual-motion-contrast",
+      "stance": "support",
+      "summary": "0.12 Hz未満では刺激速度が上がると身体応答速度が増す傾向。試験した最も低い2条件は0.03、0.06 Hz。",
+      "locator": "図4–6・Discussion",
+      "band": {
+        "paradigm": "視覚環境の回転",
+        "role": "stimulus",
+        "measure": "刺激周波数成分の身体動揺速度",
+        "comparison": "チェッカー床の前後・左右刺激",
+        "trend": "increase",
+        "minHz": 0.03,
+        "maxHz": 0.06,
+        "pointsHz": [
+          0.03,
+          0.06
+        ]
+      }
+    },
+    {
+      "id": "hanssens-middle",
+      "paperId": "10.1007/s00221-013-3592-3",
+      "claimId": "visual-motion-contrast",
+      "stance": "qualify",
+      "summary": "0.12–0.25 Hz付近では速度増大に対する応答が飽和したと著者が解釈。",
+      "locator": "図4–5・Discussion",
+      "band": {
+        "paradigm": "視覚環境の回転",
+        "role": "reportedRange",
+        "measure": "刺激周波数成分の身体動揺速度",
+        "comparison": "中間周波数帯での速度依存性",
+        "trend": "observed",
+        "minHz": 0.12,
+        "maxHz": 0.25
+      }
+    },
+    {
+      "id": "hanssens-high",
+      "paperId": "10.1007/s00221-013-3592-3",
+      "claimId": "visual-motion-contrast",
+      "stance": "support",
+      "summary": "0.25 Hzを超える領域では応答は主に刺激周波数に依存し、高い周波数ほど応答速度が低下。",
+      "locator": "図4–5・表1・Discussion",
+      "band": {
+        "paradigm": "視覚環境の回転",
+        "role": "reportedRange",
+        "measure": "刺激周波数成分の身体動揺速度",
+        "comparison": "高域で刺激周波数を上げた場合",
+        "trend": "decrease",
+        "minHz": 0.5,
+        "maxHz": 2
+      }
+    },
+    {
+      "id": "kiemel2011-motion",
+      "paperId": "10.1080/00222895.2011.568991",
+      "claimId": "visual-motion-contrast",
+      "stance": "support",
+      "summary": "低周波で回転刺激の応答は並進より大きかった。高周波ではその差は報告されず、体幹・下肢への視覚条件の影響は類似していた。抄録から周波数の端点や図の軸は確認できない。",
+      "locator": "原著抄録"
     }
   ]
 }
