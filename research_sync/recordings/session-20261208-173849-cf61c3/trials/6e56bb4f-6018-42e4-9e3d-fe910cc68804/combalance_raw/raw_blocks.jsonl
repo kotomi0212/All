@@ -1,0 +1,3 @@
+{"kind":"capture_start","pc_command_s":517844.1171361,"pc_after_task_s":517844.2175097,"status":"Measure"}
+{"kind":"raw_block","block_index":0,"pc_before_read_s":517844.2193434,"pc_after_read_s":517844.2209687,"base64":"7p0xrtqRuX4rfQ6C6We1dW6GS4DgZ6qWEgD1/6bvEwDk//v/2P3wnS6uz5G1fid9C4LhZ7Z1a4ZLgNxnp5YNAP7/nu8SAOf/+//Y/ecBNPBC/gEAxf///3AC5gE08Dz+/f/G/wMAYAI=","device_sample_time_known":false}
+{"kind":"capture_stop","pc_s":517844.345696,"blocks":1,"packet_lost_bytes":0,"packet_errors":0}
