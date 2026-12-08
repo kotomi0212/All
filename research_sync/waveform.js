@@ -44,7 +44,8 @@
     const w=2*Math.PI*block.frequency_hz;
     const rising=t<start;
     const u=rising?1+(t-start)/ramp:1+(end-t)/ramp;
-    return windowedSine(c.displacement_amplitude_m,w*(t-start),w,0,u,ramp,rising);
+    const A=block.displacement_amplitude_m??c.displacement_amplitude_m;
+    return windowedSine(A,w*(t-start),w,0,u,ramp,rising);
   }
 
   function evaluateConstantVelocity(t,c){

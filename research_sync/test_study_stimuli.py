@@ -93,8 +93,12 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                         self.assertAlmostEqual((end-start)*f, 5)
                         self.assertAlmostEqual(start-previous_end, c['ramp_s'])
                         mask = (times>=start)&(times<end)
-                        expected = .01*np.sin(2*np.pi*f*(times[mask]-start))
+                        omega = 2*np.pi*f
+                        sine = np.sin(omega*(times[mask]-start))
+                        amplitude = c['acceleration_amplitude_m_s2']
+                        expected = amplitude / omega**2 * sine
                         np.testing.assert_allclose(actual[mask,0], expected, atol=1e-12)
+                        np.testing.assert_allclose(actual[mask,2], -amplitude*sine, atol=1e-12)
                         previous_end = transition
                     self.assertEqual(T, previous_end)
 

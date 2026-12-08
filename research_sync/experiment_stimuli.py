@@ -1,5 +1,7 @@
 """Visual AP protocols for frequency-response and position-bias experiments."""
 
+from math import tau
+
 PROFILES = {}
 LABELS = {}
 FILENAMES = {}
@@ -7,6 +9,7 @@ FILENAMES = {}
 FREQUENCIES_HZ = tuple(i / 10 for i in range(1, 8))
 RAMP_S = 3
 CYCLES_PER_FREQUENCY = 5
+ACCELERATION_AMPLITUDE_M_S2 = 0.060
 
 for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[::-1])):
     condition = f'study_ap_stepped_sine_{direction}'
@@ -15,12 +18,15 @@ for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[:
     for frequency in frequencies:
         start = time_s + RAMP_S
         end = start + CYCLES_PER_FREQUENCY / frequency
-        blocks.append(dict(frequency_hz=frequency, analysis_interval_s=[start, end]))
+        blocks.append(dict(
+            frequency_hz=frequency, analysis_interval_s=[start, end],
+            displacement_amplitude_m=ACCELERATION_AMPLITUDE_M_S2 / (tau * frequency)**2,
+        ))
         time_s = end + RAMP_S
     PROFILES[condition] = dict(
         schema=9, waveform='ap_position_stepped_sine', condition=condition,
         enabled=True, fixation=None, duration_s=time_s, direction=direction,
-        displacement_amplitude_m=.01, ramp_s=RAMP_S,
+        acceleration_amplitude_m_s2=ACCELERATION_AMPLITUDE_M_S2, ramp_s=RAMP_S,
         cycles_per_frequency=CYCLES_PER_FREQUENCY, frequency_blocks=blocks,
     )
     LABELS[f'段階正弦波 {direction.upper()} {frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz（各5周期）'] = condition
