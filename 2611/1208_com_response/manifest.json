@@ -1,0 +1,362 @@
+[
+  {
+    "trial": "20261208_iwamoto_ap_stepped_sine_5cycles_down_007",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261208_iwamoto_ap_stepped_sine_5cycles_down_007\\20261208_iwamoto_ap_stepped_sine_5cycles_down_007_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 335.985502583588,
+      "pc_origin_s": 516526.29833878163,
+      "slope": 0.9999621669634788,
+      "drift_ppm": -37.8330365211621,
+      "probe_span_s": 658.2495,
+      "probes": 2634,
+      "selected": 1316,
+      "rtt_min_s": 0.0015822999831129891,
+      "rtt_median_s": 0.003932850012565048,
+      "rtt_p95_s": 0.007734414967006842,
+      "residual_rms_s": 0.05420979108553866,
+      "selected_residual_rms_s": 0.00020533728997403322,
+      "selected_residual_p95_abs_s": 0.00038772367406636477,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.3763885999717616,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        3.99635000000149,
+        662.2458500000015
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+    "body_mass": {
+      "body_mass_kg": 55.693,
+      "status": "estimated_from_static_Fz_unvalidated",
+      "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
+      "sample_count": 200,
+      "interval_pc_s": [
+        516679.08705651667,
+        516681.07706651534
+      ],
+      "relative_rms": 0.0016788838433571562
+    },
+    "force_clock": {
+      "method": "lower-envelope affine fit of block receipt times; provisional",
+      "slope": 1.0000050244439074,
+      "intercept_pc_s": 516675.02703611745,
+      "absolute_acquisition_latency_s": null,
+      "independently_validated": false
+    }
+  },
+  {
+    "trial": "20261208_iwamoto_ap_stepped_sine_5cycles_up_006",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261208_iwamoto_ap_stepped_sine_5cycles_up_006\\20261208_iwamoto_ap_stepped_sine_5cycles_up_006_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 237.1986769892487,
+      "pc_origin_s": 516427.51522311865,
+      "slope": 0.9999614394196978,
+      "drift_ppm": -38.560580302160474,
+      "probe_span_s": 464.9993500000015,
+      "probes": 1862,
+      "selected": 930,
+      "rtt_min_s": 0.0015822999831129891,
+      "rtt_median_s": 0.004264399962494281,
+      "rtt_p95_s": 0.0074365999887163504,
+      "residual_rms_s": 0.001476447426225251,
+      "selected_residual_rms_s": 0.00018599780284296106,
+      "selected_residual_p95_abs_s": 0.00036832267651334385,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.052335699978051764,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        3.99635000000149,
+        469.2461000000015
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+    "body_mass": {
+      "body_mass_kg": 55.629,
+      "status": "estimated_from_static_Fz_unvalidated",
+      "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
+      "sample_count": 200,
+      "interval_pc_s": [
+        516485.9280772222,
+        516487.9180833531
+      ],
+      "relative_rms": 0.001800485335598068
+    },
+    "force_clock": {
+      "method": "lower-envelope affine fit of block receipt times; provisional",
+      "slope": 1.0000030808462794,
+      "intercept_pc_s": 516481.84806465235,
+      "absolute_acquisition_latency_s": null,
+      "independently_validated": false
+    }
+  },
+  {
+    "trial": "20261208_mori_ap_stepped_sine_5cycles_down_002",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261208_mori_ap_stepped_sine_5cycles_down_002\\20261208_mori_ap_stepped_sine_5cycles_down_002_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 3611.512893689322,
+      "pc_origin_s": 502694.9269966486,
+      "slope": 0.9999623665881857,
+      "drift_ppm": -37.633411814286255,
+      "probe_span_s": 204.74860000000172,
+      "probes": 824,
+      "selected": 412,
+      "rtt_min_s": 0.001672700024300866,
+      "rtt_median_s": 0.0035551500072870112,
+      "rtt_p95_s": 0.013235435002320613,
+      "residual_rms_s": 0.0028060601967460695,
+      "selected_residual_rms_s": 0.00017254135660187426,
+      "selected_residual_p95_abs_s": 0.000346318315132521,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.029724399979613736,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        3509.4115500000007,
+        3715.1606500000025
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+    "body_mass": {
+      "body_mass_kg": 65.629,
+      "status": "estimated_from_static_Fz_unvalidated",
+      "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
+      "sample_count": 200,
+      "interval_pc_s": [
+        502625.0576766375,
+        502627.04768557765
+      ],
+      "relative_rms": 0.001531732963656565
+    },
+    "force_clock": {
+      "method": "lower-envelope affine fit of block receipt times; provisional",
+      "slope": 1.0000044925617073,
+      "intercept_pc_s": 502622.04766311485,
+      "absolute_acquisition_latency_s": null,
+      "independently_validated": false
+    }
+  },
+  {
+    "trial": "20261208_mori_ap_stepped_sine_5cycles_up_001",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261208_mori_ap_stepped_sine_5cycles_up_001\\20261208_mori_ap_stepped_sine_5cycles_up_001_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 3223.514102659576,
+      "pc_origin_s": 502306.9425212651,
+      "slope": 0.9999629490045946,
+      "drift_ppm": -37.05099540540768,
+      "probe_span_s": 563.7500999999993,
+      "probes": 2258,
+      "selected": 1128,
+      "rtt_min_s": 0.0018632000092111412,
+      "rtt_median_s": 0.0038602999873091903,
+      "rtt_p95_s": 0.008159400033764542,
+      "residual_rms_s": 0.0016219390706480358,
+      "selected_residual_rms_s": 0.0001825080315922189,
+      "selected_residual_p95_abs_s": 0.0003494756500003858,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.028136800016227426,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        2940.1608500000016,
+        3504.410750000002
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+    "body_mass": {
+      "body_mass_kg": 65.607,
+      "status": "estimated_from_static_Fz_unvalidated",
+      "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
+      "sample_count": 200,
+      "interval_pc_s": [
+        502414.42095187353,
+        502416.4109583727
+      ],
+      "relative_rms": 0.01502792709300488
+    },
+    "force_clock": {
+      "method": "lower-envelope affine fit of block receipt times; provisional",
+      "slope": 1.0000032658942382,
+      "intercept_pc_s": 502411.35094184725,
+      "absolute_acquisition_latency_s": null,
+      "independently_validated": false
+    }
+  },
+  {
+    "trial": "20261208_otsubo_ap_stepped_sine_5cycles_down_002",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261208_otsubo_ap_stepped_sine_5cycles_down_002\\20261208_otsubo_ap_stepped_sine_5cycles_down_002_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 2122.5746146322394,
+      "pc_origin_s": 501206.04335579637,
+      "slope": 0.9999625383406389,
+      "drift_ppm": -37.461659361137656,
+      "probe_span_s": 318.7490500000008,
+      "probes": 1279,
+      "selected": 639,
+      "rtt_min_s": 0.0017695000012736273,
+      "rtt_median_s": 0.0036518000397336436,
+      "rtt_p95_s": 0.01098527998510687,
+      "residual_rms_s": 0.002446036977076265,
+      "selected_residual_rms_s": 0.0001500779969068968,
+      "selected_residual_p95_abs_s": 0.000309898576233536,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.027042149999033427,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1965.4106500000023,
+        2284.9118000000026
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+    "body_mass": {
+      "body_mass_kg": 64.117,
+      "status": "estimated_from_static_Fz_unvalidated",
+      "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
+      "sample_count": 200,
+      "interval_pc_s": [
+        501194.75323302526,
+        501196.7432383804
+      ],
+      "relative_rms": 0.0016028329170465544
+    },
+    "force_clock": {
+      "method": "lower-envelope affine fit of block receipt times; provisional",
+      "slope": 1.0000026910332243,
+      "intercept_pc_s": 501191.7032248176,
+      "absolute_acquisition_latency_s": null,
+      "independently_validated": false
+    }
+  },
+  {
+    "trial": "20261208_otsubo_ap_stepped_sine_5cycles_up_001",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261208_otsubo_ap_stepped_sine_5cycles_up_001\\20261208_otsubo_ap_stepped_sine_5cycles_up_001_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1796.7318585106398,
+      "pc_origin_s": 500880.2125599292,
+      "slope": 0.9999625229215049,
+      "drift_ppm": -37.477078495107286,
+      "probe_span_s": 329.2481999999993,
+      "probes": 1318,
+      "selected": 658,
+      "rtt_min_s": 0.0013638999600971147,
+      "rtt_median_s": 0.0035680500200214738,
+      "rtt_p95_s": 0.016962364977962285,
+      "residual_rms_s": 0.004077843780942243,
+      "selected_residual_rms_s": 0.00017371119207630693,
+      "selected_residual_p95_abs_s": 0.00032785465591587124,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.0693830999880447,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1632.1614000000022,
+        1961.4096000000015
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+    "body_mass": {
+      "body_mass_kg": 63.991,
+      "status": "estimated_from_static_Fz_unvalidated",
+      "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
+      "sample_count": 200,
+      "interval_pc_s": [
+        500871.3314838291,
+        500873.3214893589
+      ],
+      "relative_rms": 0.00169704303581332
+    },
+    "force_clock": {
+      "method": "lower-envelope affine fit of block receipt times; provisional",
+      "slope": 1.0000027787848769,
+      "intercept_pc_s": 500868.26147529826,
+      "absolute_acquisition_latency_s": null,
+      "independently_validated": false
+    }
+  },
+  {
+    "trial": "20261208_seguchi_ap_stepped_sine_5cycles_down_007",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261208_seguchi_ap_stepped_sine_5cycles_down_007\\20261208_seguchi_ap_stepped_sine_5cycles_down_007_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1391.626009523811,
+      "pc_origin_s": 517581.8994455626,
+      "slope": 0.9999630927438914,
+      "drift_ppm": -36.90725610860923,
+      "probe_span_s": 461.2502000000013,
+      "probes": 1848,
+      "selected": 924,
+      "rtt_min_s": 0.0016773000011198747,
+      "rtt_median_s": 0.003365900031781166,
+      "rtt_p95_s": 0.009841374974746474,
+      "residual_rms_s": 0.06492595852173667,
+      "selected_residual_rms_s": 0.00015819064960690107,
+      "selected_residual_p95_abs_s": 0.0003074919077334923,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.4084906500161196,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1156.4965500000008,
+        1618.246000000002
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+    "body_mass": {
+      "body_mass_kg": 43.968,
+      "status": "estimated_from_static_Fz_unvalidated",
+      "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
+      "sample_count": 200,
+      "interval_pc_s": [
+        517634.9301033141,
+        517636.92011012346
+      ],
+      "relative_rms": 0.0018866663280966004
+    },
+    "force_clock": {
+      "method": "lower-envelope affine fit of block receipt times; provisional",
+      "slope": 1.000003421810832,
+      "intercept_pc_s": 517626.8800757685,
+      "absolute_acquisition_latency_s": null,
+      "independently_validated": false
+    }
+  },
+  {
+    "trial": "20261208_seguchi_ap_stepped_sine_5cycles_up_006",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261208_seguchi_ap_stepped_sine_5cycles_up_006\\20261208_seguchi_ap_stepped_sine_5cycles_up_006_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1283.2671108782451,
+      "pc_origin_s": 517473.54455002374,
+      "slope": 0.999961663384413,
+      "drift_ppm": -38.33661558705348,
+      "probe_span_s": 250.24909999999954,
+      "probes": 1005,
+      "selected": 501,
+      "rtt_min_s": 0.0016773000011198747,
+      "rtt_median_s": 0.0034675999861519813,
+      "rtt_p95_s": 0.007746740004722587,
+      "residual_rms_s": 0.001496147170425447,
+      "selected_residual_rms_s": 0.00017323291722425304,
+      "selected_residual_p95_abs_s": 0.0003255332703702152,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.01699345000838548,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1156.4965500000008,
+        1407.4968000000008
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+    "body_mass": {
+      "body_mass_kg": 44.093,
+      "status": "estimated_from_static_Fz_unvalidated",
+      "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
+      "sample_count": 200,
+      "interval_pc_s": [
+        517424.14690092596,
+        517426.13690682244
+      ],
+      "relative_rms": 0.01502595466603496
+    },
+    "force_clock": {
+      "method": "lower-envelope affine fit of block receipt times; provisional",
+      "slope": 1.0000029630714784,
+      "intercept_pc_s": 517416.0868770436,
+      "absolute_acquisition_latency_s": null,
+      "independently_validated": false
+    }
+  }
+]

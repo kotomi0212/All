@@ -1,0 +1,650 @@
+[
+  {
+    "trial": "20261128_seguchi_100s_sweep_band1_down_004",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band1_down_004\\20261128_seguchi_100s_sweep_band1_down_004_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1007.8369254032267,
+      "pc_origin_s": 441669.5035268196,
+      "slope": 0.9999627445885476,
+      "drift_ppm": -37.25541145238598,
+      "probe_span_s": 124.24995000000285,
+      "probes": 499,
+      "selected": 248,
+      "rtt_min_s": 0.0016724999682082853,
+      "rtt_median_s": 0.002860899991901533,
+      "rtt_p95_s": 0.00602680999709264,
+      "residual_rms_s": 0.0013712160070624227,
+      "selected_residual_rms_s": 0.00011258746684428564,
+      "selected_residual_p95_abs_s": 0.00020336625748313962,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.0168787500150529,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        945.2654499999992,
+        1069.7661500000022
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band1_down_014",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band1_down_014\\20261128_seguchi_100s_sweep_band1_down_014_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 6457.851329166669,
+      "pc_origin_s": 447119.31114651746,
+      "slope": 0.9999618914773789,
+      "drift_ppm": -38.10852262109421,
+      "probe_span_s": 119.99980000000141,
+      "probes": 481,
+      "selected": 240,
+      "rtt_min_s": 0.0014789000142627629,
+      "rtt_median_s": 0.0023638999646209413,
+      "rtt_p95_s": 0.0046614999937446555,
+      "residual_rms_s": 0.0004242180480998084,
+      "selected_residual_rms_s": 0.00010161591897929846,
+      "selected_residual_p95_abs_s": 0.00020087559532839803,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.0035386500017011713,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        6397.265000000003,
+        6517.2648000000045
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band1_up_001",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band1_up_001\\20261128_seguchi_100s_sweep_band1_up_001_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 614.7222053846162,
+      "pc_origin_s": 441276.4031631048,
+      "slope": 0.9999613930483484,
+      "drift_ppm": -38.60695165158745,
+      "probe_span_s": 128.74994999999922,
+      "probes": 521,
+      "selected": 260,
+      "rtt_min_s": 0.0017679999861002216,
+      "rtt_median_s": 0.0032310999962419373,
+      "rtt_p95_s": 0.006362600004763408,
+      "residual_rms_s": 0.0057657665397549485,
+      "selected_residual_rms_s": 0.00013765340178048364,
+      "selected_residual_p95_abs_s": 0.0002633653988596051,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.1300898500115295,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        549.5166499999985,
+        679.5165
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band1_up_009",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band1_up_009\\20261128_seguchi_100s_sweep_band1_up_009_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 3797.0769670492796,
+      "pc_origin_s": 444458.63842404267,
+      "slope": 0.9999614974807346,
+      "drift_ppm": -38.50251926540427,
+      "probe_span_s": 4160.249600000005,
+      "probes": 16643,
+      "selected": 8320,
+      "rtt_min_s": 0.001481300032537547,
+      "rtt_median_s": 0.004052499989484204,
+      "rtt_p95_s": 0.006495300016740656,
+      "residual_rms_s": 0.031382065224069514,
+      "selected_residual_rms_s": 0.0003614053760500767,
+      "selected_residual_p95_abs_s": 0.0006697853823425246,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.4488387000028524,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1716.5154499999994,
+        5877.016
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band2_down_005",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band2_down_005\\20261128_seguchi_100s_sweep_band2_down_005_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1131.8401480769242,
+      "pc_origin_s": 441793.5021873557,
+      "slope": 0.9999628749255147,
+      "drift_ppm": -37.12507448527802,
+      "probe_span_s": 116.99994999999922,
+      "probes": 470,
+      "selected": 234,
+      "rtt_min_s": 0.0016748999864830694,
+      "rtt_median_s": 0.002942249996749524,
+      "rtt_p95_s": 0.006041975013613408,
+      "residual_rms_s": 0.0011415370536227573,
+      "selected_residual_rms_s": 0.00011009034403532089,
+      "selected_residual_p95_abs_s": 0.0002162719552870839,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.01947520001488101,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1073.7654000000023,
+        1191.0151499999986
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band2_down_012",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band2_down_012\\20261128_seguchi_100s_sweep_band2_down_012_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 6195.879153515627,
+      "pc_origin_s": 446857.3487324127,
+      "slope": 0.9999615840587887,
+      "drift_ppm": -38.41594121134495,
+      "probe_span_s": 127.24924999999985,
+      "probes": 512,
+      "selected": 256,
+      "rtt_min_s": 0.0014850000025035115,
+      "rtt_median_s": 0.0023777000074005628,
+      "rtt_p95_s": 0.004579645021249234,
+      "residual_rms_s": 0.0004467234415396227,
+      "selected_residual_rms_s": 0.00010811633689749328,
+      "selected_residual_p95_abs_s": 0.00021656429453287274,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.00583339999184318,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        6131.5153500000015,
+        6259.2650500000045
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band2_up_002",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band2_up_002\\20261128_seguchi_100s_sweep_band2_up_002_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 750.0286945075767,
+      "pc_origin_s": 441411.7047172593,
+      "slope": 0.9999630580099494,
+      "drift_ppm": -36.9419900505541,
+      "probe_span_s": 131.7499999999999,
+      "probes": 530,
+      "selected": 264,
+      "rtt_min_s": 0.0017758999880470583,
+      "rtt_median_s": 0.0031451000214701708,
+      "rtt_p95_s": 0.008076375024944571,
+      "residual_rms_s": 0.0016159484760049376,
+      "selected_residual_rms_s": 0.00011474619119173233,
+      "selected_residual_p95_abs_s": 0.00022608336294069884,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.017482000008442355,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        683.5255500000007,
+        815.7658000000044
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band2_up_010",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band2_up_010\\20261128_seguchi_100s_sweep_band2_up_010_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 5942.119455737707,
+      "pc_origin_s": 446603.5984569746,
+      "slope": 0.9999622776168814,
+      "drift_ppm": -37.7223831186102,
+      "probe_span_s": 121.74989999999889,
+      "probes": 488,
+      "selected": 244,
+      "rtt_min_s": 0.0014825999842287274,
+      "rtt_median_s": 0.002658799980963522,
+      "rtt_p95_s": 0.0045554599946626695,
+      "residual_rms_s": 0.00047796399243171664,
+      "selected_residual_rms_s": 0.00011014905237407753,
+      "selected_residual_p95_abs_s": 0.0001997483370359987,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.004738900002848823,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        5881.015000000003,
+        6002.764900000002
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band3_down_006",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band3_down_006\\20261128_seguchi_100s_sweep_band3_down_006_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1255.6466675000013,
+      "pc_origin_s": 441917.3041814731,
+      "slope": 0.9999625223133533,
+      "drift_ppm": -37.47768664674744,
+      "probe_span_s": 119.74799999999618,
+      "probes": 480,
+      "selected": 240,
+      "rtt_min_s": 0.0016730000302231929,
+      "rtt_median_s": 0.002948149983581061,
+      "rtt_p95_s": 0.005952990016805867,
+      "residual_rms_s": 0.0011094520623450305,
+      "selected_residual_rms_s": 0.00010989371088068204,
+      "selected_residual_p95_abs_s": 0.0002402168145636095,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.014263999988543219,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1195.017700000003,
+        1314.7656999999992
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band3_down_013",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band3_down_013\\20261128_seguchi_100s_sweep_band3_down_013_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 6331.176515662652,
+      "pc_origin_s": 446992.6410525137,
+      "slope": 0.9999619568894681,
+      "drift_ppm": -38.04311053190457,
+      "probe_span_s": 123.49990000000616,
+      "probes": 501,
+      "selected": 249,
+      "rtt_min_s": 0.001480100023400155,
+      "rtt_median_s": 0.002278600016325072,
+      "rtt_p95_s": 0.004865800036895962,
+      "residual_rms_s": 0.0004595805282870775,
+      "selected_residual_rms_s": 9.935122637012465e-05,
+      "selected_residual_p95_abs_s": 0.00019820274319499727,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.004889000006187416,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        6268.266100000001,
+        6393.2648000000045
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band3_up_003",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band3_up_003\\20261128_seguchi_100s_sweep_band3_up_003_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 814.7775004844972,
+      "pc_origin_s": 441476.4511515541,
+      "slope": 0.9999634543582098,
+      "drift_ppm": -36.54564179023101,
+      "probe_span_s": 257.4999000000022,
+      "probes": 1032,
+      "selected": 516,
+      "rtt_min_s": 0.0015788000072234354,
+      "rtt_median_s": 0.0030498499979785265,
+      "rtt_p95_s": 0.008053125023178592,
+      "residual_rms_s": 0.08744220358857803,
+      "selected_residual_rms_s": 0.00011277477399625142,
+      "selected_residual_p95_abs_s": 0.00022396304120775312,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.412388850000923,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        683.5255500000007,
+        941.2653500000015
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261128_seguchi_100s_sweep_band3_up_011",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261128_seguchi_100s_sweep_band3_up_011\\20261128_seguchi_100s_sweep_band3_up_011_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 6067.202381666668,
+      "pc_origin_s": 446728.6767219671,
+      "slope": 0.9999618203375801,
+      "drift_ppm": -38.179662419923766,
+      "probe_span_s": 120.49965000000157,
+      "probes": 484,
+      "selected": 240,
+      "rtt_min_s": 0.0013844000040990068,
+      "rtt_median_s": 0.002363999994486221,
+      "rtt_p95_s": 0.004739785032006691,
+      "residual_rms_s": 0.0004905171000288926,
+      "selected_residual_rms_s": 0.00011199863912446437,
+      "selected_residual_p95_abs_s": 0.00020810628484468902,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.0050375999940115435,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        6006.76525,
+        6127.516199999999
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_kishi_100s_sweep_band2_down_004",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_kishi_100s_sweep_band2_down_004\\20261129_kishi_100s_sweep_band2_down_004_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 4159.885625465259,
+      "pc_origin_s": 536783.6372663296,
+      "slope": 0.9999631551610568,
+      "drift_ppm": -36.84483894317303,
+      "probe_span_s": 806.249800000001,
+      "probes": 3227,
+      "selected": 1612,
+      "rtt_min_s": 0.001483599990933726,
+      "rtt_median_s": 0.0032556000087424763,
+      "rtt_p95_s": 0.0066609400081688325,
+      "residual_rms_s": 0.06875498613063895,
+      "selected_residual_rms_s": 0.00020262817056338907,
+      "selected_residual_p95_abs_s": 0.00039661275804974116,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.2792888499739092,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        3748.6055999999976,
+        4555.105649999999
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_kishi_100s_sweep_band2_up_002",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_kishi_100s_sweep_band2_up_002\\20261129_kishi_100s_sweep_band2_up_002_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 3967.0711806451595,
+      "pc_origin_s": 536590.8299202678,
+      "slope": 0.9999624811357131,
+      "drift_ppm": -37.51886428693396,
+      "probe_span_s": 433.99980000000096,
+      "probes": 1738,
+      "selected": 868,
+      "rtt_min_s": 0.0016800999683255213,
+      "rtt_median_s": 0.0032727999646340322,
+      "rtt_p95_s": 0.006869304962674502,
+      "residual_rms_s": 0.05440356008611099,
+      "selected_residual_rms_s": 0.00019617237164541514,
+      "selected_residual_p95_abs_s": 0.00038162665441632265,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.2021907000448664,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        3748.6055999999976,
+        4182.858300000001
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_kishi_100s_sweep_band3_down_005",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_kishi_100s_sweep_band3_down_005\\20261129_kishi_100s_sweep_band3_down_005_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 4222.39316423611,
+      "pc_origin_s": 536846.1425042482,
+      "slope": 0.999963225130863,
+      "drift_ppm": -36.77486913700179,
+      "probe_span_s": 936.2497500000004,
+      "probes": 3746,
+      "selected": 1872,
+      "rtt_min_s": 0.001483599990933726,
+      "rtt_median_s": 0.0031758499862917233,
+      "rtt_p95_s": 0.006765175023247139,
+      "residual_rms_s": 0.07520020868565634,
+      "selected_residual_rms_s": 0.00019817325169010344,
+      "selected_residual_p95_abs_s": 0.0003794516262132672,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.2792888499739092,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        3748.6055999999976,
+        4684.855349999998
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_kishi_100s_sweep_band3_up_003",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_kishi_100s_sweep_band3_up_003\\20261129_kishi_100s_sweep_band3_up_003_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 4058.394050040452,
+      "pc_origin_s": 536682.1494384193,
+      "slope": 0.9999629799293606,
+      "drift_ppm": -37.02007063943746,
+      "probe_span_s": 617.7496000000024,
+      "probes": 2472,
+      "selected": 1236,
+      "rtt_min_s": 0.0016800999683255213,
+      "rtt_median_s": 0.0032646999607095495,
+      "rtt_p95_s": 0.006474100047171301,
+      "residual_rms_s": 0.061613773334333606,
+      "selected_residual_rms_s": 0.00020410539775639528,
+      "selected_residual_p95_abs_s": 0.000389199354685843,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.2021907000448664,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        3748.6055999999976,
+        4366.3552
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_mura_100s_sweep_band2_down_004",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_mura_100s_sweep_band2_down_004\\20261129_mura_100s_sweep_band2_down_004_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1831.711876409706,
+      "pc_origin_s": 534455.5509560276,
+      "slope": 0.999963125250595,
+      "drift_ppm": -36.87474940494706,
+      "probe_span_s": 699.5015500000011,
+      "probes": 2805,
+      "selected": 1401,
+      "rtt_min_s": 0.0013853000029939722,
+      "rtt_median_s": 0.0027710000090337417,
+      "rtt_p95_s": 0.007664579972470139,
+      "residual_rms_s": 0.07427892732157534,
+      "selected_residual_rms_s": 0.0001222176459768997,
+      "selected_residual_p95_abs_s": 0.0002326702233403921,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.2864404499847524,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1481.6082999999971,
+        2182.606649999999
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_mura_100s_sweep_band2_up_002",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_mura_100s_sweep_band2_up_002\\20261129_mura_100s_sweep_band2_up_002_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1623.3990705935241,
+      "pc_origin_s": 534247.2458301684,
+      "slope": 0.9999628265361437,
+      "drift_ppm": -37.17346385634368,
+      "probe_span_s": 276.9999499999992,
+      "probes": 1115,
+      "selected": 556,
+      "rtt_min_s": 0.001477700063105658,
+      "rtt_median_s": 0.0025815999777023535,
+      "rtt_p95_s": 0.0083179199404185,
+      "residual_rms_s": 0.05829611336835344,
+      "selected_residual_rms_s": 0.0001157223989409176,
+      "selected_residual_p95_abs_s": 0.00021967559587210417,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.0990398000394634,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1481.6082999999971,
+        1760.105049999997
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_mura_100s_sweep_band3_down_005",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_mura_100s_sweep_band3_down_005\\20261129_mura_100s_sweep_band3_down_005_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1911.0751880853572,
+      "pc_origin_s": 534534.9113567458,
+      "slope": 0.9999631846871173,
+      "drift_ppm": -36.81531288268758,
+      "probe_span_s": 842.001050000001,
+      "probes": 3375,
+      "selected": 1687,
+      "rtt_min_s": 0.0013851000016984472,
+      "rtt_median_s": 0.00267370002802636,
+      "rtt_p95_s": 0.007906480017754772,
+      "residual_rms_s": 0.08028580573754726,
+      "selected_residual_rms_s": 0.00012105243670029835,
+      "selected_residual_p95_abs_s": 0.00023217394482344373,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.3105917999935173,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1481.6082999999971,
+        2325.1061499999987
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_mura_100s_sweep_band3_up_003",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_mura_100s_sweep_band3_up_003\\20261129_mura_100s_sweep_band3_up_003_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 1691.9980588410979,
+      "pc_origin_s": 534315.8422790046,
+      "slope": 0.999962939949728,
+      "drift_ppm": -37.060050272041956,
+      "probe_span_s": 417.25175000000013,
+      "probes": 1677,
+      "selected": 837,
+      "rtt_min_s": 0.0013853000029939722,
+      "rtt_median_s": 0.002577100060079829,
+      "rtt_p95_s": 0.00858542000687521,
+      "residual_rms_s": 0.07555527021587151,
+      "selected_residual_rms_s": 0.00011251266688769934,
+      "selected_residual_p95_abs_s": 0.00021145066712051615,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.2499899500398897,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        1481.6082999999971,
+        1900.6051999999993
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_onishi_100s_sweep_band2_down_002",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_onishi_100s_sweep_band2_down_002\\20261129_onishi_100s_sweep_band2_down_002_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 4605.082348285197,
+      "pc_origin_s": 537228.8175725153,
+      "slope": 0.9999630948977384,
+      "drift_ppm": -36.90510226161958,
+      "probe_span_s": 1662.7497000000035,
+      "probes": 6652,
+      "selected": 3324,
+      "rtt_min_s": 0.0012859000134994858,
+      "rtt_median_s": 0.003048399957606307,
+      "rtt_p95_s": 0.006165410028734186,
+      "residual_rms_s": 0.07249011353085233,
+      "selected_residual_rms_s": 0.00019156423890921286,
+      "selected_residual_p95_abs_s": 0.0003715674625709653,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.3540413499931674,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        3748.6055999999976,
+        5411.355300000001
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_onishi_100s_sweep_band2_up_005",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_onishi_100s_sweep_band2_up_005\\20261129_onishi_100s_sweep_band2_up_005_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 5814.626405378484,
+      "pc_origin_s": 538438.3170102594,
+      "slope": 0.9999624045947049,
+      "drift_ppm": -37.59540529513217,
+      "probe_span_s": 125.25009999999747,
+      "probes": 503,
+      "selected": 251,
+      "rtt_min_s": 0.0012868000130765722,
+      "rtt_median_s": 0.002557899913881556,
+      "rtt_p95_s": 0.006589849935153325,
+      "residual_rms_s": 0.0011998169029162652,
+      "selected_residual_rms_s": 0.00010883250555378161,
+      "selected_residual_p95_abs_s": 0.00022758275736123323,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.016890600043552695,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        5751.6052500000005,
+        5877.105399999999
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_onishi_100s_sweep_band3_down_003",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_onishi_100s_sweep_band3_down_003\\20261129_onishi_100s_sweep_band3_down_003_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 4672.3245567103095,
+      "pc_origin_s": 537296.0573082558,
+      "slope": 0.9999631050397528,
+      "drift_ppm": -36.894960247169095,
+      "probe_span_s": 1833.2497000000035,
+      "probes": 7334,
+      "selected": 3666,
+      "rtt_min_s": 0.0012859000134994858,
+      "rtt_median_s": 0.0029735500313563534,
+      "rtt_p95_s": 0.0062464099783028325,
+      "residual_rms_s": 0.07713175544881007,
+      "selected_residual_rms_s": 0.00018350071751121569,
+      "selected_residual_p95_abs_s": 0.00035633231163956225,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 1.4619407499872068,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        3748.6055999999976,
+        5581.855300000001
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  },
+  {
+    "trial": "20261129_onishi_100s_sweep_band3_up_004",
+    "metadata": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261129_onishi_100s_sweep_band3_up_004\\20261129_onishi_100s_sweep_band3_up_004_metadata.json",
+    "quest_clock": {
+      "quest_origin_s": 5667.9048907407405,
+      "pc_origin_s": 538291.6009127042,
+      "slope": 0.9999620418417569,
+      "drift_ppm": -37.95815824314541,
+      "probe_span_s": 161.7497000000003,
+      "probes": 648,
+      "selected": 324,
+      "rtt_min_s": 0.0013849000079062534,
+      "rtt_median_s": 0.0025753999816515716,
+      "rtt_p95_s": 0.005347699948151782,
+      "residual_rms_s": 0.0009418364584985749,
+      "selected_residual_rms_s": 0.00011366255453398702,
+      "selected_residual_p95_abs_s": 0.0002284642308950423,
+      "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+      "asymmetry_allowance_max_s": 0.009783849994164484,
+      "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+      "quest_range_s": [
+        5585.856149999998,
+        5747.605849999998
+      ]
+    },
+    "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated."
+  }
+]
