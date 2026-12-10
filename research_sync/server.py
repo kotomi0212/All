@@ -284,10 +284,12 @@ async def run(args):
                     config['scene']=json.loads((root/'scene.json').read_text(encoding='utf-8'))
                     if config['waveform']=='corridor_pitch_pair':
                         environment='corridor'
-                        if state['eye_height_m'] is not None:
-                            config['pitch_axis_height_m']=state['eye_height_m']
                         config['scene']['corridor'].update(shape='wheel',radiusM=config['wheel_radius_m'],
-                            axisHeightM=config['pitch_axis_height_m'])
+                            surface=config['wheel_surface'],floor=config['wheel_floor'],
+                            sideWalls=config['wheel_side_walls'],shell=config['wheel_shell'],
+                            ceiling=config['wheel_ceiling'],gridSpacingM=config['scene']['gridSpacingM'],
+                            axisHeightM=config['wheel_center_height_m'],
+                            centerHeightM=config['wheel_center_height_m'])
                     if config['waveform']=='corridor_roll':
                         environment='corridor'
                         if state['eye_height_m'] is not None:

@@ -1,7 +1,48 @@
 (() => {
   let field, fieldConfig;
 
+  function buildGridWheel(c) {
+    const T=AFRAME.THREE, radius=c.radiusM;
+    const segments=Math.ceil(2*Math.PI*radius/.1), positions=[], uvs=[];
+    const point=(x,theta)=>[x,(c.centerHeightM??c.axisHeightM)+radius*Math.cos(theta),radius*Math.sin(theta)];
+    for(let i=0;i<segments;i++){
+      const a=i*2*Math.PI/segments,b=(i+1)*2*Math.PI/segments,w=c.widthM/2;
+      if(c.sideWalls){
+        for(const x of [-w,w]){
+          const center=[x,c.centerHeightM??c.axisHeightM,0];
+          // Circular end walls; the fragment shader maps these coordinates to a polar grid.
+          for(const vertex of [center,point(x,a),point(x,b)]){
+            positions.push(...vertex);
+            uvs.push(vertex[2]/c.gridSpacingM,(vertex[1]-center[1])/c.gridSpacingM);
+          }
+        }
+      }
+    }
+    const geometry=new T.BufferGeometry();
+    geometry.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+    geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
+    const texture=new T.TextureLoader().load('grid.svg');
+    texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.colorSpace=T.SRGBColorSpace;
+    const material=new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,fog:false});
+    material.onBeforeCompile=shader=>{
+      // Convert per-fragment coordinates, so spokes converge exactly at the axis.
+      // Keep the existing grid texture's line width, color and mipmap filtering.
+      const mapFragment=T.ShaderChunk.map_fragment.replace(/\bvMapUv\b/g,'wheelGridUv');
+      shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`
+        #ifdef USE_MAP
+          float wheelRadius = length(vMapUv);
+          float wheelAngle = wheelRadius > 0.000001 ? atan(vMapUv.y, vMapUv.x) : 0.0;
+          vec2 wheelGridUv = vec2(wheelAngle * (36.0 / 6.283185307179586), wheelRadius);
+        #endif
+        ${mapFragment}
+      `);
+    };
+    field=new T.Mesh(geometry,material);field.frustumCulled=false;
+    document.querySelector('#world').setObject3D('point-corridor',field);
+  }
+
   function build(c) {
+    if(c.shape==='wheel'&&c.surface==='grid'){buildGridWheel(c);return;}
     const T = AFRAME.THREE;
     const halfWidth = c.widthM / 2;
     const halfLength = c.tileLengthM / 2;
@@ -18,13 +59,15 @@
     }
     const wheel=c.shape==='wheel';
     if(wheel){
-      const radius=c.radiusM, height=c.axisHeightM;
+      const outer=c.radiusM, inner=c.innerRadiusM, height=c.axisHeightM;
       for(let i=0;i<c.pairsPerSurface;i++){
-        // A cylindrical running surface and two circular side walls.
-        for(let surface=0;surface<3;surface++){
+        // Two concentric running surfaces joined by annular side walls.
+        // The top of the inner surface is y=0, directly below the participant.
+        for(let surface=0;surface<4;surface++){
           const theta=random()*2*Math.PI;
-          const rad=surface===0?radius:radius*Math.sqrt(random());
-          const x=surface===0?random()*halfWidth:halfWidth;
+          const rad=surface===0?inner:surface===1?outer:
+            Math.sqrt(inner*inner+random()*(outer*outer-inner*inner));
+          const x=surface<2?random()*halfWidth:halfWidth;
           const y=height+rad*Math.cos(theta),z=rad*Math.sin(theta);
           positions.push(x,y,z,-x,y,z);
         }
@@ -95,6 +138,7 @@
         const nextConfig = JSON.stringify(config);
         if (nextConfig !== fieldConfig) {
           field?.geometry.dispose();
+          field?.material.map?.dispose();
           field?.material.dispose();
           build(config);
           fieldConfig = nextConfig;
@@ -106,7 +150,7 @@
         field.rotation.x = field.rotation.y = field.rotation.z = 0;
         field.position.x = field.position.y = field.position.z = 0;
       }
-      document.querySelector('a-sky').setAttribute('color', active ? config.backgroundColor : '#b8bcc2');
+      document.querySelector('a-sky').setAttribute('color', active && config.surface!=='grid' ? config.backgroundColor : '#b8bcc2');
     },
     setPitch(angleDeg, axisHeight) {
       if(!field?.visible)return;

@@ -154,6 +154,10 @@ corridor.ctx.AFRAME.THREE={
  BufferGeometry:class{dispose(){}setAttribute(name,attribute){this[name]=attribute;}},
  Float32BufferAttribute:class{constructor(array,itemSize){this.array=Float32Array.from(array);this.itemSize=itemSize;}},
  PointsMaterial:class{dispose(){}constructor(options){Object.assign(this,options);}},
+ TextureLoader:class{load(url){return {url,dispose(){}};}},
+ MeshBasicMaterial:class{dispose(){}constructor(options){Object.assign(this,options);}},
+ Mesh:class{constructor(geometry,material){Object.assign(this,{geometry,material,rotation:{},position:{},isMesh:true});}},
+ RepeatWrapping:1000,SRGBColorSpace:'srgb',DoubleSide:2,
  Points:class{constructor(geometry,material){Object.assign(this,{geometry,material,rotation:{},position:{}});}},
 };
 corridor.ctx.window.TrainScene={select(environment){
@@ -246,30 +250,42 @@ assert(postCapture.messages.some(m=>m.type==='ended'&&m.reason==='complete'));
 console.log('PASS: recording continues with a stationary scene for 10 seconds after the stimulus');
 
 for(const speed of [10,50]){
- const leg=360/speed+2, duration=2*leg+30, height=1.55;
+ const leg=360/speed+2, duration=2*leg+30, height=0, pivot=0;
  const pitch={waveform:'corridor_pitch_pair',condition:`corridor_pitch_${speed}deg_s`,
   duration_s:duration,pitch_speed_deg_s:speed,ramp_s:2,leg_duration_s:leg,
-  inter_motion_interval_s:[leg,leg+30],pitch_axis_height_m:height,post_recording_s:10,
-  scene:{...defaultScene,environment:'corridor',corridor:{...c,shape:'wheel',radiusM:10,axisHeightM:height}}};
+  inter_motion_interval_s:[leg,leg+30],pitch_axis_height_m:pivot,post_recording_s:10,
+  scene:{...defaultScene,environment:'corridor',corridor:{...c,shape:'wheel',radiusM:10,floor:false,axisHeightM:height,centerHeightM:height,surface:'grid',sideWalls:true,ceiling:false,gridSpacingM:.5}}};
  corridor.deliver({type:'config',stimulus:pitch});
- const wheelPoints=field.geometry.position.array;
- for(let i=0;i<wheelPoints.length;i+=18){
-  assert(Math.abs(Math.hypot(wheelPoints[i+1]-height,wheelPoints[i+2])-10)<1e-6);
-  assert.equal(wheelPoints[i],-wheelPoints[i+3]);
+ assert(field.isMesh,'Pitch scene uses solid grid surfaces rather than particles');
+ assert.equal(field.material.map.url,'grid.svg');
+ assert.equal(field.material.map.wrapS,1000);
+ const vertices=field.geometry.position.array;
+ for(let i=0;i<vertices.length;i+=18){
+  for(const offset of [0,9]){
+   const side=offset===0?-c.widthM/2:c.widthM/2;
+   for(let j=0;j<9;j+=3)assert.equal(vertices[i+offset+j],side,
+     'Every triangle belongs entirely to a left or right wall');
+   assert.equal(vertices[i+offset+1],0);assert.equal(vertices[i+offset+2],0);
+   for(const j of [3,6])assert(Math.abs(Math.hypot(vertices[i+offset+j+1],vertices[i+offset+j+2])-10)<1e-6);
+  }
  }
- const shader={vertexShader:'',fragmentShader:'#include <alphatest_fragment>'};
- field.material.onBeforeCompile(shader);
- assert(!shader.fragmentShader.includes('corridorDepth'),'Wheel has no corridor depth fade or wrapping');
+ // Only two side-wall triangles per segment; no surrounding shell.
+ assert.equal(vertices.length/3/6,Math.ceil(2*Math.PI*10/.1));
+ assert.equal(field.geometry.uv.array.length,vertices.length/3*2);
  const id=`pitch-${speed}`,start=corridor.clock+3;
  corridor.deliver({type:'start',trial_id:id,scheduled_pc_s:start+100});
  function until(t){while(corridor.clock<start+t)drive(corridor,1);}
  until(5);
  let frame=corridor.messages.findLast(m=>m.type==='frame');
  assert.equal(frame.pitch_deg_s,speed);assert.equal(frame.ap_m,0);
+ assert.equal(field.position.y,0);assert.equal(field.position.z,0);
  assert(!('roll_deg' in frame));assert.equal(field.rotation.z,0);
  assert(Math.abs(field.rotation.x-(frame.pitch_deg%360)*Math.PI/180)<1e-12);
- assert(Math.abs(field.position.z+height*Math.sin(field.rotation.x))<1e-12);
- assert(Math.abs(field.position.y+height*Math.cos(field.rotation.x)-height)<1e-12);
+ assert(Math.abs(field.position.z+pivot*Math.sin(field.rotation.x))<1e-12);
+ assert(Math.abs(field.position.y+pivot*Math.cos(field.rotation.x)-pivot)<1e-12);
+ // A fixed pivot at the feet (0,0,0) remains fixed under the full rigid transform.
+ assert(Math.abs(pivot*Math.cos(field.rotation.x)+field.position.y-pivot)<1e-12);
+ assert(Math.abs(pivot*Math.sin(field.rotation.x)+field.position.z)<1e-12);
  until(leg+15);frame=corridor.messages.findLast(m=>m.type==='frame');
  assert.equal(frame.pitch_deg_s,0);assert(Math.abs(frame.pitch_deg-360)<1e-10);
  until(leg+35);frame=corridor.messages.findLast(m=>m.type==='frame');
@@ -284,4 +300,4 @@ for(const speed of [10,50]){
 }
 corridor.deliver({type:'config',stimulus:{...config,scene:roll.scene}});
 assert.equal(field.rotation.x,0);assert.equal(field.position.z,0);
-console.log('PASS: 20 m wheel pitches about the eyes, rotates both ways with 30 s rest, logs pitch, and records 10 s after completion');
+console.log('PASS: Circular grid wall centered at the feet pitches about the feet, rotates both ways with 30 s rest, logs pitch, and records 10 s after completion');

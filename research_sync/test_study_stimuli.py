@@ -76,6 +76,13 @@ class StudyStimuliTests(unittest.TestCase):
             self.assertIn(condition,STIMULI)
             self.assertEqual(c['duration_s'],duration)
             self.assertEqual(c['wheel_radius_m'],10)
+            self.assertFalse(c['wheel_floor'])
+            self.assertFalse(c['wheel_ceiling'])
+            self.assertTrue(c['wheel_side_walls'])
+            self.assertFalse(c['wheel_shell'])
+            self.assertEqual(c['wheel_surface'],'grid')
+            self.assertEqual(c['pitch_axis_height_m'],0)
+            self.assertEqual(c['wheel_center_height_m'],0)
             self.assertEqual(c['inter_motion_interval_s'],[leg,leg+30])
             times=[0,2,leg,leg+15,leg+30,leg+32,duration,duration+10]
             code="const {evaluate}=require('./research_sync/waveform.js');const [c,t]=JSON.parse(process.argv[1]);console.log(JSON.stringify(t.map(x=>evaluate(x,c))));"

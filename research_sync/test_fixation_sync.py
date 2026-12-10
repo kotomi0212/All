@@ -80,7 +80,13 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                                 self.assertEqual(config['roll_axis_height_m'],1.55)
                             if condition.startswith('corridor_pitch'):
                                 expected_duration=106 if condition.endswith('10deg_s') else 48.4
-                                self.assertEqual(config['pitch_axis_height_m'],1.55)
+                                self.assertEqual(config['pitch_axis_height_m'],0)
+                                self.assertFalse(config['scene']['corridor']['floor'])
+                                self.assertEqual(config['scene']['corridor']['surface'],'grid')
+                                self.assertFalse(config['scene']['corridor']['ceiling'])
+                                self.assertTrue(config['scene']['corridor']['sideWalls'])
+                                self.assertFalse(config['scene']['corridor']['shell'])
+                                self.assertEqual(config['scene']['corridor']['axisHeightM'],0)
                                 self.assertEqual(config['scene']['corridor']['shape'],'wheel')
                                 self.assertEqual(config['scene']['corridor']['radiusM'],10)
                             self.assertEqual(config['duration_s'], expected_duration)

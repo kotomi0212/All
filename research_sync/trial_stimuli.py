@@ -7,11 +7,13 @@ def select_stimulus(default,condition):
     if condition in ('corridor_pitch_10deg_s', 'corridor_pitch_50deg_s'):
         speed = 10 if condition == 'corridor_pitch_10deg_s' else 50
         leg = 360 / speed + 2
-        return dict(schema=11, condition=condition, waveform='corridor_pitch_pair',
+        return dict(schema=17, condition=condition, waveform='corridor_pitch_pair',
                     enabled=True, fixation=None, duration_s=2 * leg + 30,
                     pitch_speed_deg_s=speed, ramp_s=2, leg_duration_s=leg,
-                    inter_motion_interval_s=[leg, leg + 30], pitch_axis_height_m=1.6,
-                    wheel_radius_m=10, rotation_order='positive_then_negative',
+                    inter_motion_interval_s=[leg, leg + 30], pitch_axis_height_m=0, wheel_center_height_m=0,
+                    wheel_radius_m=10, wheel_floor=False,
+                    wheel_side_walls=True, wheel_shell=False, wheel_ceiling=False, wheel_surface='grid',
+                    wheel_layout='side_discs_only_center_at_feet', rotation_order='positive_then_negative',
                     rotation_convention='positive: clockwise viewed from the participant right side')
     if condition in ('corridor_roll', 'corridor_roll_10deg_s', 'corridor_roll_50deg_s'):
         result=json.loads(Path(__file__).with_name('corridor_roll.json').read_text(encoding='utf-8'))
