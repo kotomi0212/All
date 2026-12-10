@@ -75,7 +75,7 @@ class StudyStimuliTests(unittest.TestCase):
             self.assertIn(condition,available_conditions().values())
             self.assertIn(condition,STIMULI)
             self.assertEqual(c['duration_s'],duration)
-            self.assertEqual(c['wheel_radius_m'],8)
+            self.assertEqual(c['wheel_radius_m'],15)
             self.assertEqual(c['wheel_width_m'],6)
             self.assertFalse(c['wheel_floor'])
             self.assertFalse(c['wheel_ceiling'])

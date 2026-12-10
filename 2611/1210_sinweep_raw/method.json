@@ -1,0 +1,141 @@
+{
+  "method": "12月10日のkamiya・otsubo、各4試行（5/10 cm/s × up/down）。刺激はQuest記録値。COPは接触面原点補正：AP=(Mx-z Fy)/Fz、ML=(-My+z Fx)/Fz、z=-FpAz0。COMは既存の男性係数モデル：mb=.978m, lb=.513h, Jb=.0473mh²、AP=[Mx-(z+Jb/(mb lb)+.039h+lb)Fy]/(mb g)。COP/COMは絶対位置を保持、フィルタ・平均除去なし。速度は元の床反力サンプル時刻に対する中央差分（端点片側差分）、平滑化なし。生速度は高周波ノイズを強く含みうる。QuestのPC時刻と刺激時刻の線形対応で同期し、刺激のみ床反力時刻へ補間。遅延の任意補正なし。頭部は既存correct_head_gravityの6軸補正(tau=30 s)、刺激前2秒の静止を仮定、初期sensor Zの水平投影をAPとする。加速度を線形detrend、反射延長、0.05–4 Hzの周波数領域二重積分、1 Hz 4次ゼロ位相LP、刺激前2秒平均を基準。頭部変位は帯域制限した暫定推定で生計測変位ではない。頭部軸とプレートAPの解剖学的符号一致は未検証。COP軌跡は各analysis_interval_sの末尾4/f秒。各パネルの縦横は同縮尺、パネル間の表示範囲は異なる。 追加LP版：COP/COM変位の全収録区間（刺激前後を含む）に3 Hz 4次Butterworthをsosfiltfiltで往復適用し、時刻に対する数値微分後に刺激区間を切り出す。4次は片方向次数、往復で振幅応答は二乗になる。元の生波形も保持。SVGは文字をテキスト、波形・COP線分をベクターで保存。",
+  "audit": [
+    {
+      "trial": "20261210_kamiya_ap_stepped_sine_10cm_s_5cycles_down_004",
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261210_kamiya_ap_stepped_sine_10cm_s_5cycles_down_004",
+      "sex_assumption": "male",
+      "height_m": 1.58,
+      "mass_kg": 66.51,
+      "n": 14415,
+      "max_force_gap_s": 0.010000416622830244,
+      "max_quest_gap_s": 0.017199999999775173,
+      "clock_residual_max_s": 1.3642420526593924e-12,
+      "initial_accel_norm_g": 1.0018818344385736,
+      "gyro_bias_deg_s": [
+        -0.73170720623057,
+        -2.80487759376943,
+        0.7926827941104893
+      ]
+    },
+    {
+      "trial": "20261210_kamiya_ap_stepped_sine_10cm_s_5cycles_up_003",
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261210_kamiya_ap_stepped_sine_10cm_s_5cycles_up_003",
+      "sex_assumption": "male",
+      "height_m": 1.58,
+      "mass_kg": 66.417,
+      "n": 14415,
+      "max_force_gap_s": 0.010000410001879345,
+      "max_quest_gap_s": 0.017699999999877036,
+      "clock_residual_max_s": 1.2967404927621828e-12,
+      "initial_accel_norm_g": 1.0016635060913985,
+      "gyro_bias_deg_s": [
+        -0.487804800856808,
+        -2.926828799475933,
+        0.5487804007431214
+      ]
+    },
+    {
+      "trial": "20261210_kamiya_ap_stepped_sine_5cm_s_5cycles_down_002",
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261210_kamiya_ap_stepped_sine_5cm_s_5cycles_down_002",
+      "sex_assumption": "male",
+      "height_m": 1.58,
+      "mass_kg": 66.396,
+      "n": 14415,
+      "max_force_gap_s": 0.010000408418335383,
+      "max_quest_gap_s": 0.01410000000009859,
+      "clock_residual_max_s": 1.3278267374516872e-12,
+      "initial_accel_norm_g": 1.0020285488864256,
+      "gyro_bias_deg_s": [
+        -0.975609597720724,
+        -3.04878000050743,
+        0.6097560005628869
+      ]
+    },
+    {
+      "trial": "20261210_kamiya_ap_stepped_sine_5cm_s_5cycles_up_001",
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261210_kamiya_ap_stepped_sine_5cm_s_5cycles_up_001",
+      "sex_assumption": "male",
+      "height_m": 1.58,
+      "mass_kg": 66.278,
+      "n": 14415,
+      "max_force_gap_s": 0.010000427943822388,
+      "max_quest_gap_s": 0.01389999999992142,
+      "clock_residual_max_s": 1.3216094885137863e-12,
+      "initial_accel_norm_g": 1.0009839244985006,
+      "gyro_bias_deg_s": [
+        -0.7317071977540025,
+        -2.774389800754211,
+        0.609756
+      ]
+    },
+    {
+      "trial": "20261210_otsubo_ap_stepped_sine_10cm_s_5cycles_down_004",
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261210_otsubo_ap_stepped_sine_10cm_s_5cycles_down_004",
+      "sex_assumption": "male",
+      "height_m": 1.78,
+      "mass_kg": 60.827,
+      "n": 14416,
+      "max_force_gap_s": 0.010000425144056635,
+      "max_quest_gap_s": 0.02509999999962531,
+      "clock_residual_max_s": 2.8137492336099967e-12,
+      "initial_accel_norm_g": 0.9978492169839981,
+      "gyro_bias_deg_s": [
+        -0.4268292058673222,
+        -3.231706794875798,
+        0.06097559269080273
+      ]
+    },
+    {
+      "trial": "20261210_otsubo_ap_stepped_sine_10cm_s_5cycles_up_003",
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261210_otsubo_ap_stepped_sine_10cm_s_5cycles_up_003",
+      "sex_assumption": "male",
+      "height_m": 1.78,
+      "mass_kg": 60.824,
+      "n": 14416,
+      "max_force_gap_s": 0.01000039987349055,
+      "max_quest_gap_s": 0.0163000000007969,
+      "clock_residual_max_s": 2.7711166694643907e-12,
+      "initial_accel_norm_g": 0.9971046658643608,
+      "gyro_bias_deg_s": [
+        -1.0975607839064225,
+        -2.9573166108029936,
+        0.5182926148069783
+      ]
+    },
+    {
+      "trial": "20261210_otsubo_ap_stepped_sine_5cm_s_5cycles_down_002",
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261210_otsubo_ap_stepped_sine_5cm_s_5cycles_down_002",
+      "sex_assumption": "male",
+      "height_m": 1.78,
+      "mass_kg": 60.738,
+      "n": 14416,
+      "max_force_gap_s": 0.010000402231327143,
+      "max_quest_gap_s": 0.015899999998509884,
+      "clock_residual_max_s": 2.8421709430404007e-12,
+      "initial_accel_norm_g": 0.9973274925844694,
+      "gyro_bias_deg_s": [
+        -0.6707316049301125,
+        -2.6219508074201245,
+        0.4573169948036946
+      ]
+    },
+    {
+      "trial": "20261210_otsubo_ap_stepped_sine_5cm_s_5cycles_up_001",
+      "source": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\saved\\20261210_otsubo_ap_stepped_sine_5cm_s_5cycles_up_001",
+      "sex_assumption": "male",
+      "height_m": 1.78,
+      "mass_kg": 60.765,
+      "n": 14416,
+      "max_force_gap_s": 0.010000420590870363,
+      "max_quest_gap_s": 0.023500000000012733,
+      "clock_residual_max_s": 2.7569058147491887e-12,
+      "initial_accel_norm_g": 0.9968846275494717,
+      "gyro_bias_deg_s": [
+        -1.9817070004491997,
+        -3.3231701983473894,
+        1.036585207786126
+      ]
+    }
+  ]
+}

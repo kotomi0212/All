@@ -157,7 +157,7 @@ corridor.ctx.AFRAME.THREE={
  TextureLoader:class{load(url){return {url,dispose(){}};}},
  MeshBasicMaterial:class{dispose(){}constructor(options){Object.assign(this,options);}},
  Mesh:class{constructor(geometry,material){Object.assign(this,{geometry,material,rotation:{},position:{},isMesh:true});}},
- RepeatWrapping:1000,SRGBColorSpace:'srgb',DoubleSide:2,
+ RepeatWrapping:1000,SRGBColorSpace:'srgb',DoubleSide:2,LinearMipmapLinearFilter:1008,LinearFilter:1006,
  Points:class{constructor(geometry,material){Object.assign(this,{geometry,material,rotation:{},position:{}});}},
 };
 corridor.ctx.window.TrainScene={select(environment){
@@ -249,6 +249,7 @@ drive(postCapture,100);
 assert(postCapture.messages.some(m=>m.type==='ended'&&m.reason==='complete'));
 console.log('PASS: recording continues with a stationary scene for 10 seconds after the stimulus');
 
+corridor.scene.renderer.capabilities={getMaxAnisotropy:()=>16};
 for(const speed of [10,50]){
  const leg=360/speed+2, duration=2*leg+30, height=0, pivot=0;
  const pitch={waveform:'corridor_pitch_pair',condition:`corridor_pitch_${speed}deg_s`,
@@ -259,6 +260,9 @@ for(const speed of [10,50]){
  assert(field.isMesh,'Pitch scene uses solid grid surfaces rather than particles');
  assert.equal(field.material.map.url,'grid.svg');
  assert.equal(field.material.map.wrapS,1000);
+ assert.equal(field.material.map.anisotropy,4,'Limit oblique filtering cost even on capable GPUs');
+ assert.equal(field.material.map.minFilter,1008);
+ assert.equal(field.material.map.generateMipmaps,true);
  const vertices=field.geometry.position.array;
  for(let i=0;i<vertices.length;i+=18){
   for(const offset of [0,9]){

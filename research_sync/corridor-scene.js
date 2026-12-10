@@ -23,6 +23,13 @@
     geometry.setAttribute('uv',new T.Float32BufferAttribute(uvs,2));
     const texture=new T.TextureLoader().load('grid.svg');
     texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.colorSpace=T.SRGBColorSpace;
+    // Improve oblique wall detail without increasing eye-buffer resolution.
+    // Cap sampling at 4x and respect devices without anisotropic filtering.
+    const renderer=document.querySelector('a-scene').renderer;
+    texture.anisotropy=Math.min(4,renderer?.capabilities?.getMaxAnisotropy?.()??1);
+    texture.minFilter=T.LinearMipmapLinearFilter;
+    texture.magFilter=T.LinearFilter;
+    texture.generateMipmaps=true;
     const material=new T.MeshBasicMaterial({map:texture,side:T.DoubleSide,fog:false});
     material.onBeforeCompile=shader=>{
       // Convert per-fragment coordinates, so spokes converge exactly at the axis.
