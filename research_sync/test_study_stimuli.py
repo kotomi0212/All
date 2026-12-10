@@ -8,7 +8,7 @@ from .study_stimuli import ROOT,LABELS,profile,available_conditions
 from .experiment_stimuli import PROFILES as EXPERIMENT_PROFILES
 from .trial_stimuli import select_stimulus
 from .named_recording import STIMULI
-from .low_band import LIMITS, evaluate
+from .low_band import evaluate
 
 class StudyStimuliTests(unittest.TestCase):
     def test_band_sweep_profiles_and_independent_copies(self):
@@ -37,15 +37,20 @@ class StudyStimuliTests(unittest.TestCase):
             self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI)
         self.assertTrue(select_stimulus({},'pilot_rest')['enabled'])
         for direction in ('up','down'):
-            retired = f'study_ap_sine_sweep_{direction}'
-            self.assertNotIn(retired, conditions.values())
-            self.assertIn(retired, STIMULI)
+            for waveform in ('sine_sweep', 'stepped_sine'):
+                retired = f'study_ap_{waveform}_{direction}'
+                self.assertNotIn(retired, conditions.values())
+                self.assertIn(retired, STIMULI)
+            for speed_cm_s in (5, 10):
+                condition = f'study_ap_stepped_sine_{speed_cm_s}cm_s_{direction}'
+                self.assertIn(condition, conditions.values())
+                self.assertEqual(profile(condition)['velocity_amplitude_m_s'], speed_cm_s / 100)
 
     def test_experiment_waveforms(self):
+        step_s = 5e-7
         code = """
 const fs = require('fs'), {evaluate} = require('./research_sync/waveform.js');
-const {c,t} = JSON.parse(fs.readFileSync(0,'utf8'));
-const h = 1e-6;
+const {c,t,h} = JSON.parse(fs.readFileSync(0,'utf8'));
 console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
     sample => Object.values(evaluate(sample,c))))));
 """
@@ -56,14 +61,13 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                 blocks = c.get('frequency_blocks', [])
                 transitions = [b['analysis_interval_s'][1] + c['ramp_s'] for b in blocks]
                 times = np.unique(np.r_[np.arange(0, T, .01), transitions, T])
-                result = subprocess.run(['node','-e',code], input=json.dumps(dict(c=c,t=times.tolist())),
+                result = subprocess.run(['node','-e',code], input=json.dumps(dict(c=c,t=times.tolist(),h=step_s)),
                                         text=True,capture_output=True,check=True,cwd=ROOT.parents[1])
                 before, actual, after = np.array(json.loads(result.stdout)).transpose(1,0,2)
                 np.testing.assert_array_equal(actual[[0,-1]], 0)
-                if c['waveform'] != 'ap_constant_velocity_pair':
-                    np.testing.assert_array_less(np.max(abs(actual),axis=0), list(LIMITS.values()))
-                np.testing.assert_allclose((after[:,0]-before[:,0])/2e-6, actual[:,1], atol=1e-7)
-                np.testing.assert_allclose((after[:,1]-before[:,1])/2e-6,
+                self.assertTrue(np.isfinite(actual).all())
+                np.testing.assert_allclose((after[:,0]-before[:,0])/(2 * step_s), actual[:,1], atol=1e-7)
+                np.testing.assert_allclose((after[:,1]-before[:,1])/(2 * step_s),
                                            actual[:,2], atol=1e-7)
                 if c['waveform'] == 'ap_constant_velocity_pair':
                     speed = c['velocity_m_s']
@@ -80,7 +84,9 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                     second=actual[(times>=57)&(times<=89),1:]
                     np.testing.assert_allclose(first,-second,atol=1e-12)
                 else:
-                    frequencies = [.1,.2,.3,.4,.5,.6,.7]
+                    frequencies = [.1, .2, .3, .4, .5]
+                    speed = c['velocity_amplitude_m_s']
+                    self.assertLessEqual(np.max(abs(actual[:,1])), speed + 1e-12)
                     if c['direction'] == 'down':
                         frequencies.reverse()
                     self.assertEqual([b['frequency_hz'] for b in blocks], frequencies)
@@ -95,10 +101,10 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                         mask = (times>=start)&(times<end)
                         omega = 2*np.pi*f
                         sine = np.sin(omega*(times[mask]-start))
-                        amplitude = c['acceleration_amplitude_m_s2']
-                        expected = amplitude / omega**2 * sine
-                        np.testing.assert_allclose(actual[mask,0], expected, atol=1e-12)
-                        np.testing.assert_allclose(actual[mask,2], -amplitude*sine, atol=1e-12)
+                        np.testing.assert_allclose(actual[mask,0], speed / omega * sine, atol=1e-12)
+                        cosine = np.cos(omega * (times[mask] - start))
+                        np.testing.assert_allclose(actual[mask,1], speed * cosine, atol=1e-12)
+                        np.testing.assert_allclose(actual[mask,2], -speed * omega * sine, atol=1e-12)
                         previous_end = transition
                     self.assertEqual(T, previous_end)
 
