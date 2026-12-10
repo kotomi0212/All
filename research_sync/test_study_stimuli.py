@@ -31,7 +31,7 @@ class StudyStimuliTests(unittest.TestCase):
             with self.assertRaises(ValueError):select_stimulus({},old)
     def test_new_profiles_and_enabled_catalogue(self):
         conditions=available_conditions()
-        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest'])
+        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest','corridor_roll'])
         for condition in (*EXPERIMENT_PROFILES, *LABELS.values()):
             c=select_stimulus({},condition)
             self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI)

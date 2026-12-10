@@ -154,7 +154,7 @@ corridor.ctx.AFRAME.THREE={
  BufferGeometry:class{setAttribute(name,attribute){this[name]=attribute;}},
  Float32BufferAttribute:class{constructor(array,itemSize){this.array=Float32Array.from(array);this.itemSize=itemSize;}},
  PointsMaterial:class{constructor(options){Object.assign(this,options);}},
- Points:class{constructor(geometry,material){Object.assign(this,{geometry,material});}},
+ Points:class{constructor(geometry,material){Object.assign(this,{geometry,material,rotation:{},position:{}});}},
 };
 corridor.ctx.window.TrainScene={select(environment){
  corridor.ctx.document.querySelector('#sweep-room').setAttribute('visible',environment!=='train');
@@ -191,3 +191,43 @@ assert.equal(field.visible,false);
 assert.equal(corridor.elements['#sweep-room'].attributes.visible[0],true);
 assert.equal(corridor.elements['a-sky'].attributes.color[0],'#b8bcc2');
 console.log('PASS: point corridor uses symmetric surfaces, fades before wrapping, and follows the logged AP displacement');
+
+const roll={...require('./corridor_roll.json'),scene:{...defaultScene,environment:'corridor'}};
+const rollState=t=>waveform.evaluate(t,roll);
+assert.equal(rollState(0).roll_deg_s,0);
+assert.equal(rollState(1).roll_deg_s,6);
+assert.equal(rollState(2).roll_deg_s,12);
+assert.equal(rollState(16).roll_deg,180);
+assert.equal(rollState(31).roll_deg_s,6);
+assert.equal(rollState(32).roll_deg,360);
+assert.equal(rollState(32).roll_deg_s,0);
+for(let t=.1;t<32;t+=.1){
+ const dt=1e-5;
+ assert(Math.abs((rollState(t+dt).roll_deg-rollState(t-dt).roll_deg)/(2*dt)-rollState(t).roll_deg_s)<1e-7);
+}
+drive(corridor,21); // Finish the AP stop return before reserving the next trial.
+const baseZ=corridor.world.position.z;
+corridor.deliver({type:'config',stimulus:roll});
+corridor.deliver({type:'start',trial_id:'roll',scheduled_pc_s:corridor.clock+103});
+drive(corridor,110);
+const rollFrame=corridor.messages.findLast(m=>m.type==='frame');
+assert.equal(rollFrame.trial_id,'roll');
+assert.equal(rollFrame.ap_m,0);
+assert.equal(corridor.world.position.z,baseZ);
+assert.equal(rollFrame.roll_deg_s,12);
+assert(rollFrame.roll_deg>0);
+assert(Math.abs(field.rotation.z+rollFrame.roll_deg*Math.PI/180)<1e-12);
+assert(Math.abs(field.position.x-roll.roll_axis_height_m*Math.sin(field.rotation.z))<1e-12);
+assert(Math.abs(field.position.y+roll.roll_axis_height_m*Math.cos(field.rotation.z)-roll.roll_axis_height_m)<1e-12);
+drive(corridor,241);
+assert(corridor.messages.some(m=>m.type==='ended'&&m.trial_id==='roll'&&m.reason==='complete'));
+assert.equal(Math.abs(field.rotation.z),0);
+corridor.deliver({type:'start',trial_id:'roll-stop',scheduled_pc_s:corridor.clock+103});
+drive(corridor,110);
+const stoppedAngle=field.rotation.z;
+corridor.deliver({type:'stop'});drive(corridor,25);
+assert.equal(field.rotation.z,stoppedAngle);
+corridor.deliver({type:'config',stimulus:{...config,scene:roll.scene}});
+assert.equal(field.rotation.z,0);
+assert.equal(field.position.y,0);
+console.log('PASS: roll-only stimulus, eye-height pivot, 360° completion, stop and scene reset');
