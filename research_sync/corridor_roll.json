@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "condition": "corridor_roll",
+  "waveform": "corridor_roll",
+  "enabled": true,
+  "fixation": null,
+  "duration_s": 32,
+  "ramp_s": 2,
+  "roll_speed_deg_s": 12,
+  "roll_axis_height_m": 1.6
+}

@@ -31,7 +31,7 @@ class StudyStimuliTests(unittest.TestCase):
             with self.assertRaises(ValueError):select_stimulus({},old)
     def test_new_profiles_and_enabled_catalogue(self):
         conditions=available_conditions()
-        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest'])
+        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest','corridor_roll'])
         for condition in (*EXPERIMENT_PROFILES, *LABELS.values()):
             c=select_stimulus({},condition)
             self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI)
@@ -71,17 +71,22 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                                            actual[:,2], atol=1e-7)
                 if c['waveform'] == 'ap_constant_velocity_pair':
                     speed = c['velocity_m_s']
-                    self.assertEqual(c['inter_motion_interval_s'], [37, 57])
-                    self.assertEqual(T, 94)
+                    rest_30s = condition.endswith('_rest30s')
+                    rest_end = 67 if rest_30s else 57
+                    self.assertEqual(c['inter_motion_interval_s'], [37, rest_end])
+                    self.assertEqual(T, 104 if rest_30s else 94)
+                    if rest_30s:
+                        self.assertIn(speed, (.10, .50))
+                        self.assertEqual(c['motion_blocks'][1]['analysis_interval_s'], [68, 98])
                     self.assertLessEqual(np.max(abs(actual[:,1])), speed+1e-12)
                     for block in c['motion_blocks']:
                         start,end=block['analysis_interval_s']
                         self.assertEqual(end-start,30)
                         np.testing.assert_array_equal(actual[(times>=start)&(times<=end),1],block['velocity_m_s'])
-                    hold=actual[(times>=37)&(times<=57)]
+                    hold=actual[(times>=37)&(times<=rest_end)]
                     np.testing.assert_allclose(hold,np.broadcast_to([speed*31,0,0],hold.shape))
                     first=actual[(times>=5)&(times<=37),1:]
-                    second=actual[(times>=57)&(times<=89),1:]
+                    second=actual[(times>=rest_end)&(times<=rest_end+32),1:]
                     np.testing.assert_allclose(first,-second,atol=1e-12)
                 else:
                     frequencies = [.1, .2, .3, .4, .5]

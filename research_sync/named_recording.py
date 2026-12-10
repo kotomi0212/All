@@ -20,6 +20,7 @@ STIMULI.update({'study_multicosine10_equal_velocity':'100s_multicosine10_equal_v
 STIMULI['study_multicosine5_equal_velocity_low_band'] = '100s_multicosine5_equal_velocity_low_band'
 
 STIMULI.update({'pilot_rest':'60s_rest','pilot_five_x1p4':'100s_five_x1p4'})
+STIMULI['corridor_roll'] = '32s_corridor_roll'
 STIMULI.update({f'pilot_{kind}_x{n}':f'{T}s_{kind}_x{n}' for kind,T in [('single',40),('five',100)] for n in (1,2,3)})
 
 def participant_info(value):

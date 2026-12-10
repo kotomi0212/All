@@ -39,21 +39,44 @@ for direction in ('up', 'down'):
     FILENAMES[f'study_ap_stepped_sine_{direction}'] = f'ap_stepped_sine_5cycles_{direction}'
     FILENAMES[f'study_ap_sine_sweep_{direction}'] = f'200s_ap_sine_sweep_{direction}'
 
-for speed_cm_s in (1, 5, 10, 50, 100, 500):
+for speed_cm_s in (10, 50):
+    stem = f'ap_constant_{speed_cm_s}cm_s_forward_backward_rest100s'
+    FILENAMES[f'study_{stem}'] = f'174s_{stem}'
+
+for speed_cm_s, rest_s in ((1, 20), (5, 20), (10, 20), (50, 20), (100, 20), (500, 20),
+                           (10, 30), (50, 30)):
     speed_label = f'{speed_cm_s:g}'
     condition = f'study_ap_constant_{speed_label}cm_s_forward_backward'
+    suffix = f'_rest{rest_s}s' if rest_s != 20 else ''
+    condition += suffix
+    ramp_s = 1
+    steady_s = 30
+    baseline_s = 5
+    leg_s = 2 * ramp_s + steady_s
+    forward_start = baseline_s
+    forward_end = forward_start + leg_s
+    backward_start = forward_end + rest_s
+    backward_end = backward_start + leg_s
+    duration_s = backward_end + baseline_s
     PROFILES[condition] = dict(
         schema=10, waveform='ap_constant_velocity_pair', condition=condition,
-        enabled=True, fixation=None, duration_s=94, direction='forward_backward',
-        velocity_m_s=speed_cm_s / 100, ramp_s=1,
-        baseline_interval_s=[0, 5], inter_motion_interval_s=[37, 57],
-        post_motion_interval_s=[89, 94],
+        enabled=True, fixation=None, duration_s=duration_s, direction='forward_backward',
+        velocity_m_s=speed_cm_s / 100, ramp_s=ramp_s,
+        baseline_interval_s=[0, forward_start],
+        inter_motion_interval_s=[forward_end, backward_start],
+        post_motion_interval_s=[backward_end, duration_s],
         motion_blocks=[
             dict(direction='forward', velocity_m_s=speed_cm_s / 100,
-                 motion_interval_s=[5, 37], analysis_interval_s=[6, 36]),
+                 motion_interval_s=[forward_start, forward_end],
+                 analysis_interval_s=[forward_start + ramp_s, forward_end - ramp_s]),
             dict(direction='backward', velocity_m_s=-speed_cm_s / 100,
-                 motion_interval_s=[57, 89], analysis_interval_s=[58, 88]),
+                 motion_interval_s=[backward_start, backward_end],
+                 analysis_interval_s=[backward_start + ramp_s, backward_end - ramp_s]),
         ],
     )
-    LABELS[f'等速並進 前→後 {speed_cm_s:g} cm/s（各30秒・間隔20秒・全94秒）'] = condition
-    FILENAMES[condition] = f'94s_ap_constant_{speed_label}cm_s_forward_backward'
+    if rest_s == 20:
+        label = f'等速並進 前→後 {speed_label} cm/s（各30秒・間隔20秒・全94秒）'
+    else:
+        label = f'等速並進 {speed_label} cm/s（前進→静止{rest_s}秒→後退・全{duration_s}秒）'
+    LABELS[label] = condition
+    FILENAMES[condition] = f'{duration_s}s_ap_constant_{speed_label}cm_s_forward_backward{suffix}'

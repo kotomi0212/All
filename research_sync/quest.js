@@ -121,7 +121,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v10'});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v11'});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};
@@ -164,10 +164,19 @@ AFRAME.registerComponent('research-driver',{
     }
     const t=q-active.q_start_s;
     if(t<0){ui();return;}
-    if(t>=config.duration_s){world.position.z=config.hold_final_position?active.base_z-ResearchWaveform.evaluate(config.duration_s,config).x:active.base_z;finish('complete');return;}
+    if(t>=config.duration_s){
+      world.position.z=config.hold_final_position?active.base_z-ResearchWaveform.evaluate(config.duration_s,config).x:active.base_z;
+      if(config.waveform==='corridor_roll'){
+        const end=ResearchWaveform.evaluate(config.duration_s,config);
+        window.CorridorScene?.setRoll(end.roll_deg,config.roll_axis_height_m);
+      }
+      finish('complete');return;
+    }
     const s=ResearchWaveform.evaluate(t,config);world.position.z=active.base_z-s.x;
+    const roll=s.roll_deg===undefined?{}:{roll_deg:s.roll_deg,roll_deg_s:s.roll_deg_s};
+    if(s.roll_deg!==undefined)window.CorridorScene?.setRoll(s.roll_deg,config.roll_axis_height_m);
     send({type:'frame',trial_id:active.trial_id,q_apply_s:q,pc_estimate_s:q+active.offset,
-      condition:config.condition||'multicosine',fixation_anchor:window.FixationTarget?.position(),elapsed_s:t,ap_m:s.x,ap_m_s:s.v,ap_m_s2:s.a,state:'software-transform',
+      condition:config.condition||'multicosine',fixation_anchor:window.FixationTarget?.position(),elapsed_s:t,ap_m:s.x,ap_m_s:s.v,ap_m_s2:s.a,...roll,state:'software-transform',
       timing_kind:'A-Frame tick performance.now; not predicted display time or photons'});ui();
   }
 });

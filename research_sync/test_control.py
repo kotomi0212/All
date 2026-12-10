@@ -60,7 +60,7 @@ class ControlTests(unittest.TestCase):
         app=ControlApp.__new__(ControlApp)
         app.connecting=True;app.connection_task=None;app.events=Queue()
         app.connection_loop=AsyncMock()
-        app.api=Mock(side_effect=[ConnectionError(),dict(status=dict(service_version='pc-acquisition-v10',vendor_enabled=False))])
+        app.api=Mock(side_effect=[ConnectionError(),dict(status=dict(service_version='pc-acquisition-v11',vendor_enabled=False))])
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);adb=root/'adb.exe';adb.touch()
             with patch('research_sync.control_app.ROOT',root), patch('research_sync.control_app.ADB',adb), \
