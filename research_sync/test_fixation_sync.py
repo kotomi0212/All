@@ -55,7 +55,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10','corridor_roll',*BAND_PROFILES,*EXPERIMENT_PROFILES):
                             environment=(
                                 'grid_near' if condition=='pilot_rest' else
-                                'corridor' if condition.endswith('_rest100s') else 'grid')
+                                'corridor' if condition.endswith('_rest30s') else 'grid')
                             await operator.send(json.dumps(dict(type='start',condition=condition,environment=environment,start_delay_s=3,participant=dict(subject='A',height_cm=170,trial_number=5))))
                             config=(await receive(quest,'config'))['stimulus'];command=await receive(quest,'start');identifier=command['trial_id']
                             self.assertEqual(config['condition'],condition)

@@ -71,13 +71,13 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                                            actual[:,2], atol=1e-7)
                 if c['waveform'] == 'ap_constant_velocity_pair':
                     speed = c['velocity_m_s']
-                    long_rest = condition.endswith('_rest100s')
-                    rest_end = 137 if long_rest else 57
+                    rest_30s = condition.endswith('_rest30s')
+                    rest_end = 67 if rest_30s else 57
                     self.assertEqual(c['inter_motion_interval_s'], [37, rest_end])
-                    self.assertEqual(T, 174 if long_rest else 94)
-                    if long_rest:
+                    self.assertEqual(T, 104 if rest_30s else 94)
+                    if rest_30s:
                         self.assertIn(speed, (.10, .50))
-                        self.assertEqual(c['motion_blocks'][1]['analysis_interval_s'], [138, 168])
+                        self.assertEqual(c['motion_blocks'][1]['analysis_interval_s'], [68, 98])
                     self.assertLessEqual(np.max(abs(actual[:,1])), speed+1e-12)
                     for block in c['motion_blocks']:
                         start,end=block['analysis_interval_s']

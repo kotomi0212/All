@@ -39,8 +39,12 @@ for direction in ('up', 'down'):
     FILENAMES[f'study_ap_stepped_sine_{direction}'] = f'ap_stepped_sine_5cycles_{direction}'
     FILENAMES[f'study_ap_sine_sweep_{direction}'] = f'200s_ap_sine_sweep_{direction}'
 
+for speed_cm_s in (10, 50):
+    stem = f'ap_constant_{speed_cm_s}cm_s_forward_backward_rest100s'
+    FILENAMES[f'study_{stem}'] = f'174s_{stem}'
+
 for speed_cm_s, rest_s in ((1, 20), (5, 20), (10, 20), (50, 20), (100, 20), (500, 20),
-                           (10, 100), (50, 100)):
+                           (10, 30), (50, 30)):
     speed_label = f'{speed_cm_s:g}'
     condition = f'study_ap_constant_{speed_label}cm_s_forward_backward'
     suffix = f'_rest{rest_s}s' if rest_s != 20 else ''
