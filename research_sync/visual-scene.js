@@ -19,7 +19,13 @@ window.addEventListener('message',event=>{
  if(Number.isFinite(event.data.time_s))time=event.data.time_s;
 });
 AFRAME.registerComponent('visual-preview-driver',{
- tick(){if(!config)return;const s=ResearchWaveform.evaluate(time,config);document.querySelector('#world').object3D.position.z=-s.x;parent.postMessage({type:'visual-state',state:s},location.origin);}
+ tick(){
+  if(!config)return;
+  const s=ResearchWaveform.evaluate(time,config);
+  document.querySelector('#world').object3D.position.z=-s.x;
+  window.CorridorScene?.setRoll(s.roll_deg??0,config.roll_axis_height_m??0);
+  parent.postMessage({type:'visual-state',state:s},location.origin);
+ }
 });
 parent.postMessage({type:'visual-ready'},location.origin);
 })();

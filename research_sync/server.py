@@ -281,6 +281,10 @@ async def run(args):
                         await ws.send(json.dumps(dict(type='error',message=str(error))));continue
                     config['eye_height_m']=state['eye_height_m'];config['eye_height_q_s']=state['eye_height_q_s']
                     config['scene']=json.loads((root/'scene.json').read_text(encoding='utf-8'))
+                    if condition=='corridor_roll':
+                        environment='corridor'
+                        if state['eye_height_m'] is not None:
+                            config['roll_axis_height_m']=state['eye_height_m']
                     config['scene']['environment']=environment
                     if environment=='grid_near':
                         config['scene'].update(frontWallDistanceM=1.5,gridLineWidthM=.05)

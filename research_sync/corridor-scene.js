@@ -81,8 +81,20 @@
         }
         document.querySelector('#sweep-room').setAttribute('visible', false);
       }
-      if (field) field.visible = active;
+      if (field) {
+        field.visible = active;
+        field.rotation.z = 0;
+        field.position.x = field.position.y = 0;
+      }
       document.querySelector('a-sky').setAttribute('color', active ? config.backgroundColor : '#b8bcc2');
+    },
+    setRoll(angleDeg, axisHeight) {
+      if (!field?.visible) return;
+      // Rotate about the forward axis through the nominal eyes, in world space.
+      const angle = -(angleDeg % 360) * Math.PI / 180;
+      field.rotation.z = angle;
+      field.position.x = axisHeight * Math.sin(angle);
+      field.position.y = axisHeight * (1 - Math.cos(angle));
     },
   };
 })();

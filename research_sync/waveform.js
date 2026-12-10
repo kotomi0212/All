@@ -170,7 +170,22 @@
     return{x,v,a};
   }
 
+  function evaluateCorridorRoll(t,c){
+    const ramp=c.ramp_s, end=c.duration_s, speed=c.roll_speed_deg_s;
+    let angle=0, velocity=0;
+    if(t>=end)angle=speed*(end-ramp);
+    else if(t>0){
+      const {e,integral}=smoothRamp(Math.min(t,end-t,ramp)/ramp);
+      velocity=speed*e;
+      if(t<ramp)angle=speed*ramp*integral;
+      else if(t>end-ramp)angle=speed*(end-ramp-ramp*integral);
+      else angle=speed*(t-ramp/2);
+    }
+    return{x:0,v:0,a:0,roll_deg:angle,roll_deg_s:velocity};
+  }
+
   function evaluate(t,c){
+    if(c.waveform==='corridor_roll')return evaluateCorridorRoll(t,c);
     if(c.waveform==='ap_position_stepped_sine')return evaluateSteppedSine(t,c);
     if(c.waveform==='ap_position_log_sweep')return evaluatePositionSweep(t,c);
     if(c.waveform==='ap_constant_velocity_pair')return evaluateConstantVelocityPair(t,c);

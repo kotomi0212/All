@@ -12,6 +12,10 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
     records=[json.loads(line) for line in Path(events).read_text(encoding='utf-8').splitlines()]
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     frames=[r['payload'] for r in records if r['kind']=='frame' and r['payload']['trial_id']==trial_id]
+    session_stimulus=next(r['stimulus'] for r in records if r['kind']=='session')
+    commands=[r for r in records if r.get('trial_id')==trial_id and r['kind'] in ('command_start','command_stop')]
+    stimulus=next((c['stimulus'] for c in commands if c['kind']=='command_start' and 'stimulus' in c),session_stimulus)
+    roll_fields=['roll_deg','roll_deg_s'] if stimulus.get('waveform')=='corridor_roll' else []
     received=[i for i,r in enumerate(records) if r['kind']=='received' and r['payload']['trial_id']==trial_id]
     model=None;probes=[]
     if received:
@@ -23,16 +27,13 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
         try:model=fit_clock(probes)
         except ValueError:pass
     with (output/'quest.csv').open('x',encoding='utf-8-sig',newline='') as stream:
-        writer=csv.writer(stream);writer.writerow(['trial_id','quest_time_s','pc_mapped_time_s','stimulus_elapsed_s','ap_displacement_m','ap_velocity_m_s','ap_acceleration_m_s2','application_state','visual_condition','fixation_anchor_x_m','fixation_anchor_y_m','fixation_anchor_z_m'])
+        writer=csv.writer(stream);writer.writerow(['trial_id','quest_time_s','pc_mapped_time_s','stimulus_elapsed_s','ap_displacement_m','ap_velocity_m_s','ap_acceleration_m_s2','application_state','visual_condition','fixation_anchor_x_m','fixation_anchor_y_m','fixation_anchor_z_m',*roll_fields])
         for f in frames:
             pc=float(to_pc(f['q_apply_s'],model)) if model else ''
-            writer.writerow([trial_id,f['q_apply_s'],pc,f['elapsed_s'],f['ap_m'],f['ap_m_s'],f['ap_m_s2'],f['state'],f.get('condition','multicosine'),*(f.get('fixation_anchor') or ['','',''])])
+            writer.writerow([trial_id,f['q_apply_s'],pc,f['elapsed_s'],f['ap_m'],f['ap_m_s'],f['ap_m_s2'],f['state'],f.get('condition','multicosine'),*(f.get('fixation_anchor') or ['','','']),*(f.get(k,'') for k in roll_fields)])
     with (output/'clock_probes.csv').open('x',encoding='utf-8-sig',newline='') as stream:
         writer=csv.writer(stream);writer.writerow(['trial_id','quest_send_s','pc_receive_s','pc_send_s','quest_receive_s'])
         writer.writerows([trial_id,*[p[k] for k in ('q1','p2','p3','q4')]] for p in probes)
-    session_stimulus=next(r['stimulus'] for r in records if r['kind']=='session')
-    commands=[r for r in records if r.get('trial_id')==trial_id and r['kind'] in ('command_start','command_stop')]
-    stimulus=next((c['stimulus'] for c in commands if c['kind']=='command_start' and 'stimulus' in c),session_stimulus)
     summary=dict(trial_id=trial_id,termination=reason,quest_frames=len(frames),quest_clock=model,
         pc_time_basis='Windows QPC / Python perf_counter seconds',scene=stimulus.get('scene',session_stimulus.get('scene')),
         processing='Acquisition CSV export only; no filters, COM or FRF',

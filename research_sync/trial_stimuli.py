@@ -1,7 +1,11 @@
 """Visual profiles for the existing synchronized acquisition service."""
 import copy
+import json
+from pathlib import Path
 
 def select_stimulus(default,condition):
+    if condition=='corridor_roll':
+        return json.loads(Path(__file__).with_name('corridor_roll.json').read_text(encoding='utf-8'))
     if condition.startswith('study_'):
         from .study_stimuli import profile
         result=profile(condition)
