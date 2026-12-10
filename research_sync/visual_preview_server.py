@@ -4,8 +4,9 @@ from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
+import webbrowser
 
-def serve(port=8870,data='results/visual-stimulus-20261121'):
+def serve(port=8870,data='results/visual-stimulus-20261121',open_roll=False):
     root=Path(__file__).parent;folder=(root/data).resolve()
     assets={'train-scene.js','corridor-scene.js','corridor_roll.json','scene.json','visual-preview.html','pilot-preview.html','pilot-preview.js','visual-preview.js','visual-scene.js','waveform.js','fixation.js','fixation_target.js','grid.svg','grid-thick.svg','vendor/aframe.min.js'}
     assets.update('pilot_profiles/'+p.name for p in (root/'pilot_profiles').glob('*') if p.suffix in ('.json','.png','.pdf','.csv'))
@@ -29,8 +30,18 @@ def serve(port=8870,data='results/visual-stimulus-20261121'):
                 payload=path.read_bytes();mime=self.guess_type(str(path))
                 if path.suffix in ('.js','.json','.html','.csv'):mime+='; charset=utf-8'
             self.send_response(200);self.send_header('Content-Type',mime);self.send_header('Content-Length',str(len(payload)));self.end_headers();self.wfile.write(payload)
-    print(f'Visual preview: http://localhost:{port}/visual-preview.html',flush=True)
-    ThreadingHTTPServer(('127.0.0.1',port),Handler).serve_forever()
+    with ThreadingHTTPServer(('127.0.0.1',port),Handler) as server:
+        url=f'http://127.0.0.1:{server.server_port}/visual-preview.html'
+        if open_roll:
+            url+='?environment=corridor_roll'
+            webbrowser.open(url)
+        print(f'Visual preview: {url}',flush=True)
+        server.serve_forever()
 
 if __name__=='__main__':
-    parser=argparse.ArgumentParser();parser.add_argument('--port',type=int,default=8870);parser.add_argument('--data',default='results/visual-stimulus-20261121');a=parser.parse_args();serve(a.port,a.data)
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--port',type=int,default=8870)
+    parser.add_argument('--data',default='results/visual-stimulus-20261121')
+    parser.add_argument('--open-roll',action='store_true')
+    args=parser.parse_args()
+    serve(args.port,args.data,args.open_roll)

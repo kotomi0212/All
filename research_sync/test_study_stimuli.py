@@ -71,17 +71,22 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                                            actual[:,2], atol=1e-7)
                 if c['waveform'] == 'ap_constant_velocity_pair':
                     speed = c['velocity_m_s']
-                    self.assertEqual(c['inter_motion_interval_s'], [37, 57])
-                    self.assertEqual(T, 94)
+                    long_rest = condition.endswith('_rest100s')
+                    rest_end = 137 if long_rest else 57
+                    self.assertEqual(c['inter_motion_interval_s'], [37, rest_end])
+                    self.assertEqual(T, 174 if long_rest else 94)
+                    if long_rest:
+                        self.assertIn(speed, (.10, .50))
+                        self.assertEqual(c['motion_blocks'][1]['analysis_interval_s'], [138, 168])
                     self.assertLessEqual(np.max(abs(actual[:,1])), speed+1e-12)
                     for block in c['motion_blocks']:
                         start,end=block['analysis_interval_s']
                         self.assertEqual(end-start,30)
                         np.testing.assert_array_equal(actual[(times>=start)&(times<=end),1],block['velocity_m_s'])
-                    hold=actual[(times>=37)&(times<=57)]
+                    hold=actual[(times>=37)&(times<=rest_end)]
                     np.testing.assert_allclose(hold,np.broadcast_to([speed*31,0,0],hold.shape))
                     first=actual[(times>=5)&(times<=37),1:]
-                    second=actual[(times>=57)&(times<=89),1:]
+                    second=actual[(times>=rest_end)&(times<=rest_end+32),1:]
                     np.testing.assert_allclose(first,-second,atol=1e-12)
                 else:
                     frequencies = [.1, .2, .3, .4, .5]
