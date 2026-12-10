@@ -77,7 +77,7 @@ async def run(args):
                 html=(root/path[1:]).read_text(encoding='utf-8')
                 if path=='/operator.html':
                     from html import escape
-                    html=html.replace('<!--STIMULUS_OPTIONS-->',''.join(f'<option value="{escape(key)}">{escape(label)}</option>' for label,key in available_conditions().items()))
+                    html=html.replace('<!--STIMULUS_OPTIONS-->',''.join(f'<option value="{escape(key)}" style="color: {"#888" if key == "corridor_roll_10deg_s" else "inherit"}">{escape(label)}</option>' for label,key in available_conditions().items()))
                 bootstrap='<script>history.replaceState(null,"",location.pathname+"#token="+'+json.dumps(token)+');window.controlWsPort='+str(args.ws_port)+';</script>'
                 html=html.replace('<script',bootstrap+'<script',1)
                 for name in ('quest.js','waveform.js','operator.js','fixation.js','fixation_target.js','train-scene.js','corridor-scene.js'):
@@ -282,6 +282,12 @@ async def run(args):
                     config['post_recording_s']=10
                     config['eye_height_m']=state['eye_height_m'];config['eye_height_q_s']=state['eye_height_q_s']
                     config['scene']=json.loads((root/'scene.json').read_text(encoding='utf-8'))
+                    if config['waveform']=='corridor_pitch_pair':
+                        environment='corridor'
+                        if state['eye_height_m'] is not None:
+                            config['pitch_axis_height_m']=state['eye_height_m']
+                        config['scene']['corridor'].update(shape='wheel',radiusM=config['wheel_radius_m'],
+                            axisHeightM=config['pitch_axis_height_m'])
                     if config['waveform']=='corridor_roll':
                         environment='corridor'
                         if state['eye_height_m'] is not None:

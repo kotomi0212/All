@@ -36,7 +36,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     with urlopen(f'http://127.0.0.1:{http}/operator.html',timeout=5) as response:
                         html=response.read().decode('utf-8')
                     options=re.search(r'<select id="condition">(.*?)</select>',html).group(1)
-                    self.assertEqual(re.findall(r'<option value="([^"]+)">',options),list(available_conditions().values()))
+                    self.assertEqual(re.findall(r'<option value="([^"]+)"[^>]*>',options),list(available_conditions().values()))
                     self.assertIn('<option value="corridor" selected>',html)
                     with urlopen(f'http://127.0.0.1:{http}/corridor-scene.js',timeout=5) as response:
                         self.assertIn(b'window.CorridorScene',response.read())
@@ -52,7 +52,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         self.assertIn('上限', (await receive(operator,'error'))['message'])
                         from .band_sweeps import PROFILES as BAND_PROFILES
                         from .experiment_stimuli import PROFILES as EXPERIMENT_PROFILES
-                        for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10','corridor_roll_10deg_s','corridor_roll_50deg_s',*BAND_PROFILES,*EXPERIMENT_PROFILES):
+                        for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10','corridor_pitch_10deg_s','corridor_pitch_50deg_s','corridor_roll_10deg_s',*BAND_PROFILES,*EXPERIMENT_PROFILES):
                             environment=(
                                 'grid_near' if condition=='pilot_rest' else
                                 'corridor' if condition.endswith('_rest30s') else 'grid')
@@ -60,7 +60,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             config=(await receive(quest,'config'))['stimulus'];command=await receive(quest,'start');identifier=command['trial_id']
                             self.assertEqual(config['condition'],condition)
                             self.assertEqual(config['post_recording_s'],10)
-                            self.assertEqual(config['scene']['environment'],'corridor' if condition.startswith('corridor_roll') else environment)
+                            self.assertEqual(config['scene']['environment'],'corridor' if condition.startswith(('corridor_roll','corridor_pitch')) else environment)
                             if environment=='corridor':
                                 self.assertEqual(config['scene']['corridor']['widthM'],4)
                             self.assertEqual(config['eye_height_m'],1.55)
@@ -78,6 +78,11 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             if condition.startswith('corridor_roll'):
                                 expected_duration=38 if condition=='corridor_roll_10deg_s' else 9.2
                                 self.assertEqual(config['roll_axis_height_m'],1.55)
+                            if condition.startswith('corridor_pitch'):
+                                expected_duration=106 if condition.endswith('10deg_s') else 48.4
+                                self.assertEqual(config['pitch_axis_height_m'],1.55)
+                                self.assertEqual(config['scene']['corridor']['shape'],'wheel')
+                                self.assertEqual(config['scene']['corridor']['radiusM'],10)
                             self.assertEqual(config['duration_s'], expected_duration)
                             self.assertEqual(command['duration_s'], expected_duration)
                             if condition == 'pilot_rest':
@@ -87,6 +92,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                                 q=k*.25;await quest.send(json.dumps(dict(type='probe',q1=q,p2=q+100,p3=q+100.001,q4=q+.003)))
                             frame=dict(type='frame',trial_id=identifier,q_apply_s=2,elapsed_s=1,ap_m=.01,ap_m_s=.02,ap_m_s2=.03,state='software-transform',condition=condition,fixation_anchor=[0,1.55,-2.5] if condition in ('dot','spinner') else None)
                             if condition.startswith('corridor_roll'):frame.update(ap_m=0,ap_m_s=0,ap_m_s2=0,roll_deg=1.875,roll_deg_s=6)
+                            if condition.startswith('corridor_pitch'):frame.update(ap_m=0,ap_m_s=0,ap_m_s2=0,pitch_deg=1.875,pitch_deg_s=6)
                             await quest.send(json.dumps(frame))
                             await quest.send(json.dumps(dict(type='ended',trial_id=identifier,reason='complete')))
                             await receive(quest,'status')
@@ -101,6 +107,10 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                                 self.assertEqual(float(row['roll_deg']),1.875)
                                 self.assertEqual(float(row['roll_deg_s']),6)
                             else:self.assertNotIn('roll_deg',row)
+                            if condition.startswith('corridor_pitch'):
+                                self.assertEqual(float(row['pitch_deg']),1.875)
+                                self.assertEqual(float(row['pitch_deg_s']),6)
+                            else:self.assertNotIn('pitch_deg',row)
                         await operator.send(json.dumps(dict(type='shutdown')))
                 await asyncio.to_thread(process.wait,10)
                 self.assertEqual(process.returncode,0)

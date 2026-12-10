@@ -184,7 +184,20 @@
     return{x:0,v:0,a:0,roll_deg:angle,roll_deg_s:velocity};
   }
 
+  function evaluatePitchPair(t,c){
+    if(t<=0||t>=c.duration_s)return {x:0,v:0,a:0,pitch_deg:0,pitch_deg_s:0};
+    const leg=c.leg_duration_s, reverseStart=c.inter_motion_interval_s[1];
+    if(t>=leg&&t<=reverseStart)return {x:0,v:0,a:0,pitch_deg:360,pitch_deg_s:0};
+    const forward=evaluateCorridorRoll(Math.min(t,leg),
+      {ramp_s:c.ramp_s,duration_s:leg,roll_speed_deg_s:c.pitch_speed_deg_s});
+    const reverse=evaluateCorridorRoll(t-reverseStart,
+      {ramp_s:c.ramp_s,duration_s:leg,roll_speed_deg_s:c.pitch_speed_deg_s});
+    return {x:0,v:0,a:0,pitch_deg:forward.roll_deg-reverse.roll_deg,
+      pitch_deg_s:forward.roll_deg_s-reverse.roll_deg_s};
+  }
+
   function evaluate(t,c){
+    if(c.waveform==='corridor_pitch_pair')return evaluatePitchPair(t,c);
     if(c.waveform==='corridor_roll')return evaluateCorridorRoll(t,c);
     if(c.waveform==='ap_position_stepped_sine')return evaluateSteppedSine(t,c);
     if(c.waveform==='ap_position_log_sweep')return evaluatePositionSweep(t,c);

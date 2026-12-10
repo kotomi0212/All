@@ -31,7 +31,7 @@ class StudyStimuliTests(unittest.TestCase):
             with self.assertRaises(ValueError):select_stimulus({},old)
     def test_new_profiles_and_enabled_catalogue(self):
         conditions=available_conditions()
-        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest','corridor_roll_10deg_s','corridor_roll_50deg_s'])
+        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest','corridor_pitch_10deg_s','corridor_pitch_50deg_s','corridor_roll_10deg_s'])
         for condition in (*EXPERIMENT_PROFILES, *LABELS.values()):
             c=select_stimulus({},condition)
             self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI)
@@ -54,7 +54,7 @@ class StudyStimuliTests(unittest.TestCase):
         for speed, duration in ((10, 38), (50, 9.2)):
             condition = f'corridor_roll_{speed}deg_s'
             c = select_stimulus({}, condition)
-            self.assertIn(condition, available_conditions().values())
+            self.assertEqual(condition in available_conditions().values(), speed == 10)
             self.assertIn(condition, STIMULI)
             self.assertEqual(c['roll_speed_deg_s'], speed)
             self.assertEqual(c['duration_s'], duration)
@@ -67,6 +67,29 @@ class StudyStimuliTests(unittest.TestCase):
             self.assertAlmostEqual(end['roll_deg'], 360)
             self.assertEqual(end['roll_deg_s'], 0)
             self.assertEqual(end['x'], 0)
+
+    def test_pitch_pair(self):
+        for speed, leg, duration in ((10, 38, 106), (50, 9.2, 48.4)):
+            condition=f'corridor_pitch_{speed}deg_s'
+            c=select_stimulus({},condition)
+            self.assertIn(condition,available_conditions().values())
+            self.assertIn(condition,STIMULI)
+            self.assertEqual(c['duration_s'],duration)
+            self.assertEqual(c['wheel_radius_m'],10)
+            self.assertEqual(c['inter_motion_interval_s'],[leg,leg+30])
+            times=[0,2,leg,leg+15,leg+30,leg+32,duration,duration+10]
+            code="const {evaluate}=require('./research_sync/waveform.js');const [c,t]=JSON.parse(process.argv[1]);console.log(JSON.stringify(t.map(x=>evaluate(x,c))));"
+            values=json.loads(subprocess.check_output(['node','-e',code,json.dumps([c,times])],text=True))
+            self.assertEqual(values[1]['pitch_deg_s'],speed)
+            self.assertAlmostEqual(values[2]['pitch_deg'],360)
+            self.assertEqual(values[3]['pitch_deg_s'],0)
+            self.assertAlmostEqual(values[3]['pitch_deg'],360)
+            self.assertEqual(values[5]['pitch_deg_s'],-speed)
+            self.assertAlmostEqual(values[-1]['pitch_deg'],0)
+            self.assertEqual(values[-1]['pitch_deg_s'],0)
+            for v in values:
+                self.assertNotIn('roll_deg',v)
+                self.assertEqual([v[k] for k in ('x','v','a')],[0,0,0])
 
     def test_experiment_waveforms(self):
         step_s = 5e-7

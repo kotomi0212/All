@@ -59,6 +59,9 @@ class ControlApp:
         self.conditions=available_conditions()
         self.condition=tk.StringVar(value=next(iter(self.conditions)))
         self.condition_box=ttk.Combobox(frame,textvariable=self.condition,values=list(self.conditions),state='readonly',width=56)
+        self.condition_box.configure(postcommand=lambda:self.root.after_idle(self.style_conditions))
+        self.condition_box.bind('<<ComboboxSelected>>',lambda _:self.condition_box.configure(
+            foreground='#888' if self.conditions[self.condition.get()]=='corridor_roll_10deg_s' else '#000'))
         self.condition_box.pack(anchor='w')
         self.environment=tk.StringVar(value='点群の無限廊下')
         ttk.Label(frame,text='情景').pack(anchor='w')
@@ -92,6 +95,13 @@ class ControlApp:
         ttk.Label(frame,text='保存: Quest刺激CSV・ComBalance床反力／モーメントCSV・時計プローブ・生受信データ\nセンサ時刻は受信時刻と区別して保存します。センサ取得遅延・実表示遅延は未校正です。',wraplength=900).pack(anchor='w',pady=8)
         self.message=tk.StringVar(value='FRF・COM解析は実行しません。');ttk.Label(frame,textvariable=self.message,wraplength=900).pack(anchor='w')
         root.protocol('WM_DELETE_WINDOW',self.close);root.after(100,self.drain)
+    def style_conditions(self):
+        popdown=self.root.tk.call('ttk::combobox::PopdownWindow',self.condition_box)
+        self.root.tk.call('ttk::combobox::ConfigureListbox',self.condition_box)
+        listing=str(popdown)+'.f.l'
+        for i,key in enumerate(self.conditions.values()):
+            if key=='corridor_roll_10deg_s':
+                self.root.tk.call(listing,'itemconfigure',i,'-foreground','#888','-selectforeground','#888')
     def choose_folder(self):
         if self.connection_task is not None and not self.connection_task.done():return
         name=filedialog.askdirectory()

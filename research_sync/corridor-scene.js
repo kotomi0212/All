@@ -16,7 +16,21 @@
       const z = random() * c.tileLengthM - halfLength;
       positions.push(x, y, z, -x, y, z);
     }
-    for (let i = 0; i < c.pairsPerSurface; i++) {
+    const wheel=c.shape==='wheel';
+    if(wheel){
+      const radius=c.radiusM, height=c.axisHeightM;
+      for(let i=0;i<c.pairsPerSurface;i++){
+        // A cylindrical running surface and two circular side walls.
+        for(let surface=0;surface<3;surface++){
+          const theta=random()*2*Math.PI;
+          const rad=surface===0?radius:radius*Math.sqrt(random());
+          const x=surface===0?random()*halfWidth:halfWidth;
+          const y=height+rad*Math.cos(theta),z=rad*Math.sin(theta);
+          positions.push(x,y,z,-x,y,z);
+        }
+      }
+    }
+    for (let i = 0; !wheel && i < c.pairsPerSurface; i++) {
       pair(halfWidth, random() * c.heightM);
       pair(random() * halfWidth, 0);
       pair(random() * halfWidth, c.heightM);
@@ -28,7 +42,7 @@
       color: c.pointColor, size: c.pointDiameterM, transparent: true,
       depthWrite: false, fog: false,
     });
-    material.onBeforeCompile = shader => {
+    if(!wheel) material.onBeforeCompile = shader => {
       shader.uniforms.corridorHalfLength = {value: halfLength};
       shader.uniforms.corridorFadeStart = {value: c.fadeStartM};
       shader.uniforms.corridorFadeEnd = {value: c.fadeEndM};
@@ -62,6 +76,12 @@
         #include <alphatest_fragment>
       `);
     };
+    if(wheel)material.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <alphatest_fragment>',`
+        diffuseColor.a *= 1.0-smoothstep(0.25,0.5,length(gl_PointCoord-0.5));
+        #include <alphatest_fragment>
+      `);
+    };
     field = new T.Points(geometry, material);
     // The shader keeps particles near the origin even as #world moves far away.
     field.frustumCulled = false;
@@ -83,10 +103,19 @@
       }
       if (field) {
         field.visible = active;
-        field.rotation.z = 0;
-        field.position.x = field.position.y = 0;
+        field.rotation.x = field.rotation.y = field.rotation.z = 0;
+        field.position.x = field.position.y = field.position.z = 0;
       }
       document.querySelector('a-sky').setAttribute('color', active ? config.backgroundColor : '#b8bcc2');
+    },
+    setPitch(angleDeg, axisHeight) {
+      if(!field?.visible)return;
+      // Positive x rotation: clockwise when viewed from the participant's right.
+      const angle=(angleDeg % 360)*Math.PI/180;
+      field.rotation.x=angle;field.rotation.z=0;
+      field.position.x=0;
+      field.position.y=axisHeight*(1-Math.cos(angle));
+      field.position.z=-axisHeight*Math.sin(angle);
     },
     setRoll(angleDeg, axisHeight) {
       if (!field?.visible) return;

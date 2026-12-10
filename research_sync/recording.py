@@ -16,6 +16,7 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
     commands=[r for r in records if r.get('trial_id')==trial_id and r['kind'] in ('command_start','command_stop')]
     stimulus=next((c['stimulus'] for c in commands if c['kind']=='command_start' and 'stimulus' in c),session_stimulus)
     roll_fields=['roll_deg','roll_deg_s'] if stimulus.get('waveform')=='corridor_roll' else []
+    if stimulus.get('waveform')=='corridor_pitch_pair':roll_fields=['pitch_deg','pitch_deg_s']
     received=[i for i,r in enumerate(records) if r['kind']=='received' and r['payload']['trial_id']==trial_id]
     model=None;probes=[]
     if received:

@@ -170,14 +170,20 @@ AFRAME.registerComponent('research-driver',{
         const end=ResearchWaveform.evaluate(config.duration_s,config);
         window.CorridorScene?.setRoll(end.roll_deg,config.roll_axis_height_m);
       }
+      if(config.waveform==='corridor_pitch_pair'){
+        const end=ResearchWaveform.evaluate(config.duration_s,config);
+        window.CorridorScene?.setPitch(end.pitch_deg,config.pitch_axis_height_m);
+      }
       finish('complete');return;
     }
     const post=t>=config.duration_s;
     const s=ResearchWaveform.evaluate(Math.min(t,config.duration_s),config);world.position.z=active.base_z-s.x;
     const roll=s.roll_deg===undefined?{}:{roll_deg:s.roll_deg,roll_deg_s:s.roll_deg_s};
+    const pitch=s.pitch_deg===undefined?{}:{pitch_deg:s.pitch_deg,pitch_deg_s:s.pitch_deg_s};
+    if(s.pitch_deg!==undefined)window.CorridorScene?.setPitch(s.pitch_deg,config.pitch_axis_height_m);
     if(s.roll_deg!==undefined)window.CorridorScene?.setRoll(s.roll_deg,config.roll_axis_height_m);
     send({type:'frame',trial_id:active.trial_id,q_apply_s:q,pc_estimate_s:q+active.offset,
-      condition:config.condition||'multicosine',fixation_anchor:window.FixationTarget?.position(),elapsed_s:t,ap_m:s.x,ap_m_s:s.v,ap_m_s2:s.a,...roll,state:'software-transform',
+      condition:config.condition||'multicosine',fixation_anchor:window.FixationTarget?.position(),elapsed_s:t,ap_m:s.x,ap_m_s:s.v,ap_m_s2:s.a,...roll,...pitch,state:'software-transform',
       recording_phase:post?'post-stimulus':'stimulus',
       timing_kind:'A-Frame tick performance.now; not predicted display time or photons'});ui();
   }

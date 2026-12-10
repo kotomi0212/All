@@ -151,9 +151,9 @@ const query=corridor.ctx.document.querySelector;
 corridor.ctx.document.querySelector=selector=>selector==='#world'
  ?{object3D:corridor.world,setObject3D:(name,object)=>{field=object;}}:query(selector);
 corridor.ctx.AFRAME.THREE={
- BufferGeometry:class{setAttribute(name,attribute){this[name]=attribute;}},
+ BufferGeometry:class{dispose(){}setAttribute(name,attribute){this[name]=attribute;}},
  Float32BufferAttribute:class{constructor(array,itemSize){this.array=Float32Array.from(array);this.itemSize=itemSize;}},
- PointsMaterial:class{constructor(options){Object.assign(this,options);}},
+ PointsMaterial:class{dispose(){}constructor(options){Object.assign(this,options);}},
  Points:class{constructor(geometry,material){Object.assign(this,{geometry,material,rotation:{},position:{}});}},
 };
 corridor.ctx.window.TrainScene={select(environment){
@@ -244,3 +244,44 @@ assert.equal(postFrame.roll_deg_s,0);
 drive(postCapture,100);
 assert(postCapture.messages.some(m=>m.type==='ended'&&m.reason==='complete'));
 console.log('PASS: recording continues with a stationary scene for 10 seconds after the stimulus');
+
+for(const speed of [10,50]){
+ const leg=360/speed+2, duration=2*leg+30, height=1.55;
+ const pitch={waveform:'corridor_pitch_pair',condition:`corridor_pitch_${speed}deg_s`,
+  duration_s:duration,pitch_speed_deg_s:speed,ramp_s:2,leg_duration_s:leg,
+  inter_motion_interval_s:[leg,leg+30],pitch_axis_height_m:height,post_recording_s:10,
+  scene:{...defaultScene,environment:'corridor',corridor:{...c,shape:'wheel',radiusM:10,axisHeightM:height}}};
+ corridor.deliver({type:'config',stimulus:pitch});
+ const wheelPoints=field.geometry.position.array;
+ for(let i=0;i<wheelPoints.length;i+=18){
+  assert(Math.abs(Math.hypot(wheelPoints[i+1]-height,wheelPoints[i+2])-10)<1e-6);
+  assert.equal(wheelPoints[i],-wheelPoints[i+3]);
+ }
+ const shader={vertexShader:'',fragmentShader:'#include <alphatest_fragment>'};
+ field.material.onBeforeCompile(shader);
+ assert(!shader.fragmentShader.includes('corridorDepth'),'Wheel has no corridor depth fade or wrapping');
+ const id=`pitch-${speed}`,start=corridor.clock+3;
+ corridor.deliver({type:'start',trial_id:id,scheduled_pc_s:start+100});
+ function until(t){while(corridor.clock<start+t)drive(corridor,1);}
+ until(5);
+ let frame=corridor.messages.findLast(m=>m.type==='frame');
+ assert.equal(frame.pitch_deg_s,speed);assert.equal(frame.ap_m,0);
+ assert(!('roll_deg' in frame));assert.equal(field.rotation.z,0);
+ assert(Math.abs(field.rotation.x-(frame.pitch_deg%360)*Math.PI/180)<1e-12);
+ assert(Math.abs(field.position.z+height*Math.sin(field.rotation.x))<1e-12);
+ assert(Math.abs(field.position.y+height*Math.cos(field.rotation.x)-height)<1e-12);
+ until(leg+15);frame=corridor.messages.findLast(m=>m.type==='frame');
+ assert.equal(frame.pitch_deg_s,0);assert(Math.abs(frame.pitch_deg-360)<1e-10);
+ until(leg+35);frame=corridor.messages.findLast(m=>m.type==='frame');
+ assert.equal(frame.pitch_deg_s,-speed);
+ until(duration+5);frame=corridor.messages.findLast(m=>m.type==='frame');
+ assert(Math.abs(frame.pitch_deg)<1e-10);assert.equal(frame.pitch_deg_s,0);
+ assert.equal(frame.recording_phase,'post-stimulus');
+ assert(!corridor.messages.some(m=>m.type==='ended'&&m.trial_id===id));
+ until(duration+10.2);
+ assert(corridor.messages.some(m=>m.type==='ended'&&m.trial_id===id&&m.reason==='complete'));
+ assert(Math.abs(field.rotation.x)<1e-10);
+}
+corridor.deliver({type:'config',stimulus:{...config,scene:roll.scene}});
+assert.equal(field.rotation.x,0);assert.equal(field.position.z,0);
+console.log('PASS: 20 m wheel pitches about the eyes, rotates both ways with 30 s rest, logs pitch, and records 10 s after completion');

@@ -14,6 +14,18 @@ from .control_app import ControlApp
 from .recording import export_recording
 
 class ControlTests(unittest.TestCase):
+    def test_roll_option_is_muted(self):
+        root=tk.Tk();root.withdraw();app=ControlApp(root)
+        try:
+            app.style_conditions()
+            popdown=root.tk.call('ttk::combobox::PopdownWindow',app.condition_box)
+            index=list(app.conditions.values()).index('corridor_roll_10deg_s')
+            color=root.tk.call(str(popdown)+'.f.l','itemcget',index,'-foreground')
+            self.assertEqual(str(color),'#888')
+        finally:
+            root.after_cancel(root.tk.call('after','info')[0])
+            root.destroy();app.loop.call_soon_threadsafe(app.loop.stop)
+
     def test_declining_save_keeps_trial_number(self):
         root=tk.Tk();root.withdraw();app=ControlApp(root)
         try:
