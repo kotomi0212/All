@@ -30,8 +30,9 @@ for speed_cm_s in (5, 10):
             velocity_amplitude_m_s=speed_m_s, ramp_s=RAMP_S,
             cycles_per_frequency=CYCLES_PER_FREQUENCY, frequency_blocks=blocks,
         )
-        label = f'段階正弦波 {speed_cm_s} cm/s {direction.upper()}'
-        LABELS[f'{label} {frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz（各5周期）'] = condition
+        label = f'段階正弦波 {direction.upper()} ±{speed_cm_s} cm/s（p-p {2 * speed_cm_s} cm/s）'
+        band = f'{frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz'
+        LABELS[f'{label} {band}・各{CYCLES_PER_FREQUENCY}周期'] = condition
         FILENAMES[condition] = f'ap_stepped_sine_{speed_cm_s}cm_s_5cycles_{direction}'
 
 for direction in ('up', 'down'):
