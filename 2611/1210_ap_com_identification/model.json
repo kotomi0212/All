@@ -1,0 +1,81 @@
+{
+  "form": "K*(s/wn)/((s/wn)^2+2*zeta*(s/wn)+1)*exp(-s*delay)",
+  "models": [
+    {
+      "excluded": null,
+      "training_subjects": [
+        "kamiya",
+        "otsubo",
+        "takato"
+      ],
+      "K": 0.05455949713974771,
+      "natural_frequency_hz": 0.7704445087458808,
+      "damping_ratio": 3.9999999999998597,
+      "delay_s": 0.13478812906802348
+    },
+    {
+      "excluded": "kamiya",
+      "training_subjects": [
+        "otsubo",
+        "takato"
+      ],
+      "K": 0.006234612090270612,
+      "natural_frequency_hz": 0.47574987440125127,
+      "damping_ratio": 0.25000000000000006,
+      "delay_s": 4.247376266578057e-28
+    },
+    {
+      "excluded": "otsubo",
+      "training_subjects": [
+        "kamiya",
+        "takato"
+      ],
+      "K": 0.015262949611354885,
+      "natural_frequency_hz": 0.14202875961163106,
+      "damping_ratio": 1.0006037880415408,
+      "delay_s": 0.2606138241445101
+    },
+    {
+      "excluded": "takato",
+      "training_subjects": [
+        "kamiya",
+        "otsubo"
+      ],
+      "K": 0.034229293988274435,
+      "natural_frequency_hz": 0.6163965063876277,
+      "damping_ratio": 1.374036737861008,
+      "delay_s": 0.1719116653794003
+    }
+  ],
+  "bounds": {
+    "natural_frequency_hz": [
+      0.025,
+      2.0
+    ],
+    "damping_ratio": [
+      0.25,
+      4.0
+    ],
+    "delay_s": [
+      0.0,
+      1.0
+    ]
+  },
+  "frf_leave_one_subject_out": [
+    {
+      "subject": "kamiya",
+      "complex_rmse": 0.013461294113362427,
+      "zero_complex_rmse": 0.011054503911733408
+    },
+    {
+      "subject": "otsubo",
+      "complex_rmse": 0.02043153025438545,
+      "zero_complex_rmse": 0.01830321556869643
+    },
+    {
+      "subject": "takato",
+      "complex_rmse": 0.015011667281373825,
+      "zero_complex_rmse": 0.009131555326689645
+    }
+  ]
+}
