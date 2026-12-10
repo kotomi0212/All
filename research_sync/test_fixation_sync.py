@@ -88,7 +88,9 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                                 self.assertFalse(config['scene']['corridor']['shell'])
                                 self.assertEqual(config['scene']['corridor']['axisHeightM'],0)
                                 self.assertEqual(config['scene']['corridor']['shape'],'wheel')
-                                self.assertEqual(config['scene']['corridor']['radiusM'],10)
+                                self.assertEqual(config['scene']['corridor']['radiusM'],8)
+                                self.assertEqual(config['scene']['corridor']['widthM'],6)
+                                self.assertEqual(config['scene']['corridor']['gridSpacingM'],1)
                             self.assertEqual(config['duration_s'], expected_duration)
                             self.assertEqual(command['duration_s'], expected_duration)
                             if condition == 'pilot_rest':

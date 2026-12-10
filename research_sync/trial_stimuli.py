@@ -11,7 +11,7 @@ def select_stimulus(default,condition):
                     enabled=True, fixation=None, duration_s=2 * leg + 30,
                     pitch_speed_deg_s=speed, ramp_s=2, leg_duration_s=leg,
                     inter_motion_interval_s=[leg, leg + 30], pitch_axis_height_m=0, wheel_center_height_m=0,
-                    wheel_radius_m=10, wheel_floor=False,
+                    wheel_radius_m=8, wheel_width_m=6, wheel_floor=False,
                     wheel_side_walls=True, wheel_shell=False, wheel_ceiling=False, wheel_surface='grid',
                     wheel_layout='side_discs_only_center_at_feet', rotation_order='positive_then_negative',
                     rotation_convention='positive: clockwise viewed from the participant right side')

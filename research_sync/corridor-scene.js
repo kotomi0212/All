@@ -32,7 +32,7 @@
         #ifdef USE_MAP
           float wheelRadius = length(vMapUv);
           float wheelAngle = wheelRadius > 0.000001 ? atan(vMapUv.y, vMapUv.x) : 0.0;
-          vec2 wheelGridUv = vec2(wheelAngle * (36.0 / 6.283185307179586), wheelRadius);
+          vec2 wheelGridUv = vec2(wheelAngle * (18.0 / 6.283185307179586), wheelRadius);
         #endif
         ${mapFragment}
       `);
