@@ -31,11 +31,15 @@ class StudyStimuliTests(unittest.TestCase):
             with self.assertRaises(ValueError):select_stimulus({},old)
     def test_new_profiles_and_enabled_catalogue(self):
         conditions=available_conditions()
-        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest','corridor_roll'])
+        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest','corridor_roll_10deg_s','corridor_roll_50deg_s'])
         for condition in (*EXPERIMENT_PROFILES, *LABELS.values()):
             c=select_stimulus({},condition)
             self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI)
         self.assertTrue(select_stimulus({},'pilot_rest')['enabled'])
+        self.assertFalse(any('constant_1cm_s_' in c for c in conditions.values()))
+        for speed in (5, 10, 50, 100, 500):
+            c = select_stimulus({}, f'study_ap_constant_{speed}cm_s_forward_backward_rest30s')
+            self.assertEqual(c['inter_motion_interval_s'], [37, 67])
         for direction in ('up','down'):
             for waveform in ('sine_sweep', 'stepped_sine'):
                 retired = f'study_ap_{waveform}_{direction}'
@@ -45,6 +49,24 @@ class StudyStimuliTests(unittest.TestCase):
                 condition = f'study_ap_stepped_sine_{speed_cm_s}cm_s_{direction}'
                 self.assertIn(condition, conditions.values())
                 self.assertEqual(profile(condition)['velocity_amplitude_m_s'], speed_cm_s / 100)
+
+    def test_corridor_roll_speed_variants(self):
+        for speed, duration in ((10, 38), (50, 9.2)):
+            condition = f'corridor_roll_{speed}deg_s'
+            c = select_stimulus({}, condition)
+            self.assertIn(condition, available_conditions().values())
+            self.assertIn(condition, STIMULI)
+            self.assertEqual(c['roll_speed_deg_s'], speed)
+            self.assertEqual(c['duration_s'], duration)
+            self.assertEqual(c['ramp_s'], 2)
+            code = "const {evaluate}=require('./research_sync/waveform.js');const c=JSON.parse(process.argv[1]);console.log(JSON.stringify([evaluate(0,c),evaluate(2,c),evaluate(c.duration_s,c)]));"
+            start, plateau, end = json.loads(subprocess.check_output(
+                ['node', '-e', code, json.dumps(c)], text=True))
+            self.assertEqual(start['roll_deg_s'], 0)
+            self.assertEqual(plateau['roll_deg_s'], speed)
+            self.assertAlmostEqual(end['roll_deg'], 360)
+            self.assertEqual(end['roll_deg_s'], 0)
+            self.assertEqual(end['x'], 0)
 
     def test_experiment_waveforms(self):
         step_s = 5e-7
@@ -76,7 +98,7 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                     self.assertEqual(c['inter_motion_interval_s'], [37, rest_end])
                     self.assertEqual(T, 104 if rest_30s else 94)
                     if rest_30s:
-                        self.assertIn(speed, (.10, .50))
+                        self.assertIn(speed, (.05, .10, .50, 1, 5))
                         self.assertEqual(c['motion_blocks'][1]['analysis_interval_s'], [68, 98])
                     self.assertLessEqual(np.max(abs(actual[:,1])), speed+1e-12)
                     for block in c['motion_blocks']:

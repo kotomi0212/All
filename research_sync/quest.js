@@ -36,7 +36,7 @@ function ui(force=false){
   const q=now();if(!force&&q-lastUi<.25)return;lastUi=q;
   let text,japanese;
   if(reservation){const off=model();const left=off===null?reservation.fallbackExpiry-q:reservation.scheduled_pc_s-(q+off);text='START IN '+Math.max(0,Math.ceil(left));japanese='PCから開始予約を受信しました。開始まで約'+Math.max(0,Math.ceil(left))+'秒';}
-  else if(active){const t=q-active.q_start_s,T=config.duration_s;text='RUNNING '+Math.floor(t)+' / '+T+' s';japanese='刺激中 '+Math.floor(t)+' / '+T+'秒';}
+  else if(active){const t=q-active.q_start_s,T=config.duration_s;text='RUNNING '+Math.floor(t)+' / '+T+' s';japanese=t>=T?'刺激終了・記録中 '+Math.floor(t-T)+' / '+(config.post_recording_s||0)+'秒':'刺激中 '+Math.floor(t)+' / '+T+'秒';}
   else if(ws?.readyState!==1){text='RECONNECTING - please wait';japanese='自動再接続中です。そのままお待ちください。';}
   else if(!immersed()){text='Enter VR to continue';japanese='初回はVRボタンで入ってください。試行の開始・停止はPCで操作します。';}
   else if(returning){text='STOPPING - please wait';japanese='停止位置へ戻しています。';}
@@ -164,7 +164,7 @@ AFRAME.registerComponent('research-driver',{
     }
     const t=q-active.q_start_s;
     if(t<0){ui();return;}
-    if(t>=config.duration_s){
+    if(t>=config.duration_s+(config.post_recording_s||0)){
       world.position.z=config.hold_final_position?active.base_z-ResearchWaveform.evaluate(config.duration_s,config).x:active.base_z;
       if(config.waveform==='corridor_roll'){
         const end=ResearchWaveform.evaluate(config.duration_s,config);
@@ -172,11 +172,13 @@ AFRAME.registerComponent('research-driver',{
       }
       finish('complete');return;
     }
-    const s=ResearchWaveform.evaluate(t,config);world.position.z=active.base_z-s.x;
+    const post=t>=config.duration_s;
+    const s=ResearchWaveform.evaluate(Math.min(t,config.duration_s),config);world.position.z=active.base_z-s.x;
     const roll=s.roll_deg===undefined?{}:{roll_deg:s.roll_deg,roll_deg_s:s.roll_deg_s};
     if(s.roll_deg!==undefined)window.CorridorScene?.setRoll(s.roll_deg,config.roll_axis_height_m);
     send({type:'frame',trial_id:active.trial_id,q_apply_s:q,pc_estimate_s:q+active.offset,
       condition:config.condition||'multicosine',fixation_anchor:window.FixationTarget?.position(),elapsed_s:t,ap_m:s.x,ap_m_s:s.v,ap_m_s2:s.a,...roll,state:'software-transform',
+      recording_phase:post?'post-stimulus':'stimulus',
       timing_kind:'A-Frame tick performance.now; not predicted display time or photons'});ui();
   }
 });

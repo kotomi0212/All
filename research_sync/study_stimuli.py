@@ -85,4 +85,5 @@ def profile(condition):
 def available_conditions():
     """Show the current experiment and its stationary comparison condition."""
     return {**EXPERIMENT_LABELS, '静止100秒：ノイズ確認':'pilot_rest',
-            '点群の無限廊下・回転（時計回り1周／32秒）':'corridor_roll'}
+            '点群の無限廊下・回転 10°/s（時計回り1周／38秒）':'corridor_roll_10deg_s',
+            '点群の無限廊下・回転 50°/s（時計回り1周／9.2秒）':'corridor_roll_50deg_s'}

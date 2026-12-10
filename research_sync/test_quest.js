@@ -231,3 +231,16 @@ corridor.deliver({type:'config',stimulus:{...config,scene:roll.scene}});
 assert.equal(field.rotation.z,0);
 assert.equal(field.position.y,0);
 console.log('PASS: roll-only stimulus, eye-height pivot, 360° completion, stop and scene reset');
+
+const postCapture=harness();postCapture.open();postCapture.sync();
+postCapture.deliver({type:'config',stimulus:{...roll,post_recording_s:10}});
+postCapture.deliver({type:'start',trial_id:'post-capture',scheduled_pc_s:postCapture.clock+103});
+drive(postCapture,360);
+assert(!postCapture.messages.some(m=>m.type==='ended'));
+const postFrame=postCapture.messages.findLast(m=>m.type==='frame');
+assert.equal(postFrame.recording_phase,'post-stimulus');
+assert.equal(postFrame.roll_deg,360);
+assert.equal(postFrame.roll_deg_s,0);
+drive(postCapture,100);
+assert(postCapture.messages.some(m=>m.type==='ended'&&m.reason==='complete'));
+console.log('PASS: recording continues with a stationary scene for 10 seconds after the stimulus');

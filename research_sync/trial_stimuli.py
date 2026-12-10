@@ -4,8 +4,13 @@ import json
 from pathlib import Path
 
 def select_stimulus(default,condition):
-    if condition=='corridor_roll':
-        return json.loads(Path(__file__).with_name('corridor_roll.json').read_text(encoding='utf-8'))
+    if condition in ('corridor_roll', 'corridor_roll_10deg_s', 'corridor_roll_50deg_s'):
+        result=json.loads(Path(__file__).with_name('corridor_roll.json').read_text(encoding='utf-8'))
+        if condition != 'corridor_roll':
+            speed = 10 if condition == 'corridor_roll_10deg_s' else 50
+            result.update(condition=condition, roll_speed_deg_s=speed,
+                          duration_s=360 / speed + result['ramp_s'])
+        return result
     if condition.startswith('study_'):
         from .study_stimuli import profile
         result=profile(condition)

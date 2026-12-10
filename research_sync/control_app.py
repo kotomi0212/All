@@ -209,6 +209,8 @@ class ControlApp:
         if preview:
             labels.update(idle='VR映像確認・待機中',preparing='再生準備中…',complete='映像再生完了',stopped='映像再生を中断しました',
                           running=f'映像再生中 {s["elapsed_s"]:.1f} / {s["duration_s"]:g}秒')
+        if phase=='running' and s['elapsed_s']>=s['duration_s']:
+            labels['running']=f'刺激終了・記録中 {s["elapsed_s"]-s["duration_s"]:.1f} / 10秒'
         if phase=='countdown':text=f'約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒後に開始します。Questを装着して正面を向いてください。'
         else:text=labels.get(phase,phase)
         self.phase.set(text);self.progress['maximum']=s['duration_s'];self.progress['value']=min(s['duration_s'],s['elapsed_s']);self.trial.set('試行: '+(s['trial_id'] or '—'))

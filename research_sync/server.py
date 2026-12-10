@@ -192,7 +192,7 @@ async def run(args):
             state.update(phase='preparing',combalance_state='接続・取得準備中' if args.vendor_directory else '実機取得なし')
             if args.vendor_directory:
                 directory=out/'trials'/identifier/'combalance_raw'
-                duration=config['duration_s']+delay+10
+                duration=config['duration_s']+config.get('post_recording_s',0)+delay+10
                 current=await open_capture(directory,duration)
             if trial!=identifier or 'quest' not in peers.values():return
             scheduled=time.perf_counter()+delay
@@ -279,9 +279,10 @@ async def run(args):
                     try:config=select_stimulus(default_config,condition)
                     except (ValueError,FileNotFoundError) as error:
                         await ws.send(json.dumps(dict(type='error',message=str(error))));continue
+                    config['post_recording_s']=10
                     config['eye_height_m']=state['eye_height_m'];config['eye_height_q_s']=state['eye_height_q_s']
                     config['scene']=json.loads((root/'scene.json').read_text(encoding='utf-8'))
-                    if condition=='corridor_roll':
+                    if config['waveform']=='corridor_roll':
                         environment='corridor'
                         if state['eye_height_m'] is not None:
                             config['roll_axis_height_m']=state['eye_height_m']

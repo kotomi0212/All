@@ -52,14 +52,15 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         self.assertIn('上限', (await receive(operator,'error'))['message'])
                         from .band_sweeps import PROFILES as BAND_PROFILES
                         from .experiment_stimuli import PROFILES as EXPERIMENT_PROFILES
-                        for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10','corridor_roll',*BAND_PROFILES,*EXPERIMENT_PROFILES):
+                        for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10','corridor_roll_10deg_s','corridor_roll_50deg_s',*BAND_PROFILES,*EXPERIMENT_PROFILES):
                             environment=(
                                 'grid_near' if condition=='pilot_rest' else
                                 'corridor' if condition.endswith('_rest30s') else 'grid')
                             await operator.send(json.dumps(dict(type='start',condition=condition,environment=environment,start_delay_s=3,participant=dict(subject='A',height_cm=170,trial_number=5))))
                             config=(await receive(quest,'config'))['stimulus'];command=await receive(quest,'start');identifier=command['trial_id']
                             self.assertEqual(config['condition'],condition)
-                            self.assertEqual(config['scene']['environment'],'corridor' if condition=='corridor_roll' else environment)
+                            self.assertEqual(config['post_recording_s'],10)
+                            self.assertEqual(config['scene']['environment'],'corridor' if condition.startswith('corridor_roll') else environment)
                             if environment=='corridor':
                                 self.assertEqual(config['scene']['corridor']['widthM'],4)
                             self.assertEqual(config['eye_height_m'],1.55)
@@ -74,8 +75,8 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                                 100 if condition.startswith('pilot_five') or condition in ('pilot_rest','study_multicosine10') or condition in BAND_PROFILES else 30)
                             if condition in EXPERIMENT_PROFILES:
                                 expected_duration = EXPERIMENT_PROFILES[condition]['duration_s']
-                            if condition=='corridor_roll':
-                                expected_duration=32
+                            if condition.startswith('corridor_roll'):
+                                expected_duration=38 if condition=='corridor_roll_10deg_s' else 9.2
                                 self.assertEqual(config['roll_axis_height_m'],1.55)
                             self.assertEqual(config['duration_s'], expected_duration)
                             self.assertEqual(command['duration_s'], expected_duration)
@@ -85,7 +86,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             for k in range(12):
                                 q=k*.25;await quest.send(json.dumps(dict(type='probe',q1=q,p2=q+100,p3=q+100.001,q4=q+.003)))
                             frame=dict(type='frame',trial_id=identifier,q_apply_s=2,elapsed_s=1,ap_m=.01,ap_m_s=.02,ap_m_s2=.03,state='software-transform',condition=condition,fixation_anchor=[0,1.55,-2.5] if condition in ('dot','spinner') else None)
-                            if condition=='corridor_roll':frame.update(ap_m=0,ap_m_s=0,ap_m_s2=0,roll_deg=1.875,roll_deg_s=6)
+                            if condition.startswith('corridor_roll'):frame.update(ap_m=0,ap_m_s=0,ap_m_s2=0,roll_deg=1.875,roll_deg_s=6)
                             await quest.send(json.dumps(frame))
                             await quest.send(json.dumps(dict(type='ended',trial_id=identifier,reason='complete')))
                             await receive(quest,'status')
@@ -96,7 +97,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             with (directory/'quest.csv').open(encoding='utf-8-sig') as stream:row=next(csv.DictReader(stream))
                             self.assertEqual(row['visual_condition'],condition);self.assertNotEqual(row['pc_mapped_time_s'],'')
                             if condition in ('dot','spinner'):self.assertEqual(float(row['fixation_anchor_y_m']),1.55)
-                            if condition=='corridor_roll':
+                            if condition.startswith('corridor_roll'):
                                 self.assertEqual(float(row['roll_deg']),1.875)
                                 self.assertEqual(float(row['roll_deg_s']),6)
                             else:self.assertNotIn('roll_deg',row)
