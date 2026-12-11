@@ -113,15 +113,17 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                 T = c['duration_s']
                 blocks = c.get('frequency_blocks', [])
                 transitions = [b['analysis_interval_s'][1] + c['ramp_s'] for b in blocks]
-                times = np.unique(np.r_[np.arange(0, T, .01), transitions, T])
+                boundaries = [v for b in blocks for v in b['analysis_interval_s']]
+                times = np.unique(np.r_[np.arange(0, T, .01), transitions, boundaries, T])
                 result = subprocess.run(['node','-e',code], input=json.dumps(dict(c=c,t=times.tolist(),h=step_s)),
                                         text=True,capture_output=True,check=True,cwd=ROOT.parents[1])
                 before, actual, after = np.array(json.loads(result.stdout)).transpose(1,0,2)
                 np.testing.assert_array_equal(actual[[0,-1]], 0)
                 self.assertTrue(np.isfinite(actual).all())
                 np.testing.assert_allclose((after[:,0]-before[:,0])/(2 * step_s), actual[:,1], atol=1e-7)
+                # At C2 joins, different one-sided jerks give O(h) finite-difference error.
                 np.testing.assert_allclose((after[:,1]-before[:,1])/(2 * step_s),
-                                           actual[:,2], atol=1e-7)
+                                           actual[:,2], atol=2e-7)
                 if c['waveform'] == 'ap_constant_velocity_pair':
                     speed = c['velocity_m_s']
                     rest_30s = condition.endswith('_rest30s')
@@ -149,7 +151,12 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                         frequencies.reverse()
                     self.assertEqual([b['frequency_hz'] for b in blocks], frequencies)
                     self.assertEqual(c['cycles_per_frequency'], 5)
-                    np.testing.assert_allclose(actual[np.isin(times,transitions)], 0, atol=1e-12)
+                    self.assertEqual(c['transition_shape'], 'quintic_velocity_bounded')
+                    # The midpoint of each bridge returns to x=0 with bounded reverse speed.
+                    np.testing.assert_allclose(actual[np.isin(times,transitions[:-1])],
+                                               np.tile([0, -.875*speed, 0], (len(blocks)-1, 1)), atol=1e-12)
+                    np.testing.assert_allclose(actual[np.isin(times,boundaries)],
+                                               np.tile([0, speed, 0], (len(boundaries), 1)), atol=1e-12)
                     previous_end = 0
                     for block, transition in zip(blocks, transitions):
                         f = block['frequency_hz']
@@ -165,6 +172,22 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                         np.testing.assert_allclose(actual[mask,2], -speed * omega * sine, atol=1e-12)
                         previous_end = transition
                     self.assertEqual(T, previous_end)
+
+    def test_stepped_sine_legacy_and_preview_bridge(self):
+        c = select_stimulus({}, 'study_ap_stepped_sine_5cm_s_up')
+        end = c['frequency_blocks'][0]['analysis_interval_s'][1]
+        times = [end + 1.5, end + 3, end + 4.5]
+        legacy = dict(c)
+        legacy.pop('transition_shape')
+        code = "const fs=require('fs'),{evaluate}=require('./research_sync/waveform.js'),q=JSON.parse(fs.readFileSync(0,'utf8'));console.log(JSON.stringify(q.c.map(c=>q.t.map(t=>evaluate(t,c)))));"
+        result = subprocess.run(['node', '-e', code], input=json.dumps(dict(c=[c,legacy],t=times)),
+                                text=True,capture_output=True,check=True,cwd=ROOT.parents[1])
+        modern, old = json.loads(result.stdout)
+        # Independent reference points from the approved 6-second, 5 cm/s preview.
+        expected = [[.0439453125, -.002734375, -.046875],
+                    [0, -.04375, 0], [-.0439453125, -.002734375, .046875]]
+        np.testing.assert_allclose([[v[k] for k in ('x','v','a')] for v in modern], expected, atol=1e-12)
+        np.testing.assert_allclose([old[1][k] for k in ('x','v','a')], 0, atol=1e-12)
 
     def test_equal_velocity_profile_and_blocked_conditions(self):
         from .low_band import BASE_A, profile as pilot_profile

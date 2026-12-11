@@ -39,6 +39,20 @@
   function evaluateSteppedSine(t,c){
     if(t<=0||t>=c.duration_s)return{x:0,v:0,a:0};
     const ramp=c.ramp_s;
+    if(c.transition_shape==='quintic_velocity_bounded'){
+      for(let i=0;i<c.frequency_blocks.length-1;i++){
+        const end=c.frequency_blocks[i].analysis_interval_s[1];
+        const start=c.frequency_blocks[i+1].analysis_interval_s[0];
+        if(t>=end&&t<=start){
+          // Match x=0, v=V, a=0 at both ends without clipping velocity.
+          // v/V = 1-30*u^2*(1-u)^2 is bounded by [-7/8, 1].
+          const duration=start-end,u=(t-end)/duration,V=c.velocity_amplitude_m_s;
+          return {x:V*duration*u*(1-u)*(1-2*u)*(1+3*u-3*u*u),
+            v:V*(1-30*u*u*(1-u)*(1-u)),
+            a:-60*V/duration*u*(1-u)*(1-2*u)};
+        }
+      }
+    }
     const block=c.frequency_blocks.find(b=>t<b.analysis_interval_s[1]+ramp);
     const [start,end]=block.analysis_interval_s;
     const w=2*Math.PI*block.frequency_hz;

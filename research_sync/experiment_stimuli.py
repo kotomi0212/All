@@ -25,9 +25,10 @@ for speed_cm_s in (5, 10):
             ))
             time_s = end + RAMP_S
         PROFILES[condition] = dict(
-            schema=9, waveform='ap_position_stepped_sine', condition=condition,
+            schema=18, waveform='ap_position_stepped_sine', condition=condition,
             enabled=True, fixation=None, duration_s=time_s, direction=direction,
             velocity_amplitude_m_s=speed_m_s, ramp_s=RAMP_S,
+            transition_shape='quintic_velocity_bounded',
             cycles_per_frequency=CYCLES_PER_FREQUENCY, frequency_blocks=blocks,
         )
         label = f'段階正弦波 {direction.upper()} ±{speed_cm_s} cm/s（p-p {2 * speed_cm_s} cm/s）'
