@@ -8,18 +8,21 @@ const directions = { increase: '上昇', decrease: '低下', similar: '同程度
 const frequencyRoles = { stimulus: '刺激周波数', harmonic: '応答高調波', analysisBand: '解析帯域', reportedRange: '報告範囲' };
 const paradigms = ['視覚環境の前後並進', '視覚環境の回転', '視覚の回転・並進の比較', '支持面の前後並進', 'その他'];
 const viewNames = { papers: '論文一覧', claims: '主張と根拠', bands: '周波数別の傾向' };
+const swayMethods = ['試行平均', '周波数応答解析', '確率的モデル化'];
 const shown = [['citation','論文','bib'],['population','対象','bib'],['analysis','応答解析','experiment'],
+  ['swaySeparation','自然動揺の切り離し方','experiment'],
   ['motion','映像の運動','stimulus'],['surface','支持面','experiment'],['outputType','解析出力','measure'],
   ['figureX','結果図の横軸','measure'],['model','モデル系列','model']];
 const categories = [
-  [0, 11, '書誌・研究内容', 'bib'], [11, 23, '映像刺激', 'stimulus'], [23, 25, '実験条件', 'experiment'],
-  [25, 33, '計測・結果図', 'measure'], [33, 39, 'モデル', 'model'], [39, 41, '出典', 'source-group'],
+  [0, 12, '書誌・研究内容', 'bib'], [12, 24, '映像刺激', 'stimulus'], [24, 26, '実験条件', 'experiment'],
+  [26, 34, '計測・結果図', 'measure'], [34, 40, 'モデル', 'model'], [40, 42, '出典', 'source-group'],
 ];
 let db;
 const state = { query: '', model: '', surface: '', band: '' };
 const escape = (value) => String(value ?? '').replace(/[&<>"']/g, (char) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 const visible = (value) => value === '' || value == null ? '—' : escape(value);
+const paperValue = (fields, key) => key === 'swaySeparation' ? fields[key] || '未確認' : fields[key];
 const options = (values, selected) => values.map(([value, name]) =>
   `<option value="${escape(value)}"${value === selected ? ' selected' : ''}>${escape(name)}</option>`).join('');
 const control = (name, label, value, type = 'text', attrs = '') =>
@@ -66,11 +69,12 @@ function paperTable() {
   const terms = state.query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   const list = db.papers.filter(({ fields, notes }) =>
     (!state.model || fields.model === state.model) && (!state.surface || fields.surface === state.surface)
-    && terms.every((term) => [...Object.values(fields), ...Object.values(notes)].join(' ').toLowerCase().includes(term)));
+    && terms.every((term) => [...Object.values(fields), paperValue(fields, 'swaySeparation'), ...Object.values(notes)]
+      .join(' ').toLowerCase().includes(term)));
   document.querySelector('#paper-count').textContent = `${list.length} / ${db.papers.length} 本`;
   const rows = list.map((p) => `<tr>${shown.map(([key, , color]) => `<td class="${color}">${key === 'citation'
     ? link(p.id, p.fields.citation) + `<small>${escape(p.fields.title)}</small>`
-    : visible(p.fields[key])}</td>`).join('')}</tr>`).join('');
+    : visible(paperValue(p.fields, key))}</td>`).join('')}</tr>`).join('');
   const head = shown.map(([, name, color]) => `<th scope="col" class="${color}">${name}</th>`).join('');
   document.querySelector('#table').innerHTML = list.length
     ? `<div class="sheet"><table><thead><tr>${head}</tr></thead><tbody>${rows}</tbody></table></div>`
@@ -170,7 +174,7 @@ function detail(id) {
   const paper = getPaper(id);
   const details = categories.map(([start,end,title,group]) => `<section class="detail-group ${group}"><h3>${title}</h3>
     <dl>${db.columns.slice(start,end).map(({key,label}) => {
-      const value = paper.fields[key];
+      const value = paperValue(paper.fields, key);
       if ((value === '' || value == null || value === '—') && !paper.notes[key]) return '';
       const note = paper.notes[key];
       return `<dt>${escape(label)}</dt><dd>${visible(value)}${note
@@ -212,9 +216,15 @@ function showForm(title, fields, route, dataFrom, onSave) {
 
 function paperForm(id) {
   const fields = getPaper(id)?.fields || {};
-  const controls = db.columns.map(({key,label}) => control(key,label,fields[key],
-    ['year','participants'].includes(key) && (!fields[key] || Number.isFinite(Number(fields[key]))) ? 'number' : 'text',
-    ['title','citation','doi'].includes(key) ? 'required' : '')).join('');
+  const controls = db.columns.map(({key,label}) => {
+    if (key === 'swaySeparation') {
+      return control(key, label, fields[key], 'text', 'list="sway-methods" placeholder="併用は「・」で区切る"')
+        + `<datalist id="sway-methods">${options(swayMethods.map((method) => [method, method]))}</datalist>`;
+    }
+    return control(key, label, fields[key],
+      ['year','participants'].includes(key) && (!fields[key] || Number.isFinite(Number(fields[key]))) ? 'number' : 'text',
+      ['title','citation','doi'].includes(key) ? 'required' : '');
+  }).join('');
   showForm(id ? '論文を編集' : '論文を追加', controls, '/api/papers', (values) => ({ id, fields: values }), detail);
 }
 

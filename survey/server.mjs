@@ -60,6 +60,9 @@ function editPaper(input) {
   if ((input.id && input.id !== id) || (!input.id && existing)) {
     throw new InputError('既存のDOIは変更できません。登録済みの論文は詳細画面から編集してください。');
   }
+  if (input.fields.swaySeparation === undefined && existing?.fields.swaySeparation) {
+    fields.swaySeparation = existing.fields.swaySeparation;
+  }
   fields.doi = 'https://doi.org/' + doi;
   upsert(db.papers, { id, fields, notes: existing?.notes || {} });
   save(paperFile, db);

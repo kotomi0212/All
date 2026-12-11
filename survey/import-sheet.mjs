@@ -40,17 +40,20 @@ function importPapers(path) {
   const incoming = parseCsv(readFileSync(path, 'utf8'));
   const headerAt = incoming.findIndex((row) => row[0] === '論文（著者・年）' && row[1] === '論文名');
   if (headerAt < 0) throw Error('「論文比較（縦並び）」タブのCSVを選んでください。');
-  const columnLabels = db.columns.map(({ key, label }) => key === 'sceneGeometry' ? '画像' : label);
-  if (incoming[headerAt].length < columnLabels.length
-    || !columnLabels.every((label, index) => incoming[headerAt][index] === label)) {
+  const header = incoming[headerAt];
+  const swayLabel = db.columns.find(({ key }) => key === 'swaySeparation').label;
+  const swayIndex = header.indexOf(swayLabel);
+  const sheetColumns = header.map((label, index) => ({ label, index })).filter(({ index }) => index !== swayIndex);
+  const requiredColumns = db.columns.filter(({ key }) => key !== 'swaySeparation');
+  if (!requiredColumns.every(({ key, label }, index) => sheetColumns[index]?.label === (key === 'sceneGeometry' ? '画像' : label))) {
     throw Error('列名または列順が保存済みのスプレッドシートと一致しません。');
   }
   const byId = new Map(db.papers.map((p) => [p.id, p]));
   const seen = new Set();
   for (const [index, row] of incoming.slice(headerAt + 1).entries()) {
     if (!row[0]?.trim() && !row[1]?.trim()) continue;
-    const fields = Object.fromEntries(db.columns.map(({key}, column) => {
-      const value = row[column]?.trim() || '';
+    const fields = Object.fromEntries(requiredColumns.map(({ key }, column) => {
+      const value = row[sheetColumns[column].index]?.trim() || '';
       if (['year','participants','links'].includes(key) && /^\d+$/.test(value)) return [key, Number(value)];
       return [key, value];
     }));
@@ -59,8 +62,11 @@ function importPapers(path) {
     const id = doi.toLowerCase();
     if (seen.has(id)) throw Error(`CSVにDOIの重複があります（${id}）。`);
     seen.add(id);
+    const existing = byId.get(id);
+    const swaySeparation = swayIndex >= 0 ? (row[swayIndex]?.trim() || '') : existing?.fields.swaySeparation;
+    if (swaySeparation !== undefined) fields.swaySeparation = swaySeparation;
     fields.doi = 'https://doi.org/' + doi;
-    byId.set(id, { ...byId.get(id), id, fields, notes: byId.get(id)?.notes || {} });
+    byId.set(id, { ...existing, id, fields, notes: existing?.notes || {} });
   }
   if (!seen.size) throw Error('取り込める論文がありません。');
   db.papers = [...byId.values()];
