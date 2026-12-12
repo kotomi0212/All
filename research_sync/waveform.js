@@ -36,24 +36,55 @@
     return windowedSine(c.displacement_amplitude_m,phase,w,wd,(rising?t:T-t)/ramp,ramp,rising);
   }
 
+  function evaluateFrequencyTransition(time,f0,f1,speed){
+    const turn=2*Math.PI;
+    const r0=1/(turn*f0),delta=1/(turn*f1)-r0;
+    // Interpolate dt/dphase over one turn. Its slope vanishes at each zero
+    // crossing, where the displacement's changing amplitude could exceed speed.
+    let low=0,high=turn;
+    for(let i=0;i<48;i++){
+      const phase=(low+high)/2,sin=Math.sin(phase);
+      const elapsed=r0*phase+delta*(phase*phase-sin*sin)/(2*turn);
+      if(elapsed<time)low=phase;
+      else high=phase;
+    }
+    const phase=(low+high)/2,sin=Math.sin(phase),cos=Math.cos(phase);
+    const r=r0+delta*(phase-sin*cos)/turn;
+    const rPrime=2*delta*sin*sin/turn,rDoublePrime=4*delta*sin*cos/turn;
+    const q=rPrime/r;
+    return {
+      x:speed*r*sin,
+      v:speed*(cos+q*sin),
+      a:speed/r*(-sin+q*cos+(rDoublePrime/r-q*q)*sin),
+    };
+  }
+
   function evaluateSteppedSine(t,c){
     if(t<=0||t>=c.duration_s)return{x:0,v:0,a:0};
     const ramp=c.ramp_s;
-    if(c.transition_shape==='quintic_velocity_bounded'){
+    if(c.transition_shape==='continuous_frequency'||c.transition_shape==='quintic_velocity_bounded'){
       for(let i=0;i<c.frequency_blocks.length-1;i++){
-        const end=c.frequency_blocks[i].analysis_interval_s[1];
-        const start=c.frequency_blocks[i+1].analysis_interval_s[0];
+        const current=c.frequency_blocks[i],next=c.frequency_blocks[i+1];
+        const end=current.analysis_interval_s[1],start=next.analysis_interval_s[0];
         if(t>=end&&t<=start){
+          const V=c.velocity_amplitude_m_s;
+          if(c.transition_shape==='continuous_frequency'){
+            return evaluateFrequencyTransition(t-end,current.frequency_hz,next.frequency_hz,V);
+          }
           // Match x=0, v=V, a=0 at both ends without clipping velocity.
           // v/V = 1-30*u^2*(1-u)^2 is bounded by [-7/8, 1].
-          const duration=start-end,u=(t-end)/duration,V=c.velocity_amplitude_m_s;
+          const duration=start-end,u=(t-end)/duration;
           return {x:V*duration*u*(1-u)*(1-2*u)*(1+3*u-3*u*u),
             v:V*(1-30*u*u*(1-u)*(1-u)),
             a:-60*V/duration*u*(1-u)*(1-2*u)};
         }
       }
     }
-    const block=c.frequency_blocks.find(b=>t<b.analysis_interval_s[1]+ramp);
+    // Consecutive zero-crossing blocks share their rising zero crossing.
+    // At that instant, evaluate the new frequency at phase zero.
+    const block=c.transition_shape==='zero_crossing'||c.transition_shape==='continuous_frequency'
+      ? c.frequency_blocks.find(b=>t<b.analysis_interval_s[1])??c.frequency_blocks.at(-1)
+      : c.frequency_blocks.find(b=>t<b.analysis_interval_s[1]+ramp);
     const [start,end]=block.analysis_interval_s;
     const w=2*Math.PI*block.frequency_hz;
     const rising=t<start;

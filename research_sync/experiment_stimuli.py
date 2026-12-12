@@ -15,20 +15,19 @@ for speed_cm_s in (5, 10):
     for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[::-1])):
         condition = f'study_ap_stepped_sine_{speed_cm_s}cm_s_{direction}'
         blocks = []
-        time_s = 0
+        start = RAMP_S
         for frequency in frequencies:
-            start = time_s + RAMP_S
             end = start + CYCLES_PER_FREQUENCY / frequency
             blocks.append(dict(
                 frequency_hz=frequency, analysis_interval_s=[start, end],
                 displacement_amplitude_m=speed_m_s / (tau * frequency),
             ))
-            time_s = end + RAMP_S
+            start = end
         PROFILES[condition] = dict(
-            schema=18, waveform='ap_position_stepped_sine', condition=condition,
-            enabled=True, fixation=None, duration_s=time_s, direction=direction,
+            schema=20, waveform='ap_position_stepped_sine', condition=condition,
+            enabled=True, fixation=None, duration_s=start + RAMP_S, direction=direction,
             velocity_amplitude_m_s=speed_m_s, ramp_s=RAMP_S,
-            transition_shape='quintic_velocity_bounded',
+            transition_shape='zero_crossing',
             cycles_per_frequency=CYCLES_PER_FREQUENCY, frequency_blocks=blocks,
         )
         label = f'段階正弦波 {direction.upper()} ±{speed_cm_s} cm/s（p-p {2 * speed_cm_s} cm/s）'

@@ -112,9 +112,8 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                 c = select_stimulus({}, condition)
                 T = c['duration_s']
                 blocks = c.get('frequency_blocks', [])
-                transitions = [b['analysis_interval_s'][1] + c['ramp_s'] for b in blocks]
                 boundaries = [v for b in blocks for v in b['analysis_interval_s']]
-                times = np.unique(np.r_[np.arange(0, T, .01), transitions, boundaries, T])
+                times = np.unique(np.r_[np.arange(0, T, .01), boundaries, T])
                 result = subprocess.run(['node','-e',code], input=json.dumps(dict(c=c,t=times.tolist(),h=step_s)),
                                         text=True,capture_output=True,check=True,cwd=ROOT.parents[1])
                 before, actual, after = np.array(json.loads(result.stdout)).transpose(1,0,2)
@@ -151,18 +150,17 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                         frequencies.reverse()
                     self.assertEqual([b['frequency_hz'] for b in blocks], frequencies)
                     self.assertEqual(c['cycles_per_frequency'], 5)
-                    self.assertEqual(c['transition_shape'], 'quintic_velocity_bounded')
-                    # The midpoint of each bridge returns to x=0 with bounded reverse speed.
-                    np.testing.assert_allclose(actual[np.isin(times,transitions[:-1])],
-                                               np.tile([0, -.875*speed, 0], (len(blocks)-1, 1)), atol=1e-12)
+                    self.assertEqual(c['transition_shape'], 'zero_crossing')
+                    for current, following in zip(blocks, blocks[1:]):
+                        self.assertEqual(current['analysis_interval_s'][1],
+                                         following['analysis_interval_s'][0])
                     np.testing.assert_allclose(actual[np.isin(times,boundaries)],
-                                               np.tile([0, speed, 0], (len(boundaries), 1)), atol=1e-12)
-                    previous_end = 0
-                    for block, transition in zip(blocks, transitions):
+                                               np.tile([0, speed, 0], (len(blocks)+1, 1)), atol=1e-12)
+                    self.assertEqual(blocks[0]['analysis_interval_s'][0], c['ramp_s'])
+                    for block in blocks:
                         f = block['frequency_hz']
                         start, end = block['analysis_interval_s']
                         self.assertAlmostEqual((end-start)*f, 5)
-                        self.assertAlmostEqual(start-previous_end, c['ramp_s'])
                         mask = (times>=start)&(times<end)
                         omega = 2*np.pi*f
                         sine = np.sin(omega*(times[mask]-start))
@@ -170,11 +168,17 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                         cosine = np.cos(omega * (times[mask] - start))
                         np.testing.assert_allclose(actual[mask,1], speed * cosine, atol=1e-12)
                         np.testing.assert_allclose(actual[mask,2], -speed * omega * sine, atol=1e-12)
-                        previous_end = transition
-                    self.assertEqual(T, previous_end)
+                    self.assertEqual(T, blocks[-1]['analysis_interval_s'][1] + c['ramp_s'])
 
-    def test_stepped_sine_legacy_and_preview_bridge(self):
+    def test_stepped_sine_legacy_bridges(self):
         c = select_stimulus({}, 'study_ap_stepped_sine_5cm_s_up')
+        c['schema'] = 18
+        c['transition_shape'] = 'quintic_velocity_bounded'
+        for index, block in enumerate(c['frequency_blocks']):
+            if index:
+                start = c['frequency_blocks'][index-1]['analysis_interval_s'][1] + 2*c['ramp_s']
+                block['analysis_interval_s'] = [start, start + c['cycles_per_frequency']/block['frequency_hz']]
+        c['duration_s'] = c['frequency_blocks'][-1]['analysis_interval_s'][1] + c['ramp_s']
         end = c['frequency_blocks'][0]['analysis_interval_s'][1]
         times = [end + 1.5, end + 3, end + 4.5]
         legacy = dict(c)
