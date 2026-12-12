@@ -1,0 +1,21 @@
+<meta charset=utf-8><title>目標重心位置 011–025</title>
+<style>body{margin:3% auto;width:95%;max-width:1400px;font:16px/1.7 Meiryo;color:#143650}img{width:100%}select{font:inherit;padding:4px}</style>
+<h1>目標重心位置 ｜ 2026年12月12日</h1><p><a href="cycles_11/index.html">12月11日と12日の周期別FRFを比較する</a></p><p><a href="cycles/index.html">周期別の収束性・解析区間比較・複素FRFの分布を見る</a></p>
+前後方向・視覚速度振幅 50 mm/s。重心・目標重心・COPは刺激前 −8〜−1 秒の平均を基準とした。目標重心は前日と同じ逆モデルで推定。COPは4次5 Hzゼロ位相低域通過後に中央差分で速度を算出。
+<h2>ボード線図と試行間コヒーレンス</h2>
+各周波数の第3〜5周期から試行ごとに複素振幅を推定。青丸は各日の全試行、その他の記号は記録順に各5試行。ゲインはH1推定値の絶対値、位相は全15試行に合わせて表示。コヒーレンスは試行間の二乗コヒーレンス。<a href="bode.csv">15試行の数値データ</a>
+<img src="bode_compare.png" alt="10試行と15試行の共通軸比較">
+<h2>時刻歴　<select onchange="document.getElementById('wave').src=this.value"><option value="waves.png">全試行と平均</option></select></h2>
+<script>for(let i=11;i<=25;i++)document.querySelector('select').add(new Option('試行 0'+i,'wave_0'+i+'.png'))</script>
+<img id="wave" src="waves.png">
+<h2>目標重心位置の時刻歴</h2>線は実測15試行から推定した位置の平均と中央値。帯は試行を復元抽出した各時点の平均の区間。全時間の同時信頼帯ではない。
+<img src="pointwise.png">
+<h2>試行数と推定のばらつき</h2>
+<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6300494/">Peterka et al. (2018) Fig. 4</a> を参考に、同一人の15試行から各n試行を復元抽出。各周波数の後半3周期で線形トレンドと正弦波を同時に当てはめ、複素周波数応答 H1 の絶対値に50 mm/sを乗じた。平均・中央値・中央90%・95%は各1万回の推定値の分布。nが小さい場合は少数試行でのばらつきの目安。試行間の独立性を仮定し、順序効果は未補正。
+<img src="intervals.png">
+
+
+<details><summary>周波数ごとに縦軸を拡大して見る</summary><img src="intervals_detail.png"></details>
+
+
+

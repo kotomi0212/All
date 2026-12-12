@@ -1,0 +1,24 @@
+<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width, initial-scale=1"><title>周期別FRFの日間比較</title>
+<style>body{font:16px/1.8 Meiryo;color:#163653;max-width:1050px;margin:auto;padding:3%}img{display:block;width:100%;margin:auto}h2{border-top:2px solid #188980;padding-top:16px}a{color:#086c87}aside{background:#edf6f6;padding:18px}table{width:100%;text-align:center}td,th{border-bottom:1px solid #ddd}</style>
+視覚速度 → 目標重心変位　｜　2026年12月11日・12日
+<h1>0.2 Hzの位相差は解析区間を変えても残る</h1>
+<aside>11日は各周波数の間に6秒間の5次多項式による遷移を挿入。12日はゼロ交差で直接接続。両日とも速度片振幅50 mm/s、各5周期、昇順。日と遷移条件が同時に変わったため、遷移の効果だけを分離できない。</aside>
+<h2>周期と解析区間による違い</h2>
+第1周期の位相差は約−20°、第2周期は約+41°。第3周期は両日とも−90°から外れ、第4周期は両日ともコヒーレンスが0.16以下。最終周期のみで日差が小さく見えても、12日のコヒーレンスは0.09。右列は各区間をまとめて再推定した結果。
+<img src="compare.png">
+<h2>後半3周期の複素FRF</h2>
+11日の平均は 1.90 − 10.98j ms、12日は 5.33 − 2.69j ms。12日には虚部が正の試行も複数あり、負の虚部が平均で相殺される。位相集中度は0.76から0.38へ低下した。
+<img src="compare_complex.png" style="max-width:700px">
+12日 − 11日の虚部差は+8.29 ms（95%区間 +3.20〜+12.96）、実部差は+3.44 ms（−1.23〜+8.42）。各日の試行を別々に1万回復元抽出した成分別の探索的区間。試行の独立を仮定し、多重比較は未補正。日ごとの繰り返し測定に基づく区間ではない。
+<h2>後半3周期の位相と試行間コヒーレンス</h2>
+<table><tr><th>Hz<th>11日 位相<th>12日 位相<th>差（12−11）<th>11日 Coh<th>12日 Coh
+<tr><td>0.1<td>−64.9°<td>−88.9°<td>−24.0°<td>0.77<td>0.51
+<tr><td>0.2<td>−80.2°<td>−26.7°<td>+53.5°<td>0.69<td>0.27
+<tr><td>0.3<td>−115.1°<td>−87.9°<td>+27.1°<td>0.66<td>0.51
+<tr><td>0.4<td>−114.6°<td>−89.3°<td>+25.3°<td>0.56<td>0.59
+<tr><td>0.5<td>−110.3°<td>−83.1°<td>+27.2°<td>0.31<td>0.64</table>
+<p>0.1 Hzは初回の切替前でも位相差がみられる。0.3〜0.5 Hzは約25〜27°の差が共通する。0.2 Hzだけに限定した変化ではない。条件の効果を調べるには同日内で両方式を交互に入れ、実施順を日ごとに入れ替える。</p>
+<h2>12月11日　001〜010の詳細</h2>
+両日とも定数・線形トレンド・正弦・余弦を同時に推定し、試行別の複素振幅比を等重みで平均。SEは複素標本標準偏差を試行数の平方根で割った値。試行数が異なるためSEとコヒーレンスの単純比較には注意。1 ms = 0.001 s。
+<p><a href="summary_ms.csv">周期・区間別集計</a>　<a href="trials_ms.csv">試行別</a>　<a href="paired_ms.csv">区間差</a>　<a href="difference_ms.csv">日間差</a>　<a href="../cycles/index.html">12日の詳細</a></p>
+<img src="cycle.png"><img src="windows.png"><img src="complex.png">

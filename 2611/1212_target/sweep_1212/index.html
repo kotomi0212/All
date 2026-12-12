@@ -1,0 +1,27 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AP stepped sine | 2026-12-12</title>
+<style>body{font:16px/1.65 system-ui;color:#12334b;max-width:840px;margin:3% auto;padding:0 4%}h1{font-size:1.55em}h2{font-size:1.15em;color:#096c71}table{width:100%;border-collapse:collapse;font-size:.9em}td,th{padding:5px;text-align:right;border-bottom:1px solid #abd0d2}section,th{background:#edf6f6}section{padding:12px;font-family:monospace;overflow-wrap:anywhere}small{color:#10626c}</style>
+<small>2026-12-12　／　AP VISUAL STIMULUS</small>
+<h1>前後方向の視覚刺激　段階正弦波</h1>
+各周波数で5周期、定常部の速度片振幅は 0.05 m/s。刺激開始を t = 0 秒とし、T = 721/6 秒（約120.167秒）で終了。刺激前後は変位・速度・加速度すべてゼロ。
+<h2>1　周波数と位相の基準時刻</h2>
+<table><tr><th>f [Hz]</th><th>開始 s [秒]</th><th>終了 [秒]</th><th>片振幅 [mm]</th></tr>
+<tr><td>0.1<td>3<td>53<td>79.5775
+<tr><td>0.2<td>53<td>78<td>39.7887
+<tr><td>0.3<td>78<td>284/3<td>26.5258
+<tr><td>0.4<td>284/3<td>643/6<td>19.8944
+<tr><td>0.5<td>643/6<td>703/6<td>15.9155
+</table>
+<p>各区間は開始を含み終了を含まない。最初の3秒は第1行を開始前に延長し、最後の3秒は最終行を終了後に延長する。位相の基準 s は表のまま固定する。周波数の切替時は x = 0、v = +0.05 m/s、a = 0。途中に休止やランプは入れない。</p>
+<h2>2　変位 x [m] と速度 v [m/s]、加速度 a [m/s²]</h2>
+<section>ω = 2πf　　A = 0.05 / ω　　θ = ω(t − s) [rad]<br>
+u = min(t/3, 1, (T − t)/3)<br>
+E = u³(10 − 15u + 6u²)<br>
+E′ = σ · 30u²(1 − u)² / 3　　σ = +1 (t &lt; 3), −1 (t ≥ 3)<br>
+E″ = 60u(1 − u)(1 − 2u) / 9<br><br>
+<b>x = A E sin θ</b><br>
+v = A (E′ sin θ + E ω cos θ)<br>
+a = A [(E″ − E ω²) sin θ + 2 E′ ω cos θ]</section>
+<p>E′ と E″ は時間微分。最初と最後の3秒は変位に5次関数の窓を掛ける。速度を直接窓掛けすると別の波形になる。</p>
+<h2>3　他の機器での再生</h2>
+Questでは視覚環境全体の Z 座標を「初期 Z − x」とした。各描画時刻の経過秒から直接計算し、区間長をフレーム数に丸めない。表の振幅は表示用。解析には各区間の後半3周期を使用した。<p>同梱の stimulus.py は Python 3 標準機能のみで動作する。stimulus(t) は x, v, a を返す。ap_100Hz.csv は100 Hzの等間隔の計算例で、末尾は終了直後の120.17秒。別の周期では export(90) などで再生成できる。</p></html>
