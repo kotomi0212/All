@@ -1,0 +1,11 @@
+{
+  "overall_frf_partition_p": 0.40476190476190477,
+  "chronological_wave_split_rms_mm": 5.459919961919694,
+  "waveform_partition_p": 0.5873015873015873,
+  "wave_mean_change_without_005_mm": 2.260061987879982,
+  "max_ratio_of_means_relative_difference": 3.2278776617266755e-07,
+  "trial_baseline_range_mm": [
+    -124.66418744233474,
+    -55.78311184866481
+  ]
+}

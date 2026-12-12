@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>瀬口 10試行の段階正弦波解析 | 2026-12-11</title>
+<style>
+  body{font:16px/1.75 system-ui,sans-serif;color:#1d2d3c;max-width:1050px;margin:2rem auto;padding:0 1.2rem}
+  h1,h2{line-height:1.35;color:#123c6d} h2{margin-top:2rem} a{color:#13588a}
+  img{display:block;width:100%;height:auto} figure{margin:1rem 0}
+  figcaption{font-size:.92rem;color:#415869}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{text-align:right;padding:.4rem .6rem;border-bottom:1px solid #dce4e9}
+  th{background:#eef4f8} .table{overflow-x:auto}
+</style>
+<main>
+<h1>瀬口 10試行の段階正弦波解析</h1>
+<p>2026年12月11日 · 試行001〜010 · 上り 0.1、0.2、0.3、0.4、0.5 Hz · 各5周期 · 視覚刺激の速度振幅 5 cm/s</p>
+<p>コミット <code>c784495</code> で追加された瀬口さんの完了10試行を使用。試行番号と記録開始時刻の順序が一致することを確認した。</p>
+<p><strong>0.4 Hzでは後半5試行のゲインが前半の1.74倍。0.5 Hzは試行を増やしても、比較した周波数の中でゲインのばらつきとコヒーレンスの低さが最も目立った。</strong></p>
+
+<h2>1. 刺激開始にそろえたCOM波形</h2>
+<figure>
+  <img src="com_waveforms.png" alt="刺激波形、全試行のCOM重ね描き、N別の平均、基線区間の比較">
+  <figcaption>床反力由来のAP方向の推定COMを100 Hzの共通時刻に線形補間。刺激前 −8〜−1秒の平均値を各試行から1つずつ引き、波形の低周波成分を保った。2段目は10試行の重ね描きと平均、3段目は時系列順の最初の1・3・5・10試行の平均。</figcaption>
+</figure>
+<p>全組合せで、全10試行平均からの波形RMS差の中央値は、N=1で6.14 mm、N=3で4.44 mm、N=5で3.10 mm、N=8で1.26 mm、N=9で0.68 mm。RMS差の計算には刺激区間全体を使った。Nの増加につれて、同じ10試行から求めた平均波形に近づいた。</p>
+<p>005では開始約4秒前に大きな変位があり、基線区間内のRMSは52.2 mmだった（他の試行は3.9〜13.9 mm）。主解析には005を含め、基線を−3〜−1秒に短縮した平均と005を外した平均も図の最下段に示した。005の除外で平均波形はRMS 2.26 mm変わった。波形の絶対レベルを読む際はこの影響を考慮する。</p>
+
+<h2>2. 周波数応答と試行間コヒーレンス</h2>
+<figure>
+  <img src="frf_repeatability.png" alt="全10試行・前半5・後半5のFRFとコヒーレンス、組合せによるFRFのばらつき">
+  <figcaption>左列は全10試行と前後半の比較、および全10試行で各ブロックの先頭1周期を除いた結果。位相は全10試行の値に近い角度に折り返して描画。右列は同じ10試行の全組合せについて、全10試行のFRFからの差を数えた90パーセンタイル。</figcaption>
+</figure>
+<div class="table"><table>
+  <thead><tr><th scope="col">周波数 [Hz]</th><th scope="col">全10ゲイン [m/m]</th><th scope="col">位相 [°]</th><th scope="col">コヒーレンス</th><th scope="col">後半／前半ゲイン [dB]</th><th scope="col">後半−前半位相 [°]</th></tr></thead>
+  <tbody>
+    <tr><td>0.1</td><td>0.019</td><td>−98.4</td><td>0.674</td><td>+3.52</td><td>+14.7</td></tr>
+    <tr><td>0.2</td><td>0.045</td><td>−119.4</td><td>0.687</td><td>+2.57</td><td>+19.0</td></tr>
+    <tr><td>0.3</td><td>0.047</td><td>−163.3</td><td>0.818</td><td>+0.15</td><td>−2.2</td></tr>
+    <tr><td>0.4</td><td>0.046</td><td>−166.3</td><td>0.729</td><td>+4.82</td><td>+27.7</td></tr>
+    <tr><td>0.5</td><td>0.031</td><td>−174.9</td><td>0.385</td><td>+0.63</td><td>+18.4</td></tr>
+  </tbody>
+</table></div>
+<p>Questで記録した視覚刺激のAP変位 <var>u</var> と、床反力・モーメント由来の推定AP COM変位 <var>y</var> を使用。5つの固定周波数区間ごとに、定数・一次トレンド・sin・cosを同時に当てはめ、各試行の複素振幅 <var>U</var><sub>k</sub> と <var>Y</var><sub>k</sub> を推定した。周波数間の切り替えは計算窓から外した。試行間平均を ⟨·⟩ とすると、FRFのH₁推定値は ⟨YU*⟩／⟨|U|²⟩、コヒーレンスは |⟨YU*⟩|²／(⟨|U|²⟩⟨|Y|²⟩)。各周波数の5周期から得た複素振幅を1試行につき1組使った。<a href="https://www.mathworks.com/help/signal/ref/tfestimate.html">H₁の定義</a> · <a href="https://www.mathworks.com/help/signal/ref/mscohere.html">コヒーレンスの定義</a></p>
+<p>添付の式 ΣY／ΣU は平均の比と同じで、分子・分母の 1/N が約分される。今回、その推定値とH₁の複素相対差は全10試行で最大0.000033%だった。同じ刺激をほぼ同じ入力振幅・位相で繰り返したため、両者はほぼ一致した。</p>
+<p>位相は記録上の入力に対する値。Quest–PC時計対応から床反力の時刻を刺激開始にそろえた。表示と床反力取得の絶対遅延は未校正のため、生理的な遅延への換算には使えない。COMは身体モデルと床反力に基づく推定値。</p>
+
+<h2>3. 試行数と測定順の影響</h2>
+<ul>
+  <li><strong>試行数。</strong> N=1〜10の全組合せを計算した。N=5は252通り、N=8は45通り、N=9は10通り、N=10は1通り。0.1〜0.4 Hzでは、全10試行のFRFに対するゲイン差・位相差の90パーセンタイルの周波数別最大値が、5試行の2.18 dB・16.6°から、8試行の1.08 dB・8.4°、9試行の0.78 dB・5.6°まで縮んだ。0.5 Hzでは5試行で5.02 dB・23.5°、8試行で2.48 dB・9.9°、9試行で1.61 dB・6.5°だった。同じ10試行を基準とするため、差はN=10で定義上ゼロになり、10試行で十分かどうかは独立した追加反復が必要。</li>
+  <li><strong>測定順。</strong> 0.4 Hzのゲインは前半の0.035 m/mから後半の0.061 m/mへ上がり、位相差は+27.7°。各ブロックの先頭1周期を除いてもゲイン差は+5.87 dB、位相差は+36.8°だった。0.4 Hz単独では、複素FRF差が実際の前後半以上になる等分割は126通り中2通り。5周波数をまとめた比較では約40%だった。等分割比較は試行順の交換可能性を仮定した探索的な目安で、順応と同日中の他の変化をこのデータから切り分けることはできない。</li>
+  <li><strong>窓の影響。</strong> 0.3 Hzでは先頭1周期を除くと全10試行のコヒーレンスが0.82から0.62に下がり、前後半のゲイン差も+0.15 dBから−3.58 dBへ変わった。0.5 Hzでは全10試行のコヒーレンスが0.38で、009を外すとゲインが0.031から0.040 m/mになった。入力振幅の周波数依存、試行内変動、自然動揺、計測ノイズはこの値だけでは区別できない。</li>
+</ul>
+
+<h2>4. 自然立位との参考比較</h2>
+<figure>
+  <img src="rest_comparison.png" alt="別日に測定した100秒の静止立位と、10試行の刺激同期COM振幅との比較">
+  <figcaption>同じ瀬口さん・同じ廊下の12月8日の無刺激立位100秒（008）から、各刺激ブロックと等長の窓を1秒刻みで切り出し、同じ周波数のCOM振幅を推定した。箱ひげは重複窓の記述統計。</figcaption>
+</figure>
+<p>0.2 Hzの刺激同期振幅は1.78 mmで、12月8日の静止窓の90パーセンタイル0.18 mmを上回った。0.5 Hzではそれぞれ0.49 mmと0.38 mmで、差は小さかった。12月11日の開始前は姿勢変化があり、同じ長さの周波数ブロックを取れないため、波形の基線に使用した。別日の静止1記録との比較は背景振幅の目安であり、同日・同条件の自然動揺との差には不確かさが残る。</p>
+
+<h2>数値と再現用コード</h2>
+<p><a href="group_frf.csv">FRFの群比較</a> · <a href="trial_frf.csv">試行別FRFと複素振幅</a> · <a href="subset_dispersion.csv">試行数別のばらつき</a> · <a href="subset_frf.csv">全組合せのFRF</a> · <a href="waveforms.csv">COM波形</a> · <a href="waveform_dispersion.csv">波形平均のRMS差</a> · <a href="rest_windows.csv">静止立位の窓別振幅</a> · <a href="trial_manifest.csv">対象試行</a> · <a href="diagnostics.json">集計値</a> · <a href="analyze.py">解析スクリプト</a></p>
+</main>
+</html>
