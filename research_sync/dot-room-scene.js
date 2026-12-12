@@ -58,7 +58,7 @@
     geometry.setIndex(indices);
     const uniforms = {
       headPosition: {value: new T.Vector3()},
-      headForward: {value: new T.Vector3()},
+      headForward: {value: new T.Vector3(0, 0, -1)},
       apertureCos: {value: Math.cos(T.MathUtils.degToRad(c.apertureDiameterDeg / 2))},
     };
     const material = new T.MeshBasicMaterial({color: c.pointColor, side: T.DoubleSide, toneMapped: false});
@@ -67,7 +67,7 @@
       shader.vertexShader = `varying vec2 dotUV; varying vec3 dotPosition;\n${shader.vertexShader}`
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           dotUV = uv;
-          dotPosition = (modelMatrix * vec4(position, 1.0)).xyz;`);
+          dotPosition = position;`);
       shader.fragmentShader = `varying vec2 dotUV; varying vec3 dotPosition;
         uniform vec3 headPosition; uniform vec3 headForward; uniform float apertureCos;
         ${shader.fragmentShader}`.replace('#include <clipping_planes_fragment>', `
@@ -76,19 +76,21 @@
           if (dot(dotUV, dotUV) > 1.0 || dot(toDot, headForward) >= apertureCos * length(toDot)) discard;`);
     };
     const dots = new T.Mesh(geometry, material);
-    const eyePosition = new T.Vector3(), eyeForward = new T.Vector3();
+    const eyePosition = new T.Vector3();
+    let referenceSession;
     dots.onBeforeRender = (renderer, scene, camera) => {
-      // Share one head-centred cone across both rendered eyes and follow the current XR pose.
+      // Capture eye height once per viewing session. Keep the aperture in room
+      // coordinates so head motion and stimulus translation never change which dots vanish.
+      const session = renderer.xr.isPresenting ? renderer.xr.getSession() : null;
+      if (referenceSession === session) return;
       const xrEyes = renderer.xr.isPresenting ? renderer.xr.getCamera().cameras : null;
       const views = xrEyes?.length ? xrEyes : [camera];
-      const head = uniforms.headPosition.value.set(0, 0, 0);
-      const forward = uniforms.headForward.value.set(0, 0, 0);
+      let height = 0;
       for (const view of views) {
-        head.add(eyePosition.setFromMatrixPosition(view.matrixWorld));
-        forward.add(eyeForward.set(0, 0, -1).transformDirection(view.matrixWorld));
+        height += eyePosition.setFromMatrixPosition(view.matrixWorld).y;
       }
-      head.divideScalar(views.length);
-      forward.normalize();
+      uniforms.headPosition.value.set(0, height / views.length, 0);
+      referenceSession = session;
     };
     walls.add(dots);
     document.querySelector('#world').setObject3D('dot-room', walls);
