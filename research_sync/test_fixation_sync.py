@@ -30,7 +30,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     except OSError:await asyncio.sleep(.1)
                 else:self.fail('Server did not start')
                 async with quest:
-                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v11')))
+                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v11',dot_room=True)))
                     self.assertFalse((await receive(quest,'config'))['vendor_enabled'])
                     from .study_stimuli import available_conditions
                     with urlopen(f'http://127.0.0.1:{http}/operator.html',timeout=5) as response:
@@ -38,8 +38,11 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     options=re.search(r'<select id="condition">(.*?)</select>',html).group(1)
                     self.assertEqual(re.findall(r'<option value="([^"]+)"[^>]*>',options),list(available_conditions().values()))
                     self.assertIn('<option value="corridor" selected>',html)
+                    self.assertIn('<option value="dot_room">',html)
                     with urlopen(f'http://127.0.0.1:{http}/corridor-scene.js',timeout=5) as response:
                         self.assertIn(b'window.CorridorScene',response.read())
+                    with urlopen(f'http://127.0.0.1:{http}/dot-room-scene.js',timeout=5) as response:
+                        self.assertIn(b'window.DotRoomScene',response.read())
                     async with connect(f'ws://127.0.0.1:{ws}') as operator:
                         await operator.send(json.dumps(dict(role='operator',token='test')));await receive(operator,'config')
                         # Fixed-point trials must not start before an explicit height capture.
@@ -50,11 +53,15 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         await quest.send(json.dumps(dict(type='height_result',request_id=request['request_id'],ok=True,height_m=1.55,q_s=1)))
                         await operator.send(json.dumps(dict(type='start',condition='pilot_five_x2',start_delay_s=3)))
                         self.assertIn('上限', (await receive(operator,'error'))['message'])
+                        await operator.send(json.dumps(dict(type='start',environment='dot_room',
+                            condition='study_ap_constant_50cm_s_forward_backward_rest30s')))
+                        self.assertIn('後壁', (await receive(operator,'error'))['message'])
                         from .band_sweeps import PROFILES as BAND_PROFILES
                         from .experiment_stimuli import PROFILES as EXPERIMENT_PROFILES
                         for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10','corridor_pitch_10deg_s','corridor_pitch_50deg_s','corridor_roll_10deg_s',*BAND_PROFILES,*EXPERIMENT_PROFILES):
                             environment=(
                                 'grid_near' if condition=='pilot_rest' else
+                                'dot_room' if condition=='study_ap_stepped_sine_10cm_s_up' else
                                 'corridor' if condition.endswith('_rest30s') else 'grid')
                             await operator.send(json.dumps(dict(type='start',condition=condition,environment=environment,start_delay_s=3,participant=dict(subject='A',height_cm=170,trial_number=5))))
                             config=(await receive(quest,'config'))['stimulus'];command=await receive(quest,'start');identifier=command['trial_id']
@@ -64,7 +71,11 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             if environment=='corridor':
                                 self.assertEqual(config['scene']['corridor']['widthM'],4)
                             self.assertEqual(config['eye_height_m'],1.55)
-                            self.assertEqual(config['scene']['frontWallDistanceM'],1.5 if environment=='grid_near' else 3)
+                            self.assertEqual(config['scene']['frontWallDistanceM'],{'grid_near':1.5,'dot_room':1}.get(environment,3))
+                            if environment=='dot_room':
+                                room=config['scene']['dotRoom']
+                                self.assertEqual((room['widthM'],room['heightM'],room['depthM'],room['apertureDiameterDeg']),(6,3,7,15))
+                                self.assertIsNone(config['fixation'])
                             self.assertEqual(config['scene']['gridSpacingM'],.5)
                             self.assertEqual(config['scene']['gridLineWidthM'],.05 if environment=='grid_near' else .005859375)
                             await operator.send(json.dumps(dict(type='capture_height')))

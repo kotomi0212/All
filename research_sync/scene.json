@@ -4,6 +4,22 @@
   "frontWallDistanceM": 3,
   "gridSpacingM": 0.5,
   "gridLineWidthM": 0.005859375,
+  "dotRoom": {
+    "widthM": 6,
+    "heightM": 3,
+    "depthM": 7,
+    "frontWallDistanceM": 1,
+    "pointsPerSquareM": 400,
+    "pointDiameterM": 0.007,
+    "seed": 28719,
+    "apertureDiameterDeg": 15,
+    "pointColor": "#d3e6ef",
+    "frontColor": "#0e1522",
+    "sideColor": "#172233",
+    "backColor": "#0b111c",
+    "ceilingColor": "#1c2739",
+    "floorColor": "#121a28"
+  },
   "corridor": {
     "widthM": 4,
     "heightM": 3,

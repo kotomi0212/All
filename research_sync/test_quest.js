@@ -127,6 +127,22 @@ console.log('PASS: 300-second sweep matches CSV endpoints and the first integrat
 // The near-wall scene uses the 5 cm texture at the same grid spacing.
 const nearRoom=harness();nearRoom.open();
 const defaultScene=JSON.parse(fs.readFileSync(__dirname+'/scene.json'));
+const dotRoom=harness();
+let selectedRoom;
+dotRoom.ctx.window.DotRoomScene={select(environment,params){selectedRoom={environment,params};}};
+dotRoom.open();
+assert(dotRoom.messages.find(m=>m.role==='quest').dot_room);
+dotRoom.world.position.z=.2;
+dotRoom.deliver({type:'config',stimulus:{...config,scene:{...defaultScene,environment:'dot_room'}}});
+assert.equal(dotRoom.world.position.z,0);
+assert.equal(selectedRoom.environment,'dot_room');
+assert.deepStrictEqual({...selectedRoom.params},defaultScene.dotRoom);
+const dotRoomSetup=dotRoom.messages.findLast(m=>m.type==='setup');
+assert.equal(dotRoomSetup.wall_distance_m,1);
+assert.equal(dotRoomSetup.wall_width_m,6);
+assert.equal(dotRoomSetup.room_depth_m,7);
+assert.equal(dotRoomSetup.aperture_diameter_deg,15);
+assert.equal(dotRoomSetup.grid_spacing_m,null);
 nearRoom.deliver({type:'config',stimulus:{...config,scene:{...defaultScene,environment:'grid_near',frontWallDistanceM:1.5,gridLineWidthM:.05}}});
 assert.equal(nearRoom.elements['#scene-front'].attributes.position[0],'0 1.5 -1.5');
 assert.equal(nearRoom.elements['#scene-back'].attributes.position[0],'0 1.5 4.5');

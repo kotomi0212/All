@@ -20,6 +20,7 @@ function ready(){return !!config&&ws?.readyState===1&&now()-lastPong<2&&model()!
 function applyScene(s={roomHeightM:3,roomSizeM:6,frontWallDistanceM:3,gridSpacingM:.5}){
   window.TrainScene?.select(s.environment||'grid');
   window.CorridorScene?.select(s.environment,s.corridor);
+  window.DotRoomScene?.select(s.environment,s.dotRoom);
   const w=s.roomSizeM,h=s.roomHeightM,d=s.frontWallDistanceM,g=s.gridSpacingM,z=w/2-d;
   const texture=s.gridLineWidthM===.05?'#grid-thick':'#grid-standard';
   for(const [id,width,height,position,rotation] of [
@@ -80,15 +81,22 @@ function stop(){finish('quest-stop');send({type:'stop'});}
 function onMessage(event){
   const m=JSON.parse(event.data);
   if(m.type==='config'){
-    config=m.stimulus;applyScene(config.scene);
+    config=m.stimulus;
+    if(config.scene?.environment==='dot_room'&&!active){
+      document.querySelector('#world').object3D.position.z=0;
+      returning=null;
+    }
+    applyScene(config.scene);
     if(['ap_velocity_log_downsweep','ap_velocity_log_band_sweep'].includes(config.waveform))ResearchWaveform.evaluate(0,config);
     window.FixationTarget?.configure(scene(),config.fixation);
     const s=config.scene,corridor=s?.environment==='corridor'?s.corridor:null;
+    const dotRoom=s?.environment==='dot_room'?s.dotRoom:null;
     send({type:'setup',q_s:now(),reference:'fixed local-floor origin',ap_positive:'world -Z',
-      environment:s?.environment??'grid',wall_distance_m:corridor?null:s?.frontWallDistanceM??3,
-      wall_width_m:corridor?.widthM??s?.roomSizeM??6,wall_height_m:corridor?.heightM??s?.roomHeightM??3,
-      grid_spacing_m:corridor?null:s?.gridSpacingM??.5,
-      grid_line_width_m:corridor?null:s?.gridLineWidthM??.005859375,alignment_required:false});
+      environment:s?.environment??'grid',wall_distance_m:corridor?null:dotRoom?.frontWallDistanceM??s?.frontWallDistanceM??3,
+      wall_width_m:dotRoom?.widthM??corridor?.widthM??s?.roomSizeM??6,wall_height_m:dotRoom?.heightM??corridor?.heightM??s?.roomHeightM??3,
+      grid_spacing_m:corridor||dotRoom?null:s?.gridSpacingM??.5,
+      grid_line_width_m:corridor||dotRoom?null:s?.gridLineWidthM??.005859375,
+      ...(dotRoom?{room_depth_m:dotRoom.depthM,aperture_diameter_deg:dotRoom.apertureDiameterDeg}:{}),alignment_required:false});
     if(pendingEnded){send(pendingEnded);pendingEnded=null;}
   }
   if(m.type==='capture_height'){
@@ -121,7 +129,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v11'});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v11',dot_room:!!window.DotRoomScene});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};

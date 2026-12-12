@@ -18,7 +18,7 @@ from .recording import export_recording
 from .study_stimuli import LABELS, available_conditions
 from websockets.asyncio.server import serve
 
-STATIC={'/train-scene.js','/corridor-scene.js','/operator.html','/quest.html','/quest.js','/waveform.js','/fixation.js','/fixation_target.js','/operator.js','/grid.svg','/grid-thick.svg','/vendor/aframe.min.js'}
+STATIC={'/train-scene.js','/corridor-scene.js','/dot-room-scene.js','/operator.html','/quest.html','/quest.js','/waveform.js','/fixation.js','/fixation_target.js','/operator.js','/grid.svg','/grid-thick.svg','/vendor/aframe.min.js'}
 
 def vendor_present():
     try:
@@ -80,7 +80,7 @@ async def run(args):
                     html=html.replace('<!--STIMULUS_OPTIONS-->',''.join(f'<option value="{escape(key)}" style="color: {"#888" if key == "corridor_roll_10deg_s" else "inherit"}">{escape(label)}</option>' for label,key in available_conditions().items()))
                 bootstrap='<script>history.replaceState(null,"",location.pathname+"#token="+'+json.dumps(token)+');window.controlWsPort='+str(args.ws_port)+';</script>'
                 html=html.replace('<script',bootstrap+'<script',1)
-                for name in ('quest.js','waveform.js','operator.js','fixation.js','fixation_target.js','train-scene.js','corridor-scene.js'):
+                for name in ('quest.js','waveform.js','operator.js','fixation.js','fixation_target.js','train-scene.js','corridor-scene.js','dot-room-scene.js'):
                     html=html.replace('src="'+name+'"','src="'+name+'?v='+str((root/name).stat().st_mtime_ns)+'"')
                 body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
             if path not in STATIC:self.send_error(404);return
@@ -216,7 +216,7 @@ async def run(args):
             if role=='quest' and 'quest' in peers.values():await ws.close(1008,'one Quest per session');return
             peers[ws]=role
             if hello.get('subscribe_status'):subscribers.add(ws)
-            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v11' or args.allow_desktop_simulation)
+            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v11' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True)
             record('connected',role=role)
             await ws.send(json.dumps(dict(type='config',stimulus=config,start_delay_s=args.start_delay,vendor_enabled=bool(args.vendor_directory))))
             async for raw in ws:
@@ -259,7 +259,7 @@ async def run(args):
                     if snapshot()['busy'] or 'quest' not in peers.values():
                         await ws.send(json.dumps(dict(type='error',message='Questの接続と、前の試行の保存完了を確認してください')));continue
                     environment=msg.get('environment','corridor')
-                    if environment not in ('grid','grid_near','train','corridor'):
+                    if environment not in ('grid','grid_near','dot_room','train','corridor'):
                         await ws.send(json.dumps(dict(type='error',message='Unknown environment')));continue
                     condition=msg.get('condition','multicosine')
                     if condition not in available_conditions().values() and condition not in LABELS.values() and condition not in ('multicosine','none','dot','spinner','pilot_five_x1p4',*[f'pilot_{kind}_x{n}' for kind in ('single','five') for n in (1,2,3)]):
@@ -274,14 +274,29 @@ async def run(args):
                         try:participant=participant_info(msg['participant'])
                         except (ValueError,KeyError,TypeError) as error:
                             await ws.send(json.dumps(dict(type='error',message=str(error))));continue
-                    state['participant']=participant
                     from .trial_stimuli import select_stimulus
-                    try:config=select_stimulus(default_config,condition)
+                    try:next_config=select_stimulus(default_config,condition)
                     except (ValueError,FileNotFoundError) as error:
                         await ws.send(json.dumps(dict(type='error',message=str(error))));continue
+                    scene_config=json.loads((root/'scene.json').read_text(encoding='utf-8'))
+                    if environment=='dot_room' and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):
+                        room=scene_config['dotRoom']
+                        if not state.get('quest_dot_room'):
+                            await ws.send(json.dumps(dict(type='error',message='点群室を使用するにはQuest Browserのページを再読み込みしてください')));continue
+                        if condition in ('dot','spinner'):
+                            await ws.send(json.dumps(dict(type='error',message='注視点を表示する条件では中央空白の点群室を使用できません')));continue
+                        if next_config['waveform']=='ap_constant_velocity_pair':
+                            start,end=next_config['motion_blocks'][0]['analysis_interval_s']
+                            travel=next_config['velocity_m_s']*(end-start+next_config['ramp_s'])
+                            if travel>=room['depthM']-room['frontWallDistanceM']:
+                                await ws.send(json.dumps(dict(type='error',message='この条件では点群室の後壁が基準頭位置を通過します。情景を変更してください')));continue
+                        scene_config.update(frontWallDistanceM=room['frontWallDistanceM'],
+                                            roomSizeM=room['widthM'],roomHeightM=room['heightM'])
+                    config=next_config
+                    state['participant']=participant
                     config['post_recording_s']=10
                     config['eye_height_m']=state['eye_height_m'];config['eye_height_q_s']=state['eye_height_q_s']
-                    config['scene']=json.loads((root/'scene.json').read_text(encoding='utf-8'))
+                    config['scene']=scene_config
                     if config['waveform']=='corridor_pitch_pair':
                         environment='corridor'
                         config['scene']['corridor'].update(shape='wheel',radiusM=config['wheel_radius_m'],widthM=config['wheel_width_m'],
