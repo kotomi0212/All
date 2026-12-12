@@ -77,26 +77,31 @@ def plot_waveforms(t, u, y, short, blocks):
     plt.close(fig)
 
 
-def plot_frf(f, responses, coherence, summary):
+def plot_frf(f, responses, coherence, summary, *, destination=OUT, target_com=False):
     fig, axes = plt.subplots(3, 2, figsize=(11.7, 8.8), layout="constrained")
-    fig.suptitle("段階正弦波の周波数応答と試行数の影響", fontsize=15)
+    title = "視覚速度 → 目標重心変位（各周波数の後半3周期）" if target_com else "段階正弦波の周波数応答と試行数の影響"
+    fig.suptitle(title, fontsize=15)
     gain, phase, coh = axes[:, 0]
     reference_phase = np.rad2deg(np.unwrap(np.angle(responses["all"])))
-    for key, label, color, marker in [
+    groups = [
         ("all", "全10試行", "#123c6d", "o"),
         ("early", "前半5試行", "#bc641c", "^"),
         ("late", "後半5試行", "#1a806e", "s"),
-        ("last4", "全10試行・先頭1周期を除外", "#637280", "x"),
-    ]:
+    ]
+    if not target_com:
+        groups.append(("last4", "全10試行・先頭1周期を除外", "#637280", "x"))
+    for key, label, color, marker in groups:
         h = responses[key]
         gain.plot(f, abs(h), marker=marker, label=label, color=color, lw=1.2)
         displayed_phase = reference_phase + np.angle(h / responses["all"], deg=True)
         phase.plot(f, displayed_phase, marker=marker, ls="none", color=color)
         coh.plot(f, coherence[key], marker=marker, color=color, lw=1.2)
     gain.legend(fontsize=8)
-    gain.set(ylabel="ゲイン [m/m]", title="時系列順の比較")
-    phase.set(ylabel="位相 [deg]", ylim=(-202, -83), yticks=[-200, -180, -160, -140, -120, -100])
-    phase.axhline(-180, color="#637280", ls="--", lw=.7)
+    gain.set(ylabel="ゲイン [s]" if target_com else "ゲイン [m/m]", title="時系列順の比較")
+    phase.set_ylabel("位相 [deg]")
+    if not target_com:
+        phase.set(ylim=(-202, -83), yticks=[-200, -180, -160, -140, -120, -100])
+        phase.axhline(-180, color="#637280", ls="--", lw=.7)
     coh.set(ylabel="試行間コヒーレンス", ylim=(-.035, 1.035))
     for ax in axes[:, 0]:
         ax.set(xticks=f, xlim=(.075, .525))
@@ -114,7 +119,7 @@ def plot_frf(f, responses, coherence, summary):
     axes[0, 1].legend(ncols=3, fontsize=8)
     axes[-1, 1].set_xlabel("選んだ試行数")
     decorate(axes)
-    fig.savefig(OUT / "frf_repeatability.png", dpi=155)
+    fig.savefig(destination / "frf_repeatability.png", dpi=155)
     plt.close(fig)
 
 

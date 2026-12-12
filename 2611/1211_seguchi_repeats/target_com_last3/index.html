@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>視覚速度から目標重心変位へのFRF</title>
+<style>
+body{font:16px/1.7 system-ui,sans-serif;color:#1d2d3c;max-width:1050px;margin:2rem auto;padding:0 1.2rem}
+h1,h2{color:#123c6d;line-height:1.35} h2{margin-top:2rem} a{color:#13588a}
+img{display:block;width:100%;height:auto} figure{margin:1rem 0} figcaption{color:#415869;font-size:.93rem}
+.table{overflow:auto} table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{text-align:right;padding:.4rem .6rem;border-bottom:1px solid #dce4e9} th{background:#eef4f8}
+</style>
+<main>
+<p><a href="../index.html">12月11日の解析一覧</a></p>
+<h1>視覚速度 → 目標重心変位</h1>
+<p>瀬口さんの10試行（001〜010） · 2026年12月11日 · 各周波数の第3〜5周期</p>
+<p><strong>0.4 Hzのゲインは前半5試行の0.0076 sから後半5試行の0.0166 sへ増加（2.18倍）。0.5 Hzは全10試行のコヒーレンスが0.31で、試行の選び方によるFRFのばらつきも最大だった。</strong></p>
+<p><a href="#bootstrap">平均する試行数と90%・95%ブートストラップ区間</a></p>
+
+<h2>周波数応答</h2>
+<div class="table"><table>
+<thead><tr><th scope="col">周波数 [Hz]</th><th scope="col">使用区間 [s]</th><th scope="col">10試行ゲイン [s]</th><th scope="col">位相 [°]</th><th scope="col">コヒーレンス</th><th scope="col">後半／前半 [dB]</th><th scope="col">後半−前半位相 [°]</th></tr></thead>
+<tbody>
+<tr><td>0.1</td><td>23–53</td><td>0.0039</td><td>−64.9</td><td>0.77</td><td>+5.14</td><td>+8.0</td></tr>
+<tr><td>0.2</td><td>69–84</td><td>0.0111</td><td>−80.2</td><td>0.69</td><td>+3.41</td><td>+22.7</td></tr>
+<tr><td>0.3</td><td>96.667–106.667</td><td>0.0104</td><td>−115.1</td><td>0.66</td><td>+1.15</td><td>−0.6</td></tr>
+<tr><td>0.4</td><td>117.667–125.167</td><td>0.0119</td><td>−114.6</td><td>0.56</td><td>+6.76</td><td>+22.2</td></tr>
+<tr><td>0.5</td><td>135.167–141.167</td><td>0.0074</td><td>−110.3</td><td>0.31</td><td>−3.03</td><td>+2.8</td></tr>
+</tbody></table></div>
+<figure>
+  <img src="frf_repeatability.png" alt="各周波数の後半3周期によるゲイン、位相、コヒーレンスと試行数別FRF差">
+  <figcaption>左は全10試行、前半5試行（001〜005）、後半5試行（006〜010）。右は10試行の全組合せを使った、全10試行FRFに対する差の90パーセンタイル。</figcaption>
+</figure>
+<p>0.5 Hzのゲイン差・位相差の90パーセンタイルは、5試行で5.72 dB・35.9°、8試行で2.30 dB・12.2°、9試行で1.33 dB・7.4°。同じ10試行を基準にしているため、10試行の差は定義上ゼロになる。0.4 Hzの実際の前後半以上の複素FRF差は、全126等分割中12通りで観測された。測定順の差を順応に帰属するには追加の検証が必要。</p>
+
+<h2 id="bootstrap">平均する試行数とブートストラップ区間</h2>
+<figure>
+  <img src="bootstrap_intervals.png" alt="1〜10試行で推定したFRFのゲインと位相の中央90%・95%区間。0.5 Hzの位相の区間が最も広い。">
+  <figcaption>各周波数について、上段はゲイン、下段は全10試行のFRFを基準にした位相差。薄い棒は中央95%、濃い棒は中央90%、点は中央値。破線は元の10試行から求めたFRF。</figcaption>
+</figure>
+<p>各試行の第3〜5周期から得た入力と出力の複素振幅をペアのまま、元の10試行から復元抽出した。試行数 N=1〜10 ごとに5万組を作り、組ごとにH₁を再計算した。中央95%区間は2.5〜97.5パーセンタイル。位相は全10試行推定値に対する円周上の差で集計した。CSVには基準位相を足し戻した角度を掲載している。</p>
+<div class="table"><table>
+<thead><tr><th scope="col">試行数</th><th scope="col">0.5 Hz ゲインの中央95%区間 [s]</th><th scope="col">0.5 Hz 位相の中央95%区間 [°]</th><th scope="col">位相の区間幅 [°]</th></tr></thead>
+<tbody>
+<tr><td>6</td><td>0.0026〜0.0144</td><td>−212.5〜−84.9</td><td>127.6</td></tr>
+<tr><td>8</td><td>0.0029〜0.0134</td><td>−193.4〜−88.0</td><td>105.4</td></tr>
+<tr><td>10</td><td>0.0031〜0.0130</td><td>−178.5〜−89.6</td><td>88.8</td></tr>
+</tbody></table></div>
+<p>0.5 Hzの95%位相区間は6試行から10試行で約30%縮んだが、10試行でも幅は約89°。同じ10試行の無作為な組合せを全10試行の値と比べた上の図とは異なり、復元抽出ではN=10でも幅が残る。この区間はこの1セッションの試行を交換可能とみなした推定の目安であり、日をまたぐ再現性や試行順の影響は評価していない。<a href="bootstrap_intervals.csv">全周波数・全試行数の区間CSV</a> · <a href="bootstrap_frf.py">区間の再現コード</a></p>
+
+<h2>目標重心の波形</h2>
+<figure>
+  <img src="target_waveforms.png" alt="視覚速度、目標重心変位の10試行重ね描き、最初の1・3・5・10試行の平均波形">
+  <figcaption>青い帯がFRFに使用した第3〜5周期。変位の基線は各試行の刺激前−8〜−1秒の目標重心変位の平均。005を含む全10試行を解析した。</figcaption>
+</figure>
+<p>同じ瀬口さん・同じ廊下で記録した12月8日の静止立位にも同じ逆モデルを適用した。等長の静止窓の振幅90パーセンタイルと刺激同期振幅を比べると、0.2 Hzでは0.095 mmと0.557 mm、0.5 Hzでは0.359 mmと0.370 mmだった。静止立位1記録から切り出した重複窓による別日の参考比較。</p>
+
+<h2>推定方法</h2>
+<p>入力はQuestの記録上のAP視覚速度 [m/s]。出力は床反力・モーメントから得たAP重心変位に、既存の固定支持モデルの <var>CP</var><sup>−1</sup> を適用して得た目標（平衡）重心変位 [m]。正規化ゲインは K<sub>p</sub>=10.53、K<sub>d</sub>=3.97、遅延は0.155 s。既存実装と同じ100 Hz補間、0.70 Hzの6次Butterworth往復フィルター、Savitzky–Golay微分を使い、遅延項だけCOMを時刻 t+0.155 s で参照した。位相はQuestの記録速度を基準とし、絶対的な表示・計測遅延は未校正。推定値は逆モデルの設定に依存する。</p>
+<p>逆モデルは試行全体に適用し、各周波数の定常提示区間から先頭2周期を除いて複素振幅を求めた。定数、一次トレンド、正弦、余弦を同時に当てはめ、試行単位の複素振幅でH₁とコヒーレンスを計算した。ゲインの単位は m/(m/s) = s。表の角度は刺激速度に対する位相。前後半の比較は、各試行内の周期をそろえたうえで測定順に分けた。</p>
+<p><a href="group_frf.csv">群別FRF</a> · <a href="trial_frf.csv">各試行のFRF</a> · <a href="subset_dispersion.csv">試行数別のばらつき</a> · <a href="subset_frf.csv">全組合せのFRF</a> · <a href="waveforms.csv">波形</a> · <a href="rest_windows.csv">静止窓</a> · <a href="../analyze_target_com.py">再現コード</a></p>
+</main>
+</html>
