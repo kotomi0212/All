@@ -1,0 +1,2 @@
+gamma_s2,gamma_ci_low_s2,gamma_ci_high_s2,gamma_without_0p2_hz_s2,frf_rmse_s,mean_waveform_rmse_mm,mean_waveform_zero_rmse_mm,pooled_waveform_rmse_mm,pooled_waveform_zero_rmse_mm
+0.00398094066,0.00288650303,0.0052968076,0.00412540561,0.00372643056,0.415662991,0.476983028,1.12652142,1.15055969
