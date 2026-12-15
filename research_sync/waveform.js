@@ -1,6 +1,7 @@
 (function(root){
   const apDownsweepCache=new WeakMap();
   const bandSweepCache=new WeakMap();
+  const velocitySineCache=new WeakMap();
 
   // Quintic ramp, its first two derivatives, and its integral on [0, 1].
   function smoothRamp(u){
@@ -91,6 +92,61 @@
     const u=rising?1+(t-start)/ramp:1+(end-t)/ramp;
     const A=block.displacement_amplitude_m??c.displacement_amplitude_m;
     return windowedSine(A,w*(t-start),w,0,u,ramp,rising);
+  }
+
+  // Positive nodes and weights of 16-point Gauss–Legendre quadrature on [-1, 1].
+  const gaussLegendre16=[
+    [0.0950125098376374,0.1894506104550685], [0.2816035507792589,0.1826034150449236],
+    [0.4580167776572274,0.1691565193950025], [0.6178762444026438,0.1495959888165767],
+    [0.7554044083550030,0.1246289712555339], [0.8656312023878318,0.0951585116824928],
+    [0.9445750230732326,0.0622535239386479], [0.9894009349916499,0.0271524594117541],
+  ];
+
+  function halfCosineFrequencySegment(start,end,f0,f1,phase0,x0,speed){
+    const duration=end-start,delta=f1-f0,mean=(f0+f1)/2,k=Math.PI/duration;
+    const phaseAt=u=>phase0+2*Math.PI*(mean*u-delta*Math.sin(k*u)/(2*k));
+    function state(u){
+      const phase=phaseAt(u),frequency=mean-delta*Math.cos(k*u)/2;
+      const half=u/2;
+      let integral=0;
+      for(const [node,weight] of gaussLegendre16){
+        integral+=weight*(Math.sin(phaseAt(half*(1-node)))+Math.sin(phaseAt(half*(1+node))));
+      }
+      return {x:x0+speed*half*integral,v:speed*Math.sin(phase),a:speed*2*Math.PI*frequency*Math.cos(phase)};
+    }
+    return {start,end,state,endPhase:phase0+2*Math.PI*mean*duration};
+  }
+
+  function evaluateVelocitySine(t,c){
+    let data=velocitySineCache.get(c);
+    if(!data){
+      const segments=[],speed=c.velocity_amplitude_m_s;
+      let x=c.initial_position_m,phase=c.initial_phase_rad;
+      for(const [index,block] of c.frequency_blocks.entries()){
+        const [start,end]=block.analysis_interval_s;
+        const f=block.frequency_hz,w=2*Math.PI*f,x0=x,phase0=phase;
+        segments.push({start,end,state(u){
+          const angle=phase0+w*u;
+          return {x:x0+speed/w*(Math.cos(phase0)-Math.cos(angle)),
+            v:speed*Math.sin(angle),a:speed*w*Math.cos(angle)};
+        }});
+        // Each plateau has an integer number of cycles and zero net displacement.
+        const next=c.frequency_blocks[index+1];
+        if(next){
+          const transition=halfCosineFrequencySegment(end,next.analysis_interval_s[0],
+            f,next.frequency_hz,phase,x,speed);
+          segments.push(transition);
+          x=transition.state(transition.end-transition.start).x;
+          phase=transition.endPhase;
+        }
+      }
+      data={segments,finalPosition:x};
+      velocitySineCache.set(c,data);
+    }
+    if(t<=0)return {x:c.initial_position_m,v:0,a:0};
+    if(t>=c.duration_s)return {x:data.finalPosition,v:0,a:0};
+    const segment=data.segments.find(({end})=>t<end);
+    return segment.state(t-segment.start);
   }
 
   function evaluateConstantVelocity(t,c){
@@ -245,6 +301,7 @@
     if(c.waveform==='corridor_pitch_pair')return evaluatePitchPair(t,c);
     if(c.waveform==='corridor_roll')return evaluateCorridorRoll(t,c);
     if(c.waveform==='ap_position_stepped_sine')return evaluateSteppedSine(t,c);
+    if(c.waveform==='ap_velocity_sine')return evaluateVelocitySine(t,c);
     if(c.waveform==='ap_position_log_sweep')return evaluatePositionSweep(t,c);
     if(c.waveform==='ap_constant_velocity_pair')return evaluateConstantVelocityPair(t,c);
     if(c.waveform==='ap_constant_velocity')return evaluateConstantVelocity(t,c);

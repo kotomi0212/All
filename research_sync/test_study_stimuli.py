@@ -117,9 +117,15 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                 result = subprocess.run(['node','-e',code], input=json.dumps(dict(c=c,t=times.tolist(),h=step_s)),
                                         text=True,capture_output=True,check=True,cwd=ROOT.parents[1])
                 before, actual, after = np.array(json.loads(result.stdout)).transpose(1,0,2)
-                np.testing.assert_array_equal(actual[[0,-1]], 0)
                 self.assertTrue(np.isfinite(actual).all())
                 np.testing.assert_allclose((after[:,0]-before[:,0])/(2 * step_s), actual[:,1], atol=1e-7)
+                if c['waveform'] == 'ap_velocity_sine':
+                    # No trial-edge ramps in the approved velocity waveform.
+                    np.testing.assert_allclose((after[1:-1,1]-before[1:-1,1])/(2 * step_s),
+                                               actual[1:-1,2], atol=2e-7)
+                    self.check_pilot_velocity_sine(c, times, actual)
+                    continue
+                np.testing.assert_array_equal(actual[[0,-1]], 0)
                 # At C2 joins, different one-sided jerks give O(h) finite-difference error.
                 np.testing.assert_allclose((after[:,1]-before[:,1])/(2 * step_s),
                                            actual[:,2], atol=2e-7)
@@ -169,6 +175,48 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                         np.testing.assert_allclose(actual[mask,1], speed * cosine, atol=1e-12)
                         np.testing.assert_allclose(actual[mask,2], -speed * omega * sine, atol=1e-12)
                     self.assertEqual(T, blocks[-1]['analysis_interval_s'][1] + c['ramp_s'])
+
+    def check_pilot_velocity_sine(self, c, times, actual):
+        blocks = c['frequency_blocks']
+        self.assertEqual(c['cycles_per_frequency'], 10)
+        self.assertEqual(c['velocity_amplitude_m_s'], .20)
+        np.testing.assert_array_equal(actual[[0, -1], 1:], 0)
+        self.assertAlmostEqual(np.max(np.abs(actual[:, 1])), .20, delta=3e-5)
+        if len(blocks) == 1:
+            freq = blocks[0]['frequency_hz']
+            self.assertAlmostEqual(c['duration_s'], 10 / freq)
+            np.testing.assert_allclose(actual[:, 1], .20 * np.sin(2 * np.pi * freq * times), atol=1e-12)
+            np.testing.assert_array_equal(actual[[0, -1], 0], 0)
+            return
+
+        frequencies = [.1, .2, .3, .4, .5]
+        if c['condition'].endswith('_down'):
+            frequencies.reverse()
+        self.assertEqual([b['frequency_hz'] for b in blocks], frequencies)
+        self.assertEqual(c['transition_shape'], 'half_cosine_frequency')
+        self.assertAlmostEqual(c['duration_s'], 238 + 1 / 3)
+        phase_cycles = 0
+        for index, block in enumerate(blocks):
+            start, end = block['analysis_interval_s']
+            freq = frequencies[index]
+            self.assertAlmostEqual((end - start) * freq, 10)
+            plateau = (times >= start) & (times <= end)
+            phase = phase_cycles + freq * (times[plateau] - start)
+            np.testing.assert_allclose(actual[plateau, 1], .20 * np.sin(2 * np.pi * phase), atol=1e-12)
+            if index == len(blocks) - 1:
+                break
+            next_start = blocks[index + 1]['analysis_interval_s'][0]
+            self.assertEqual(c['transition_intervals_s'][index], [end, next_start])
+            self.assertAlmostEqual(next_start - end, 2.5)
+            transition = (times >= end) & (times <= next_start)
+            elapsed = times[transition] - end
+            delta = frequencies[index + 1] - freq
+            phase = phase_cycles + freq * elapsed + delta / 2 * (
+                elapsed - 2.5 / np.pi * np.sin(np.pi * elapsed / 2.5))
+            np.testing.assert_allclose(actual[transition, 1], .20 * np.sin(2 * np.pi * phase), atol=1e-12)
+            phase_cycles += (freq + delta / 2) * 2.5
+        expected_end = -.189979196089463 if c['condition'].endswith('_down') else .189979196089463
+        self.assertAlmostEqual(actual[-1, 0], expected_end, places=12)
 
     def test_stepped_sine_legacy_bridges(self):
         c = select_stimulus({}, 'study_ap_stepped_sine_5cm_s_up')

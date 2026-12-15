@@ -113,6 +113,28 @@ for(const id of ['study_sweep90','study_sweep300','study_multicosine10',...bandS
 }
 console.log('PASS: new sweep/multicosine render, log, complete and preserve the world baseline');
 
+const pilot=harness();pilot.open();pilot.sync();
+const pilotConfig={waveform:'ap_velocity_sine',duration_s:17.5,initial_position_m:0,
+ initial_phase_rad:0,velocity_amplitude_m_s:.20,post_recording_s:10,
+ hold_final_position:true,return_to_baseline_after_recording:true,
+ frequency_blocks:[{frequency_hz:.1,analysis_interval_s:[0,10]},
+  {frequency_hz:.2,analysis_interval_s:[12.5,17.5]}]};
+pilot.deliver({type:'config',stimulus:pilotConfig});
+pilot.deliver({type:'start',trial_id:'pilot',scheduled_pc_s:pilot.clock+103});
+drive(pilot,300);
+const pilotEnd=-waveform.evaluate(pilotConfig.duration_s,pilotConfig).x;
+assert(Math.abs(pilotEnd)>.05);
+assert.equal(pilot.world.position.z,pilotEnd);
+const postFrames=pilot.messages.filter(m=>m.recording_phase==='post-stimulus');
+assert(postFrames.length>90);
+assert(postFrames.every(m=>m.ap_m===-pilotEnd&&m.ap_m_s===0&&m.ap_m_s2===0));
+drive(pilot,10);
+assert(pilot.messages.some(m=>m.type==='ended'&&m.reason==='complete'));
+assert(pilot.world.position.z>pilotEnd&&pilot.world.position.z<0);
+drive(pilot,20);
+assert.equal(pilot.world.position.z,0);
+console.log('PASS: pilot sine logs a static post-stimulus interval and then returns to baseline');
+
 const sweep300=JSON.parse(fs.readFileSync(__dirname+'/study_profiles/study_sweep300.json'));
 assert.equal(waveform.evaluate(0,sweep300).x,0);
 assert.equal(waveform.evaluate(0,sweep300).v,0);

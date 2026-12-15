@@ -54,7 +54,7 @@ function finish(reason,cancelReservation=true){
   if(target){
     const event={type:'ended',trial_id:target.trial_id,q_s:now(),reason};
     if(!send(event))pendingEnded=event;
-    if(active&&reason!=='complete'){
+    if(active&&(reason!=='complete'||config.return_to_baseline_after_recording)){
       const z=document.querySelector('#world').object3D.position.z;
       returning={at:now(),z,target_z:active.base_z};
     }
@@ -129,7 +129,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v11',dot_room:!!window.DotRoomScene});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v12',dot_room:!!window.DotRoomScene});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};

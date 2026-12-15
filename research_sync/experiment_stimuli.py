@@ -39,6 +39,53 @@ for direction in ('up', 'down'):
     FILENAMES[f'study_ap_stepped_sine_{direction}'] = f'ap_stepped_sine_5cycles_{direction}'
     FILENAMES[f'study_ap_sine_sweep_{direction}'] = f'200s_ap_sine_sweep_{direction}'
 
+# Keep the pilot conditions separate from the existing five-cycle protocols.
+PILOT_CYCLES = 10
+PILOT_TRANSITION_S = 2.5
+
+
+def register_pilot_sine(stem, label, frequencies):
+    condition = f'study_{stem}'
+    blocks = []
+    transitions = []
+    start = 0
+    for index, frequency in enumerate(frequencies):
+        end = start + PILOT_CYCLES / frequency
+        blocks.append(dict(frequency_hz=frequency, analysis_interval_s=[start, end],
+                           displacement_amplitude_m=.20 / (tau * frequency)))
+        if index < len(frequencies) - 1:
+            start = end + PILOT_TRANSITION_S
+            transitions.append([end, start])
+    PROFILES[condition] = dict(
+        schema=21, waveform='ap_velocity_sine', condition=condition, enabled=True,
+        fixation=None, duration_s=end, velocity_amplitude_m_s=.20,
+        initial_phase_rad=0, initial_position_m=0, cycles_per_frequency=PILOT_CYCLES,
+        frequency_blocks=blocks,
+    )
+    if transitions:
+        PROFILES[condition].update(
+            transition_shape='half_cosine_frequency', transition_duration_s=PILOT_TRANSITION_S,
+            transition_intervals_s=transitions, hold_final_position=True,
+            return_to_baseline_after_recording=True,
+        )
+    LABELS[label] = condition
+    FILENAMES[condition] = stem
+
+
+for frequency in FREQUENCIES_HZ:
+    register_pilot_sine(
+        f'pilot_ap_single_sine_20cm_s_{frequency:.1f}hz_10cycles',
+        f'予備① 単一正弦波 {frequency:.1f} Hz・±20 cm/s・10周期', (frequency,),
+    )
+
+for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[::-1])):
+    band = f'{frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz'
+    register_pilot_sine(
+        f'pilot_ap_stepped_sine_20cm_s_10cycles_{direction}',
+        f'予備② 段階正弦波 {direction.upper()} {band}・±20 cm/s・各10周期・遷移2.5秒',
+        frequencies,
+    )
+
 for speed_cm_s in (10, 50):
     stem = f'ap_constant_{speed_cm_s}cm_s_forward_backward_rest100s'
     FILENAMES[f'study_{stem}'] = f'174s_{stem}'
