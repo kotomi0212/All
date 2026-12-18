@@ -36,6 +36,12 @@ class StudyStimuliTests(unittest.TestCase):
             c=select_stimulus({},condition)
             self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI)
         self.assertTrue(select_stimulus({},'pilot_rest')['enabled'])
+        pilot = 'pilot_ap_single_sine_20cm_s_0.2hz'
+        self.assertEqual(conditions['予備① 単一正弦波 0.2 Hz・±20 cm/s・15周期'],
+                         f'study_{pilot}_15cycles')
+        self.assertEqual(STIMULI[f'study_{pilot}_15cycles'], f'{pilot}_15cycles')
+        self.assertNotIn(f'study_{pilot}_10cycles', conditions.values())
+        self.assertEqual(STIMULI[f'study_{pilot}_10cycles'], f'{pilot}_10cycles')
         self.assertFalse(any('constant_1cm_s_' in c for c in conditions.values()))
         for speed in (5, 10, 50, 100, 500):
             c = select_stimulus({}, f'study_ap_constant_{speed}cm_s_forward_backward_rest30s')
@@ -178,17 +184,20 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
 
     def check_pilot_velocity_sine(self, c, times, actual):
         blocks = c['frequency_blocks']
-        self.assertEqual(c['cycles_per_frequency'], 10)
         self.assertEqual(c['velocity_amplitude_m_s'], .20)
         np.testing.assert_array_equal(actual[[0, -1], 1:], 0)
         self.assertAlmostEqual(np.max(np.abs(actual[:, 1])), .20, delta=3e-5)
         if len(blocks) == 1:
             freq = blocks[0]['frequency_hz']
-            self.assertAlmostEqual(c['duration_s'], 10 / freq)
+            cycles = 15 if freq == .2 else 10
+            self.assertEqual(c['cycles_per_frequency'], cycles)
+            self.assertAlmostEqual(c['duration_s'], cycles / freq)
+            self.assertEqual(blocks[0]['analysis_interval_s'], [0, c['duration_s']])
             np.testing.assert_allclose(actual[:, 1], .20 * np.sin(2 * np.pi * freq * times), atol=1e-12)
             np.testing.assert_array_equal(actual[[0, -1], 0], 0)
             return
 
+        self.assertEqual(c['cycles_per_frequency'], 10)
         frequencies = [.1, .2, .3, .4, .5]
         if c['condition'].endswith('_down'):
             frequencies.reverse()

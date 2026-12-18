@@ -44,13 +44,13 @@ PILOT_CYCLES = 10
 PILOT_TRANSITION_S = 2.5
 
 
-def register_pilot_sine(stem, label, frequencies):
+def register_pilot_sine(stem, label, frequencies, *, cycles=PILOT_CYCLES):
     condition = f'study_{stem}'
     blocks = []
     transitions = []
     start = 0
     for index, frequency in enumerate(frequencies):
-        end = start + PILOT_CYCLES / frequency
+        end = start + cycles / frequency
         blocks.append(dict(frequency_hz=frequency, analysis_interval_s=[start, end],
                            displacement_amplitude_m=.20 / (tau * frequency)))
         if index < len(frequencies) - 1:
@@ -59,7 +59,7 @@ def register_pilot_sine(stem, label, frequencies):
     PROFILES[condition] = dict(
         schema=21, waveform='ap_velocity_sine', condition=condition, enabled=True,
         fixation=None, duration_s=end, velocity_amplitude_m_s=.20,
-        initial_phase_rad=0, initial_position_m=0, cycles_per_frequency=PILOT_CYCLES,
+        initial_phase_rad=0, initial_position_m=0, cycles_per_frequency=cycles,
         frequency_blocks=blocks,
     )
     if transitions:
@@ -73,10 +73,15 @@ def register_pilot_sine(stem, label, frequencies):
 
 
 for frequency in FREQUENCIES_HZ:
+    cycles = 15 if frequency == .2 else PILOT_CYCLES
     register_pilot_sine(
-        f'pilot_ap_single_sine_20cm_s_{frequency:.1f}hz_10cycles',
-        f'予備① 単一正弦波 {frequency:.1f} Hz・±20 cm/s・10周期', (frequency,),
+        f'pilot_ap_single_sine_20cm_s_{frequency:.1f}hz_{cycles}cycles',
+        f'予備① 単一正弦波 {frequency:.1f} Hz・±20 cm/s・{cycles}周期', (frequency,),
+        cycles=cycles,
     )
+
+# Keep the retired condition's filename for earlier recordings.
+FILENAMES['study_pilot_ap_single_sine_20cm_s_0.2hz_10cycles'] = 'pilot_ap_single_sine_20cm_s_0.2hz_10cycles'
 
 for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[::-1])):
     band = f'{frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz'
