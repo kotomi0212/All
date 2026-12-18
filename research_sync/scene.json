@@ -8,7 +8,7 @@
     "widthM": 6,
     "heightM": 3,
     "depthM": 7,
-    "frontWallDistanceM": 1.5,
+    "frontWallDistanceM": 1,
     "pointsPerSquareM": 400,
     "pointDiameterM": 0.007,
     "seed": 28719,

@@ -20,7 +20,7 @@ function ready(){return !!config&&ws?.readyState===1&&now()-lastPong<2&&model()!
 function applyScene(s={roomHeightM:3,roomSizeM:6,frontWallDistanceM:3,gridSpacingM:.5}){
   window.TrainScene?.select(s.environment||'grid');
   window.CorridorScene?.select(s.environment,s.corridor);
-  window.DotRoomScene?.select(s.environment,s.dotRoom);
+  window.DotRoomScene?.select(s.environment,s.dotRoom,config.eye_height_m);
   const w=s.roomSizeM,h=s.roomHeightM,d=s.frontWallDistanceM,g=s.gridSpacingM,z=w/2-d;
   const texture=s.gridLineWidthM===.05?'#grid-thick':'#grid-standard';
   for(const [id,width,height,position,rotation] of [

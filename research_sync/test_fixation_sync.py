@@ -71,7 +71,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             if environment=='corridor':
                                 self.assertEqual(config['scene']['corridor']['widthM'],4)
                             self.assertEqual(config['eye_height_m'],1.55)
-                            self.assertEqual(config['scene']['frontWallDistanceM'],{'grid_near':1.5,'dot_room':1.5}.get(environment,3))
+                            self.assertEqual(config['scene']['frontWallDistanceM'],{'grid_near':1.5,'dot_room':1}.get(environment,3))
                             if environment=='dot_room':
                                 room=config['scene']['dotRoom']
                                 self.assertEqual((room['widthM'],room['heightM'],room['depthM'],room['apertureDiameterDeg']),(6,3,7,20))

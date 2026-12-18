@@ -1,7 +1,7 @@
 (() => {
   let room, floor, sceneConfig;
 
-  function build(c) {
+  function build(c, eyeHeightM) {
     const T = AFRAME.THREE;
     const centerZ = c.depthM / 2 - c.frontWallDistanceM;
     const frontZ = -c.frontWallDistanceM;
@@ -57,7 +57,7 @@
     geometry.setAttribute('uv', new T.Float32BufferAttribute(uv, 2));
     geometry.setIndex(indices);
     const uniforms = {
-      headPosition: {value: new T.Vector3()},
+      headPosition: {value: new T.Vector3(0, eyeHeightM ?? 0, 0)},
       headForward: {value: new T.Vector3(0, 0, -1)},
       apertureCos: {value: Math.cos(T.MathUtils.degToRad(c.apertureDiameterDeg / 2))},
     };
@@ -79,10 +79,10 @@
     const eyePosition = new T.Vector3();
     let referenceSession;
     dots.onBeforeRender = (renderer, scene, camera) => {
-      // Capture eye height once per viewing session. Keep the aperture in room
+      // Fall back to XR height only without a PC measurement. Keep the aperture in room
       // coordinates so head motion and stimulus translation never change which dots vanish.
       const session = renderer.xr.isPresenting ? renderer.xr.getSession() : null;
-      if (referenceSession === session) return;
+      if (Number.isFinite(eyeHeightM) || referenceSession === session) return;
       const xrEyes = renderer.xr.isPresenting ? renderer.xr.getCamera().cameras : null;
       const views = xrEyes?.length ? xrEyes : [camera];
       let height = 0;
@@ -100,10 +100,10 @@
   }
 
   window.DotRoomScene = {
-    select(environment, config) {
+    select(environment, config, eyeHeightM) {
       const active = environment === 'dot_room';
       if (active) {
-        const nextConfig = JSON.stringify(config);
+        const nextConfig = JSON.stringify([config, eyeHeightM]);
         if (nextConfig !== sceneConfig) {
           room?.traverse(object => {
             object.geometry?.dispose();
@@ -111,7 +111,7 @@
           });
           floor?.geometry.dispose();
           floor?.material.dispose();
-          ({walls: room, ground: floor} = build(config));
+          ({walls: room, ground: floor} = build(config, eyeHeightM));
           sceneConfig = nextConfig;
         }
         document.querySelector('#sweep-room').setAttribute('visible', false);

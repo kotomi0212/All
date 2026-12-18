@@ -24,7 +24,7 @@ NEAR_GRID_LABEL='格子室（正面壁まで1.5 m・線幅5 cm）'
 ENVIRONMENTS={
     '従来の格子室':'grid',
     NEAR_GRID_LABEL:'grid_near',
-    '点群室（正面1.5 m・左右各3 m・中央20°）':'dot_room',
+    '点群室（正面1 m・左右各3 m・中央20°）':'dot_room',
     '電車の車窓（景色の自動スクロールなし）':'train',
     '点群の無限廊下':'corridor',
 }
