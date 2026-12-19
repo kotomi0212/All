@@ -45,7 +45,7 @@ async def run(args):
     height_request=None
     stop_event=asyncio.Event();imu_check_stop=asyncio.Event();rtts=deque(maxlen=240)
     state=dict(phase='idle',trial_id=None,elapsed_s=0.,scheduled_pc_s=None,duration_s=config['duration_s'],
-        eye_height_m=None,eye_height_q_s=None,height_pending=False,
+        eye_height_m=None,eye_height_q_s=None,height_pending=False,aperture_offset_cm=0,aperture_x_cm=0,
         start_delay_s=args.start_delay,quest_xr=False,quest_visible=False,quest_rendering=False,
         quest_last_seen_s=None,sync_probes=0,rtt_median_ms=None,quest_software_current=False,
         vendor_available=None,combalance_state='待機（開始時に接続確認）' if args.vendor_directory else '実機取得なし',
@@ -54,7 +54,7 @@ async def run(args):
     def record(kind,**data):
         log.write(json.dumps(dict(kind=kind,pc_monotonic_s=time.perf_counter(),pc_epoch_s=time.time(),**data),ensure_ascii=False)+'\n')
     def snapshot():
-        return dict(type='system_status',service_version='pc-acquisition-v11',**state,
+        return dict(type='system_status',service_version='pc-acquisition-v13',**state,
             pc_now_s=time.perf_counter(),quest_connected='quest' in list(peers.values()),
             vendor_enabled=bool(args.vendor_directory),scene=config['scene'],
             busy=trial is not None or capture is not None or bool(finishing) or state['imu_checking'])
@@ -221,7 +221,7 @@ async def run(args):
             if role=='quest' and 'quest' in peers.values():await ws.close(1008,'one Quest per session');return
             peers[ws]=role
             if hello.get('subscribe_status'):subscribers.add(ws)
-            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v13' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True)
+            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v16' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True)
             record('connected',role=role)
             await ws.send(json.dumps(dict(type='config',stimulus=config,start_delay_s=args.start_delay,vendor_enabled=bool(args.vendor_directory))))
             async for raw in ws:
@@ -236,13 +236,28 @@ async def run(args):
                     state.update(imu_checking=True,imu_status='checking',last_error=None,imu_warning=None,
                                  combalance_state='接続・取得準備中')
                     launch(check_imu())
+                elif kind=='adjust_aperture' and role=='operator':
+                    step=msg.get('step_cm');axis=msg.get('axis','y')
+                    height=state['eye_height_m']
+                    if (axis not in ('x','y') or type(step) is not int or step not in (-5,-1,0,1,5) or height is None
+                            or snapshot()['busy'] or state['height_pending'] or not state['quest_software_current']
+                            or config['scene']['environment']!='dot_room'):
+                        await ws.send(json.dumps(dict(type='error',message='点群室の待機中に目線高さを取得してください')));continue
+                    x=state['aperture_x_cm'];y=state['aperture_offset_cm']
+                    if not step:x=y=0
+                    elif axis=='x':x+=step
+                    else:y+=step
+                    if max(abs(x),abs(y))>50:continue
+                    state.update(aperture_x_cm=x,aperture_offset_cm=y)
+                    record('aperture_offset',x_cm=x,offset_cm=y,eye_height_m=height)
+                    await broadcast(dict(type='aperture_offset',x_cm=x,offset_cm=y,height_m=height))
                 elif kind=='capture_height' and role=='operator':
                     if trial or capture is not None or finishing or 'quest' not in peers.values() or not state['quest_software_current']:
                         await ws.send(json.dumps(dict(type='error',message='試行の保存完了とQuestの接続を確認してください')));continue
                     height_request=str(uuid.uuid4());state.update(height_pending=True)
                     record('height_requested',request_id=height_request)
                     state['height_requested_pc_s']=time.perf_counter()
-                    await broadcast(dict(type='capture_height',request_id=height_request))
+                    await broadcast(dict(type='capture_height',request_id=height_request,x_cm=state['aperture_x_cm'],offset_cm=state['aperture_offset_cm']))
                 elif kind=='height_result' and role=='quest':
                     if not state['height_pending'] or not height_request or msg.get('request_id')!=height_request:continue
                     state['height_pending']=False;height_request=None
@@ -317,6 +332,8 @@ async def run(args):
                         if state['eye_height_m'] is not None:
                             config['roll_axis_height_m']=state['eye_height_m']
                     config['scene']['environment']=environment
+                    if environment=='dot_room':
+                        config.update(aperture_x_cm=state['aperture_x_cm'],aperture_offset_cm=state['aperture_offset_cm'])
                     if environment=='grid_near':
                         config['scene'].update(frontWallDistanceM=1.5,gridLineWidthM=.05)
                     trial=str(uuid.uuid4());state.update(trial_id=trial,elapsed_s=0.,scheduled_pc_s=None,last_error=None,imu_warning=None)

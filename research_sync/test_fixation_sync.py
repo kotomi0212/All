@@ -30,7 +30,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     except OSError:await asyncio.sleep(.1)
                 else:self.fail('Server did not start')
                 async with quest:
-                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v13',dot_room=True)))
+                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v16',dot_room=True)))
                     self.assertFalse((await receive(quest,'config'))['vendor_enabled'])
                     from .study_stimuli import available_conditions
                     with urlopen(f'http://127.0.0.1:{http}/operator.html',timeout=5) as response:
@@ -44,13 +44,19 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     with urlopen(f'http://127.0.0.1:{http}/dot-room-scene.js',timeout=5) as response:
                         self.assertIn(b'window.DotRoomScene',response.read())
                     async with connect(f'ws://127.0.0.1:{ws}') as operator:
-                        await operator.send(json.dumps(dict(role='operator',token='test')));await receive(operator,'config')
+                        await operator.send(json.dumps(dict(role='operator',token='test',subscribe_status=True)));await receive(operator,'config')
                         # Fixed-point trials must not start before an explicit height capture.
                         await operator.send(json.dumps(dict(type='start',condition='dot',start_delay_s=3)))
                         self.assertIn('目線高さ', (await receive(operator,'error'))['message'])
                         await operator.send(json.dumps(dict(type='capture_height')))
                         request=await receive(quest,'capture_height')
                         await quest.send(json.dumps(dict(type='height_result',request_id=request['request_id'],ok=True,height_m=1.55,q_s=1)))
+                        async with asyncio.timeout(5):
+                            while (await receive(operator,'system_status'))['eye_height_m'] is None:pass
+                        for axis,step,x,y in [('y',-1,0,-1),('x',-1,-1,-1),('x',1,0,-1),('x',1,1,-1),('y',1,1,0),('y',0,0,0)]:
+                            await operator.send(json.dumps(dict(type='adjust_aperture',axis=axis,step_cm=step)))
+                            update=await receive(quest,'aperture_offset')
+                            self.assertEqual((update['x_cm'],update['offset_cm'],update['height_m']),(x,y,1.55))
                         await operator.send(json.dumps(dict(type='start',condition='pilot_five_x2',start_delay_s=3)))
                         self.assertIn('上限', (await receive(operator,'error'))['message'])
                         await operator.send(json.dumps(dict(type='start',environment='dot_room',

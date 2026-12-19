@@ -28,7 +28,7 @@ ENVIRONMENTS={
     '電車の車窓（景色の自動スクロールなし）':'train',
     '点群の無限廊下':'corridor',
 }
-SERVICE_VERSION='pc-acquisition-v11'
+SERVICE_VERSION='pc-acquisition-v13'
 
 class ControlApp:
     def __init__(self,root):
@@ -69,11 +69,29 @@ class ControlApp:
         self.environment_box=ttk.Combobox(frame,textvariable=self.environment,values=list(ENVIRONMENTS),state='readonly',width=56)
         self.environment_box.pack(anchor='w')
         height_row=ttk.Frame(frame);height_row.pack(fill='x',pady=5)
-        self.height_button=ttk.Button(height_row,text='目線高さを取得し直す',command=lambda:self.submit(self.command(dict(type='capture_height'))),state='disabled')
+        self.height_button=ttk.Button(height_row,text='目線高さを取得し直す',command=self.capture_height,state='disabled')
         self.height_button.pack(side='left');self.eye_height=tk.StringVar(value='点群室では刺激開始時に毎回自動取得')
         ttk.Label(height_row,textvariable=self.eye_height).pack(side='left',padx=12)
         self.imu_button=ttk.Button(height_row,text='頭部IMUの信号確認',command=lambda:self.submit(self.command(dict(type='check_imu'))),state='disabled')
         self.imu_button.pack(side='left')
+        adjust=ttk.Frame(frame);adjust.pack(fill='x',pady=2)
+        self.offset_label=tk.StringVar(value='円形  左右 +0 cm  上下 +0 cm')
+        ttk.Label(adjust,textvariable=self.offset_label,width=32).pack(side='left')
+        self.offset_buttons=[]
+        self.held_direction=self.repeat_timer=None
+        self.directions={'Left':('x',-1),'Right':('x',1),'Up':('y',1),'Down':('y',-1)}
+        for key,label in zip(self.directions,'←→↑↓'):
+            button=ttk.Button(adjust,text=label,width=4,state='disabled',command=lambda k=key:self.adjust_aperture(k))
+            button.bind('<ButtonPress-1>',lambda e,k=key:self.begin_adjustment(k))
+            button.bind('<ButtonRelease-1>',self.end_adjustment)
+            button.bind('<Leave>',self.end_adjustment)
+            button.pack(side='left',padx=2);self.offset_buttons.append(button)
+            root.bind(f'<KeyPress-{key}>',self.aperture_key)
+            root.bind(f'<KeyRelease-{key}>',self.release_key)
+        reset=ttk.Button(adjust,text='補正リセット',state='disabled',command=lambda:self.adjust_aperture(None))
+        reset.pack(side='left',padx=4);self.offset_buttons.append(reset)
+        ttk.Label(adjust,text='矢印で 1 cm、長押しで連続移動').pack(side='left',padx=4)
+        root.bind('<FocusOut>',self.end_adjustment)
         self.preview_requested=tk.BooleanVar(value=False)
         self.preview_box=ttk.Checkbutton(frame,text='VR映像確認（床反力計なし）',variable=self.preview_requested)
         self.preview_box.pack(anchor='w',pady=(6,0))
@@ -107,6 +125,34 @@ class ControlApp:
         if self.connection_task is not None and not self.connection_task.done():return
         name=filedialog.askdirectory()
         if name:self.save_root.set(name)
+    def capture_height(self):
+        self.root.focus_set()
+        self.submit(self.command(dict(type='capture_height')))
+    def aperture_key(self,event):
+        if isinstance(event.widget,(ttk.Entry,tk.Entry,tk.Text,tk.Spinbox)) or event.state & 12:return
+        return self.begin_adjustment(event.keysym)
+    def release_key(self,event):
+        if event.keysym==self.held_direction:self.end_adjustment()
+    def begin_adjustment(self,key):
+        if self.offset_buttons[0].instate(['disabled']):return 'break'
+        if self.held_direction!=key:
+            self.end_adjustment()
+            self.held_direction=key
+            self.adjust_aperture(key)
+            self.repeat_timer=self.root.after(300,self.repeat_adjustment)
+        return 'break'
+    def repeat_adjustment(self):
+        self.repeat_timer=None
+        if self.held_direction:
+            self.adjust_aperture(self.held_direction)
+            self.repeat_timer=self.root.after(100,self.repeat_adjustment)
+    def end_adjustment(self,event=None):
+        if self.repeat_timer is not None:self.root.after_cancel(self.repeat_timer)
+        self.held_direction=self.repeat_timer=None
+    def adjust_aperture(self,key):
+        if key is None:self.end_adjustment()
+        axis,step=self.directions.get(key,('y',0))
+        self.submit(self.command(dict(type='adjust_aperture',axis=axis,step_cm=step)))
     def open_folder(self):
         if self.named_directory:os.startfile(self.named_directory);return
         path=Path(self.last_status.get('last_export') or self.last_status['save_directory']) if self.last_status else Path(self.save_root.get())
@@ -233,6 +279,13 @@ class ControlApp:
             if height is not None:label+=f'（直近 {height:.3f} m）'
             self.eye_height.set(label)
         self.height_button['state']='normal' if self.connected and s['quest_software_current'] and s['quest_connected'] and not s['busy'] and not pending else 'disabled'
+        offset=s.get('aperture_offset_cm',0)
+        x=s.get('aperture_x_cm',0)
+        self.offset_label.set(f'円形  左右 {x:+d} cm  上下 {offset:+d} cm')
+        adjustable=(self.height_button.instate(['!disabled']) and height is not None
+                    and s.get('scene',{}).get('environment')=='dot_room')
+        if not adjustable:self.end_adjustment()
+        for button in self.offset_buttons:button['state']='normal' if adjustable else 'disabled'
         self.imu_button['state']='normal' if self.connected and s.get('vendor_enabled') and s['vendor_available'] is not False and not s['busy'] and not self.review_busy else 'disabled'
         for field in self.participant_fields:field['state']='disabled' if preview or s['busy'] or self.review_busy else 'normal'
         self.reset_number['state']='disabled' if preview or s['busy'] or self.review_busy else 'normal'
@@ -287,6 +340,8 @@ class ControlApp:
             elif kind=='prepared':self.connect_button['state']='normal'
             elif kind=='status':self.show_status(value)
             elif kind=='disconnected':
+                self.end_adjustment()
+                for button in self.offset_buttons:button['state']='disabled'
                 self.connected=False;self.start_button['state']='disabled';self.imu_button['state']='disabled'
                 self.cards['imu'].set('未確認');self.phase.set('自動再接続中…')
             elif kind=='error':
@@ -313,6 +368,7 @@ class ControlApp:
             elif kind=='closed':self.root.destroy();return
         self.root.after(100,self.drain)
     def close(self):
+        self.end_adjustment()
         if self.connecting:
             messagebox.showinfo('接続準備','接続準備が終わってから終了してください。',parent=self.root);return
         if self.last_status and self.last_status.get('busy'):

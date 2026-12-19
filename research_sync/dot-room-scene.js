@@ -102,10 +102,10 @@
   }
 
   window.DotRoomScene = {
-    setEyeHeight(height) {
+    setEyeHeight(height, x = 0) {
       if (!room?.visible || !apertureOrigin) throw new Error('点群室の準備ができていません');
       heightLocked = true;
-      apertureOrigin.set(0, height, 0);
+      apertureOrigin.set(x, height, 0);
     },
     select(environment, config, eyeHeightM) {
       const active = environment === 'dot_room';

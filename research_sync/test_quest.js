@@ -167,7 +167,7 @@ assert.equal(dotRoomSetup.room_depth_m,7);
 assert.equal(dotRoomSetup.aperture_diameter_deg,20);
 assert.equal(dotRoomSetup.grid_spacing_m,null);
 const measured=[];
-dotRoom.ctx.window.DotRoomScene.setEyeHeight=y=>measured.push(y);
+dotRoom.ctx.window.DotRoomScene.setEyeHeight=(y,x)=>measured.push([y,x]);
 let eyeY=1.43;
 dotRoom.scene.renderer.xr.getReferenceSpace=()=>({});
 dotRoom.scene.renderer.xr.getFrame=()=>({getViewerPose:()=>eyeY===null?null:{transform:{position:{y:eyeY}}}});
@@ -176,12 +176,17 @@ dotRoom.ctx.window.FixationTarget={captureHeight:()=>eyeY,configure(){},tick(){}
 for(const height of [1.43,1.63]){
   eyeY=height;
   dotRoom.deliver({type:'capture_height',request_id:String(height)});
-  assert.equal(measured.at(-1),height);
+  assert.equal(measured.at(-1)[0],height);
   assert.equal(dotRoom.messages.findLast(m=>m.type==='height_result').height_m,height);
 }
+dotRoom.deliver({type:'aperture_offset',offset_cm:-15,x_cm:7,height_m:eyeY});
+assert.deepStrictEqual(measured.at(-1),[eyeY-.15,.07]);
+dotRoom.deliver({type:'capture_height',request_id:'adjusted',offset_cm:-15,x_cm:7});
+assert.deepStrictEqual(measured.at(-1),[eyeY-.15,.07]);
+assert.equal(dotRoom.messages.findLast(m=>m.type==='height_result').height_m,eyeY);
 measured.length=0;
 for(const [id,height] of [['a',1.51],['b',1.46],['missing',null]]){
-  dotRoom.deliver({type:'config',stimulus:{...config,scene:{...defaultScene,environment:'dot_room'}}});
+  dotRoom.deliver({type:'config',stimulus:{...config,aperture_offset_cm:-15,aperture_x_cm:7,scene:{...defaultScene,environment:'dot_room'}}});
   dotRoom.deliver({type:'start',trial_id:id,scheduled_pc_s:dotRoom.clock+103});
   drive(dotRoom,28);
   eyeY=height;
@@ -198,7 +203,7 @@ for(const [id,height] of [['a',1.51],['b',1.46],['missing',null]]){
     dotRoom.deliver({type:'stop'});
   }
 }
-assert.deepStrictEqual(measured,[1.51,1.46]);
+assert.deepStrictEqual(measured,[[1.51-.15,.07],[1.46-.15,.07]]);
 nearRoom.deliver({type:'config',stimulus:{...config,scene:{...defaultScene,environment:'grid_near',frontWallDistanceM:1.5,gridLineWidthM:.05}}});
 assert.equal(nearRoom.elements['#scene-front'].attributes.position[0],'0 1.5 -1.5');
 assert.equal(nearRoom.elements['#scene-back'].attributes.position[0],'0 1.5 4.5');

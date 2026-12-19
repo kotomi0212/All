@@ -77,7 +77,7 @@ function checkReservation(activate){
         const pose=xr.getFrame().getViewerPose(xr.getReferenceSpace());
         const height=pose?.transform.position.y;
         if(!Number.isFinite(height)||height<=.3||height>3||pose.emulatedPosition)throw new Error('Invalid XR pose');
-        window.DotRoomScene.setEyeHeight(height);
+        window.DotRoomScene.setEyeHeight(height+(config.aperture_offset_cm??0)/100,(config.aperture_x_cm??0)/100);
         send({type:'trial_height',trial_id:id,height_m:height,q_s:q});
       }catch(error){
         reservation=null;pendingStart=false;
@@ -114,13 +114,16 @@ function onMessage(event){
       ...(dotRoom?{room_depth_m:dotRoom.depthM,aperture_diameter_deg:dotRoom.apertureDiameterDeg}:{}),alignment_required:false});
     if(pendingEnded){send(pendingEnded);pendingEnded=null;}
   }
+  if(m.type==='aperture_offset'&&config?.scene?.environment==='dot_room'&&!active&&!reservation){
+    window.DotRoomScene.setEyeHeight(m.height_m+m.offset_cm/100,(m.x_cm??0)/100);
+  }
   if(m.type==='capture_height'){
     try{
       if(active||reservation||returning)throw new Error('試行中・予約中は高さを変更できません');
       if(!immersed()||!visible()||lastFrame===null||now()-lastFrame>.25)throw new Error('Questを装着してVR表示に入ってください');
       const height=window.FixationTarget.captureHeight(scene());
       if(config?.scene?.environment==='dot_room'){
-        window.DotRoomScene.setEyeHeight(height);
+        window.DotRoomScene.setEyeHeight(height+(m.offset_cm??0)/100,(m.x_cm??0)/100);
       }
       send({type:'height_result',request_id:m.request_id,ok:true,height_m:height,q_s:now()});
     }catch(error){send({type:'height_result',request_id:m.request_id,ok:false,message:error.message,q_s:now()});}
@@ -147,7 +150,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v13',dot_room:!!window.DotRoomScene});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v16',dot_room:!!window.DotRoomScene});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};
