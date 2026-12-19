@@ -31,17 +31,17 @@ class StudyStimuliTests(unittest.TestCase):
             with self.assertRaises(ValueError):select_stimulus({},old)
     def test_new_profiles_and_enabled_catalogue(self):
         conditions=available_conditions()
-        self.assertEqual(list(conditions.values()),[*EXPERIMENT_PROFILES,'pilot_rest','corridor_pitch_10deg_s','corridor_pitch_50deg_s','corridor_roll_10deg_s'])
+        expected = [f'study_pilot_ap_single_sine_20cm_s_{f:.1f}hz_15cycles' for f in (.1,.2,.3,.4,.5)]
+        for key in expected:
+            stem = key.removeprefix('study_')
+            self.assertEqual(STIMULI[key], stem)
+            self.assertEqual(STIMULI[key.replace('15cycles','10cycles')], stem.replace('15cycles','10cycles'))
+        expected += [f'study_pilot_ap_stepped_sine_20cm_s_10cycles_{d}' for d in ('up','down')]
+        self.assertEqual(list(conditions.values()), expected)
         for condition in (*EXPERIMENT_PROFILES, *LABELS.values()):
             c=select_stimulus({},condition)
             self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI)
         self.assertTrue(select_stimulus({},'pilot_rest')['enabled'])
-        pilot = 'pilot_ap_single_sine_20cm_s_0.2hz'
-        self.assertEqual(conditions['予備① 単一正弦波 0.2 Hz・±20 cm/s・15周期'],
-                         f'study_{pilot}_15cycles')
-        self.assertEqual(STIMULI[f'study_{pilot}_15cycles'], f'{pilot}_15cycles')
-        self.assertNotIn(f'study_{pilot}_10cycles', conditions.values())
-        self.assertEqual(STIMULI[f'study_{pilot}_10cycles'], f'{pilot}_10cycles')
         self.assertFalse(any('constant_1cm_s_' in c for c in conditions.values()))
         for speed in (5, 10, 50, 100, 500):
             c = select_stimulus({}, f'study_ap_constant_{speed}cm_s_forward_backward_rest30s')
@@ -53,14 +53,14 @@ class StudyStimuliTests(unittest.TestCase):
                 self.assertIn(retired, STIMULI)
             for speed_cm_s in (5, 10):
                 condition = f'study_ap_stepped_sine_{speed_cm_s}cm_s_{direction}'
-                self.assertIn(condition, conditions.values())
+                self.assertNotIn(condition, conditions.values())
                 self.assertEqual(profile(condition)['velocity_amplitude_m_s'], speed_cm_s / 100)
 
     def test_corridor_roll_speed_variants(self):
         for speed, duration in ((10, 38), (50, 9.2)):
             condition = f'corridor_roll_{speed}deg_s'
             c = select_stimulus({}, condition)
-            self.assertEqual(condition in available_conditions().values(), speed == 10)
+            self.assertNotIn(condition,available_conditions().values())
             self.assertIn(condition, STIMULI)
             self.assertEqual(c['roll_speed_deg_s'], speed)
             self.assertEqual(c['duration_s'], duration)
@@ -78,7 +78,7 @@ class StudyStimuliTests(unittest.TestCase):
         for speed, leg, duration in ((10, 38, 106), (50, 9.2, 48.4)):
             condition=f'corridor_pitch_{speed}deg_s'
             c=select_stimulus({},condition)
-            self.assertIn(condition,available_conditions().values())
+            self.assertNotIn(condition,available_conditions().values())
             self.assertIn(condition,STIMULI)
             self.assertEqual(c['duration_s'],duration)
             self.assertEqual(c['wheel_radius_m'],15)
@@ -184,20 +184,18 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
 
     def check_pilot_velocity_sine(self, c, times, actual):
         blocks = c['frequency_blocks']
+        self.assertEqual(c['cycles_per_frequency'], 15 if len(blocks) == 1 else 10)
         self.assertEqual(c['velocity_amplitude_m_s'], .20)
         np.testing.assert_array_equal(actual[[0, -1], 1:], 0)
         self.assertAlmostEqual(np.max(np.abs(actual[:, 1])), .20, delta=3e-5)
         if len(blocks) == 1:
             freq = blocks[0]['frequency_hz']
-            cycles = 15 if freq == .2 else 10
-            self.assertEqual(c['cycles_per_frequency'], cycles)
-            self.assertAlmostEqual(c['duration_s'], cycles / freq)
+            self.assertAlmostEqual(c['duration_s'], 15 / freq)
             self.assertEqual(blocks[0]['analysis_interval_s'], [0, c['duration_s']])
             np.testing.assert_allclose(actual[:, 1], .20 * np.sin(2 * np.pi * freq * times), atol=1e-12)
             np.testing.assert_array_equal(actual[[0, -1], 0], 0)
             return
 
-        self.assertEqual(c['cycles_per_frequency'], 10)
         frequencies = [.1, .2, .3, .4, .5]
         if c['condition'].endswith('_down'):
             frequencies.reverse()

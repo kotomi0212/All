@@ -40,11 +40,12 @@ for direction in ('up', 'down'):
     FILENAMES[f'study_ap_sine_sweep_{direction}'] = f'200s_ap_sine_sweep_{direction}'
 
 # Keep the pilot conditions separate from the existing five-cycle protocols.
-PILOT_CYCLES = 10
+SINGLE_CYCLES = 15
+STEPPED_CYCLES = 10
 PILOT_TRANSITION_S = 2.5
 
 
-def register_pilot_sine(stem, label, frequencies, *, cycles=PILOT_CYCLES):
+def register_pilot_sine(stem, label, frequencies, cycles):
     condition = f'study_{stem}'
     blocks = []
     transitions = []
@@ -73,22 +74,20 @@ def register_pilot_sine(stem, label, frequencies, *, cycles=PILOT_CYCLES):
 
 
 for frequency in FREQUENCIES_HZ:
-    cycles = 15 if frequency == .2 else PILOT_CYCLES
+    # Preserve filenames for earlier recordings.
+    old_stem = f'pilot_ap_single_sine_20cm_s_{frequency:.1f}hz_10cycles'
+    FILENAMES[f'study_{old_stem}'] = old_stem
     register_pilot_sine(
-        f'pilot_ap_single_sine_20cm_s_{frequency:.1f}hz_{cycles}cycles',
-        f'予備① 単一正弦波 {frequency:.1f} Hz・±20 cm/s・{cycles}周期', (frequency,),
-        cycles=cycles,
+        f'pilot_ap_single_sine_20cm_s_{frequency:.1f}hz_{SINGLE_CYCLES}cycles',
+        f'予備① 単一正弦波 {frequency:.1f} Hz・±20 cm/s・{SINGLE_CYCLES}周期', (frequency,), SINGLE_CYCLES,
     )
-
-# Keep the retired condition's filename for earlier recordings.
-FILENAMES['study_pilot_ap_single_sine_20cm_s_0.2hz_10cycles'] = 'pilot_ap_single_sine_20cm_s_0.2hz_10cycles'
 
 for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[::-1])):
     band = f'{frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz'
     register_pilot_sine(
-        f'pilot_ap_stepped_sine_20cm_s_10cycles_{direction}',
-        f'予備② 段階正弦波 {direction.upper()} {band}・±20 cm/s・各10周期・遷移2.5秒',
-        frequencies,
+        f'pilot_ap_stepped_sine_20cm_s_{STEPPED_CYCLES}cycles_{direction}',
+        f'予備② 段階正弦波 {direction.upper()} {band}・±20 cm/s・各{STEPPED_CYCLES}周期・遷移2.5秒',
+        frequencies, STEPPED_CYCLES,
     )
 
 for speed_cm_s in (10, 50):

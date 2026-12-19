@@ -15,7 +15,7 @@ import uuid
 from pathlib import Path
 from .acquisition import VendorCapture
 from .recording import export_recording
-from .study_stimuli import LABELS, available_conditions
+from .study_stimuli import LABELS, available_conditions, supported_conditions
 from websockets.asyncio.server import serve
 
 STATIC={'/train-scene.js','/corridor-scene.js','/dot-room-scene.js','/operator.html','/quest.html','/quest.js','/waveform.js','/fixation.js','/fixation_target.js','/operator.js','/grid.svg','/grid-thick.svg','/vendor/aframe.min.js'}
@@ -37,7 +37,7 @@ async def run(args):
     config=json.loads((root/args.stimulus).read_text(encoding='utf-8'))
     default_config=json.loads(json.dumps(config))
     config['scene']=json.loads((root/'scene.json').read_text(encoding='utf-8'))
-    config['scene'].setdefault('environment','corridor')
+    config['scene'].setdefault('environment','dot_room')
     token=args.token or secrets.token_urlsafe(24)
     out=Path(args.output).resolve();out.mkdir(parents=True,exist_ok=False)
     log=(out/'events.jsonl').open('x',encoding='utf-8',buffering=1)
@@ -258,11 +258,11 @@ async def run(args):
                         await ws.send(json.dumps(dict(type='error',message='Quest Browserのページを一度再読み込みして表示を更新してください')));continue
                     if snapshot()['busy'] or 'quest' not in peers.values():
                         await ws.send(json.dumps(dict(type='error',message='Questの接続と、前の試行の保存完了を確認してください')));continue
-                    environment=msg.get('environment','corridor')
+                    environment=msg.get('environment','dot_room')
                     if environment not in ('grid','grid_near','dot_room','train','corridor'):
                         await ws.send(json.dumps(dict(type='error',message='Unknown environment')));continue
                     condition=msg.get('condition','multicosine')
-                    if condition not in available_conditions().values() and condition not in LABELS.values() and condition not in ('multicosine','none','dot','spinner','pilot_five_x1p4',*[f'pilot_{kind}_x{n}' for kind in ('single','five') for n in (1,2,3)]):
+                    if condition not in supported_conditions().values() and condition not in LABELS.values() and condition not in ('multicosine','none','dot','spinner','pilot_five_x1p4',*[f'pilot_{kind}_x{n}' for kind in ('single','five') for n in (1,2,3)]):
                         await ws.send(json.dumps(dict(type='error',message='Unknown visual condition')));continue
                     if state['height_pending']:
                         await ws.send(json.dumps(dict(type='error',message='目線高さの取得完了を待ってください')));continue

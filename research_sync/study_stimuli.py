@@ -83,7 +83,12 @@ def profile(condition):
     return copy.deepcopy(c)
 
 def available_conditions():
-    """Show the current experiment and its stationary comparison condition."""
+    return {label: key for label, key in EXPERIMENT_LABELS.items()
+            if key.startswith('study_pilot_')}
+
+
+def supported_conditions():
+    """Keep previously supported acquisition commands available to existing clients."""
     return {**EXPERIMENT_LABELS, '静止100秒：ノイズ確認':'pilot_rest',
             '巨大回し車・ピッチ 10°/s（時計→静止30秒→反時計・106秒）':'corridor_pitch_10deg_s',
             '巨大回し車・ピッチ 50°/s（時計→静止30秒→反時計・48.4秒）':'corridor_pitch_50deg_s',

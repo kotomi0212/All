@@ -37,8 +37,8 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         html=response.read().decode('utf-8')
                     options=re.search(r'<select id="condition">(.*?)</select>',html).group(1)
                     self.assertEqual(re.findall(r'<option value="([^"]+)"[^>]*>',options),list(available_conditions().values()))
-                    self.assertIn('<option value="corridor" selected>',html)
-                    self.assertIn('<option value="dot_room">',html)
+                    self.assertIn('<option value="corridor">',html)
+                    self.assertIn('<option value="dot_room" selected>',html)
                     with urlopen(f'http://127.0.0.1:{http}/corridor-scene.js',timeout=5) as response:
                         self.assertIn(b'window.CorridorScene',response.read())
                     with urlopen(f'http://127.0.0.1:{http}/dot-room-scene.js',timeout=5) as response:
@@ -61,7 +61,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10','corridor_pitch_10deg_s','corridor_pitch_50deg_s','corridor_roll_10deg_s',*BAND_PROFILES,*EXPERIMENT_PROFILES):
                             environment=(
                                 'grid_near' if condition=='pilot_rest' else
-                                'dot_room' if condition=='study_ap_stepped_sine_10cm_s_up' else
+                                'dot_room' if condition.startswith('study_pilot_') or condition=='study_ap_stepped_sine_10cm_s_up' else
                                 'corridor' if condition.endswith('_rest30s') else 'grid')
                             await operator.send(json.dumps(dict(type='start',condition=condition,environment=environment,start_delay_s=3,participant=dict(subject='A',height_cm=170,trial_number=5))))
                             config=(await receive(quest,'config'))['stimulus'];command=await receive(quest,'start');identifier=command['trial_id']

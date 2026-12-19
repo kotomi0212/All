@@ -14,14 +14,13 @@ from .control_app import ControlApp
 from .recording import export_recording
 
 class ControlTests(unittest.TestCase):
-    def test_roll_option_is_muted(self):
+    def test_pilot_menu_and_dot_room_default(self):
         root=tk.Tk();root.withdraw();app=ControlApp(root)
         try:
-            app.style_conditions()
-            popdown=root.tk.call('ttk::combobox::PopdownWindow',app.condition_box)
-            index=list(app.conditions.values()).index('corridor_roll_10deg_s')
-            color=root.tk.call(str(popdown)+'.f.l','itemcget',index,'-foreground')
-            self.assertEqual(str(color),'#888')
+            self.assertEqual(len(app.conditions), 7)
+            self.assertTrue(all(k.startswith('study_pilot_') for k in app.conditions.values()))
+            self.assertEqual(app.conditions[app.condition.get()], 'study_pilot_ap_single_sine_20cm_s_0.1hz_15cycles')
+            self.assertTrue(app.environment.get().startswith('点群室'))
         finally:
             root.after_cancel(root.tk.call('after','info')[0])
             root.destroy();app.loop.call_soon_threadsafe(app.loop.stop)
