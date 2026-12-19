@@ -119,6 +119,9 @@ function onMessage(event){
       if(active||reservation||returning)throw new Error('試行中・予約中は高さを変更できません');
       if(!immersed()||!visible()||lastFrame===null||now()-lastFrame>.25)throw new Error('Questを装着してVR表示に入ってください');
       const height=window.FixationTarget.captureHeight(scene());
+      if(config?.scene?.environment==='dot_room'){
+        window.DotRoomScene.setEyeHeight(height);
+      }
       send({type:'height_result',request_id:m.request_id,ok:true,height_m:height,q_s:now()});
     }catch(error){send({type:'height_result',request_id:m.request_id,ok:false,message:error.message,q_s:now()});}
   }

@@ -172,6 +172,14 @@ let eyeY=1.43;
 dotRoom.scene.renderer.xr.getReferenceSpace=()=>({});
 dotRoom.scene.renderer.xr.getFrame=()=>({getViewerPose:()=>eyeY===null?null:{transform:{position:{y:eyeY}}}});
 dotRoom.sync();
+dotRoom.ctx.window.FixationTarget={captureHeight:()=>eyeY,configure(){},tick(){},position:()=>null};
+for(const height of [1.43,1.63]){
+  eyeY=height;
+  dotRoom.deliver({type:'capture_height',request_id:String(height)});
+  assert.equal(measured.at(-1),height);
+  assert.equal(dotRoom.messages.findLast(m=>m.type==='height_result').height_m,height);
+}
+measured.length=0;
 for(const [id,height] of [['a',1.51],['b',1.46],['missing',null]]){
   dotRoom.deliver({type:'config',stimulus:{...config,scene:{...defaultScene,environment:'dot_room'}}});
   dotRoom.deliver({type:'start',trial_id:id,scheduled_pc_s:dotRoom.clock+103});
