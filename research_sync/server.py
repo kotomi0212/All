@@ -194,6 +194,11 @@ async def run(args):
                 directory=out/'trials'/identifier/'combalance_raw'
                 duration=config['duration_s']+config.get('post_recording_s',0)+delay+10
                 current=await open_capture(directory,duration)
+                # Allow sensor startup before scheduling VR. Keep force recording
+                # available even when the external sensor is disconnected.
+                initial=await wait_for_imu(current,1.5,lambda:trial==identifier and capture is current)
+                if initial is None:return
+                record('imu_signal_status',trial_id=identifier,status=initial)
             if trial!=identifier or 'quest' not in peers.values():return
             scheduled=time.perf_counter()+delay
             state.update(phase='countdown',scheduled_pc_s=scheduled)
@@ -216,7 +221,7 @@ async def run(args):
             if role=='quest' and 'quest' in peers.values():await ws.close(1008,'one Quest per session');return
             peers[ws]=role
             if hello.get('subscribe_status'):subscribers.add(ws)
-            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v12' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True)
+            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v13' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True)
             record('connected',role=role)
             await ws.send(json.dumps(dict(type='config',stimulus=config,start_delay_s=args.start_delay,vendor_enabled=bool(args.vendor_directory))))
             async for raw in ws:
@@ -295,6 +300,8 @@ async def run(args):
                     config=next_config
                     state['participant']=participant
                     config['post_recording_s']=10
+                    if environment=='dot_room' and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):
+                        state.update(eye_height_m=None,eye_height_q_s=None)
                     config['eye_height_m']=state['eye_height_m'];config['eye_height_q_s']=state['eye_height_q_s']
                     config['scene']=scene_config
                     if config['waveform']=='corridor_pitch_pair':
@@ -317,6 +324,12 @@ async def run(args):
                     identifier=trial
                     await broadcast(dict(type='config',stimulus=config))
                     launch(prepare(identifier,role,delay))
+                elif kind=='trial_height' and role=='quest' and trial and msg.get('trial_id')==trial:
+                    height=msg.get('height_m');q=msg.get('q_s')
+                    if config['scene']['environment']!='dot_room':continue
+                    if not all(type(v) in (float,int) and math.isfinite(v) for v in (height,q)) or not .3<height<=3:continue
+                    state.update(eye_height_m=height,eye_height_q_s=q)
+                    record('trial_height',trial_id=trial,height_m=height,q_s=q)
                 elif kind in ('stop','shutdown'):
                     if state['imu_checking']:imu_check_stop.set()
                     identifier=trial;record('command_stop',trial_id=identifier)

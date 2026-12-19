@@ -30,7 +30,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     except OSError:await asyncio.sleep(.1)
                 else:self.fail('Server did not start')
                 async with quest:
-                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v12',dot_room=True)))
+                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v13',dot_room=True)))
                     self.assertFalse((await receive(quest,'config'))['vendor_enabled'])
                     from .study_stimuli import available_conditions
                     with urlopen(f'http://127.0.0.1:{http}/operator.html',timeout=5) as response:
@@ -70,7 +70,12 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             self.assertEqual(config['scene']['environment'],'corridor' if condition.startswith(('corridor_roll','corridor_pitch')) else environment)
                             if environment=='corridor':
                                 self.assertEqual(config['scene']['corridor']['widthM'],4)
-                            self.assertEqual(config['eye_height_m'],1.55)
+                            if environment=='dot_room':
+                                self.assertIsNone(config['eye_height_m'])
+                                await quest.send(json.dumps(dict(type='trial_height',trial_id=identifier,height_m=1.49,q_s=1.9)))
+                                config.update(eye_height_m=1.49,eye_height_q_s=1.9)
+                            elif condition in ('dot','spinner'):
+                                self.assertEqual(config['eye_height_m'],1.55)
                             self.assertEqual(config['scene']['frontWallDistanceM'],{'grid_near':1.5,'dot_room':1}.get(environment,3))
                             if environment=='dot_room':
                                 room=config['scene']['dotRoom']

@@ -1,5 +1,5 @@
 (() => {
-  let room, floor, sceneConfig;
+  let room, floor, sceneConfig, apertureOrigin, heightLocked;
 
   function build(c, eyeHeightM) {
     const T = AFRAME.THREE;
@@ -61,6 +61,8 @@
       headForward: {value: new T.Vector3(0, 0, -1)},
       apertureCos: {value: Math.cos(T.MathUtils.degToRad(c.apertureDiameterDeg / 2))},
     };
+    heightLocked = false;
+    apertureOrigin = uniforms.headPosition.value;
     const material = new T.MeshBasicMaterial({color: c.pointColor, side: T.DoubleSide, toneMapped: false});
     material.onBeforeCompile = shader => {
       Object.assign(shader.uniforms, uniforms);
@@ -82,7 +84,7 @@
       // Fall back to XR height only without a PC measurement. Keep the aperture in room
       // coordinates so head motion and stimulus translation never change which dots vanish.
       const session = renderer.xr.isPresenting ? renderer.xr.getSession() : null;
-      if (Number.isFinite(eyeHeightM) || referenceSession === session) return;
+      if (heightLocked || Number.isFinite(eyeHeightM) || referenceSession === session) return;
       const xrEyes = renderer.xr.isPresenting ? renderer.xr.getCamera().cameras : null;
       const views = xrEyes?.length ? xrEyes : [camera];
       let height = 0;
@@ -100,6 +102,11 @@
   }
 
   window.DotRoomScene = {
+    setEyeHeight(height) {
+      if (!room?.visible || !apertureOrigin) throw new Error('点群室の準備ができていません');
+      heightLocked = true;
+      apertureOrigin.set(0, height, 0);
+    },
     select(environment, config, eyeHeightM) {
       const active = environment === 'dot_room';
       if (active) {

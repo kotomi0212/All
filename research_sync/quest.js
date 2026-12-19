@@ -70,6 +70,21 @@ function checkReservation(activate){
     send({type:'blocked',trial_id:id,message:'予約時刻にQuestのVR描画・時計同期が未準備です。装着して再予約してください。'});ui(true);return;
   }
   if(activate&&late>=0&&ready()){
+    if(config.scene?.environment==='dot_room'){
+      const id=reservation.trial_id;
+      try{
+        const xr=scene().renderer.xr;
+        const pose=xr.getFrame().getViewerPose(xr.getReferenceSpace());
+        const height=pose?.transform.position.y;
+        if(!Number.isFinite(height)||height<=.3||height>3||pose.emulatedPosition)throw new Error('Invalid XR pose');
+        window.DotRoomScene.setEyeHeight(height);
+        send({type:'trial_height',trial_id:id,height_m:height,q_s:q});
+      }catch(error){
+        reservation=null;pendingStart=false;
+        send({type:'blocked',trial_id:id,message:'目線高さを取得できません。Questの装着とトラッキングを確認して再予約してください。'});
+        ui(true);return;
+      }
+    }
     active={...reservation,q_start_s:reservation.scheduled_pc_s-offset,offset,base_z:document.querySelector('#world').object3D.position.z};reservation=null;ui(true);
   }
 }
@@ -129,7 +144,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v12',dot_room:!!window.DotRoomScene});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v13',dot_room:!!window.DotRoomScene});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};

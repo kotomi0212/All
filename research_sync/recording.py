@@ -41,6 +41,9 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
         events_file=str(Path(events).resolve()),combalance_samples=0,
         timing_validation='Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.')
     summary['pc_commands']=commands
+    height=next((r for r in records if r['kind']=='trial_height' and r['trial_id']==trial_id),None)
+    if height:
+        stimulus=dict(stimulus,eye_height_m=height['height_m'],eye_height_q_s=height['q_s'])
     summary['stimulus']=stimulus
     summary['participant']=next((c.get('participant') for c in commands if c['kind']=='command_start'),None)
     if raw_directory is not None:
@@ -83,7 +86,7 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
                  if r['kind']=='imu_signal_status' and r.get('trial_id')==trial_id]
     if transitions:
         imu_quality['live_transitions']=transitions
-        if not imu_quality['warning']:
+        if not imu_quality['warning'] and any(t['status'] != 'receiving' for t in transitions):
             imu_quality['warning']='計測中に頭部IMUの信号を確認できない区間がありました。'
     summary['external_imu_quality']=imu_quality
     from .named_recording import estimate_weight

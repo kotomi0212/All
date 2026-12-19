@@ -166,6 +166,31 @@ assert.equal(dotRoomSetup.wall_width_m,6);
 assert.equal(dotRoomSetup.room_depth_m,7);
 assert.equal(dotRoomSetup.aperture_diameter_deg,20);
 assert.equal(dotRoomSetup.grid_spacing_m,null);
+const measured=[];
+dotRoom.ctx.window.DotRoomScene.setEyeHeight=y=>measured.push(y);
+let eyeY=1.43;
+dotRoom.scene.renderer.xr.getReferenceSpace=()=>({});
+dotRoom.scene.renderer.xr.getFrame=()=>({getViewerPose:()=>eyeY===null?null:{transform:{position:{y:eyeY}}}});
+dotRoom.sync();
+for(const [id,height] of [['a',1.51],['b',1.46],['missing',null]]){
+  dotRoom.deliver({type:'config',stimulus:{...config,scene:{...defaultScene,environment:'dot_room'}}});
+  dotRoom.deliver({type:'start',trial_id:id,scheduled_pc_s:dotRoom.clock+103});
+  drive(dotRoom,28);
+  eyeY=height;
+  drive(dotRoom,4);
+  eyeY=1.7;
+  drive(dotRoom,3);
+  const events=dotRoom.messages.filter(m=>m.trial_id===id);
+  if(height===null){
+    assert(events.some(m=>m.type==='blocked'));
+    assert(!events.some(m=>m.type==='frame'));
+  }else{
+    assert.equal(events.find(m=>m.type==='trial_height').height_m,height);
+    assert(events.some(m=>m.type==='frame'));
+    dotRoom.deliver({type:'stop'});
+  }
+}
+assert.deepStrictEqual(measured,[1.51,1.46]);
 nearRoom.deliver({type:'config',stimulus:{...config,scene:{...defaultScene,environment:'grid_near',frontWallDistanceM:1.5,gridLineWidthM:.05}}});
 assert.equal(nearRoom.elements['#scene-front'].attributes.position[0],'0 1.5 -1.5');
 assert.equal(nearRoom.elements['#scene-back'].attributes.position[0],'0 1.5 4.5');

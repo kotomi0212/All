@@ -69,7 +69,7 @@ class LiveImuTests(unittest.IsolatedAsyncioTestCase):
                     with raw.open('ab', buffering=0) as stream:
                         index = 0
                         while True:
-                            active = self.number in (1, 3) and not drop_signal.is_set()
+                            active = self.number in (1, 3, 4) and not drop_signal.is_set()
                             stream.write(raw_block(index, time.perf_counter(), 7 if active else 0,
                                                    -3 if active else 0) + b'\n')
                             index += 1
@@ -107,7 +107,7 @@ class LiveImuTests(unittest.IsolatedAsyncioTestCase):
                     await receive(operator, 'system_status', lambda m: m['imu_status']=='receiving' and not m['busy'])
                     self.assertEqual(attempts, [1])
                     async with connect(f'ws://127.0.0.1:{port}') as quest:
-                        await send(quest, role='quest', token='test')
+                        await send(quest, role='quest', token='test', dot_room=True)
                         await receive(quest, 'config')
                         await send(operator, type='start', condition='pilot_rest')
                         start = await receive(quest, 'start')
@@ -120,7 +120,7 @@ class LiveImuTests(unittest.IsolatedAsyncioTestCase):
                         await send(quest, type='frame', trial_id=identifier, q_apply_s=2, elapsed_s=1,
                                    ap_m=0, ap_m_s=0, ap_m_s2=0, state='test', condition='pilot_rest')
                         await receive(operator, 'system_status', lambda m: m['phase']=='running')
-                        drop_signal.set()
+                        # The second capture never receives a signal.
                         await receive(operator, 'system_status', lambda m: m['phase']=='running' and m['imu_status']=='all_zero')
                         await send(quest, type='ended', trial_id=identifier, reason='complete')
                         await receive(operator, 'system_status', lambda m: m['phase']=='complete')
@@ -128,12 +128,28 @@ class LiveImuTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual(metadata['external_imu_quality']['live_transitions'][-1]['status'], 'all_zero')
                         self.assertTrue(metadata['external_imu_quality']['warning'])
                         await send(operator, type='start', condition='pilot_rest')
-                        await receive(quest, 'start')
+                        healthy = await receive(quest, 'start')
                         self.assertEqual(attempts, [1, 2, 3])
+                        await receive(operator, 'system_status', lambda m: m['imu_status']=='receiving')
                         await send(operator, type='stop')
                         await receive(operator, 'system_status', lambda m: m['phase']=='stopped' and not m['busy'])
+                        def quality(start):
+                            path = output / 'trials' / start['trial_id'] / 'metadata.json'
+                            return json.loads(path.read_text(encoding='utf-8'))['external_imu_quality']
+                        self.assertIsNone(quality(healthy)['warning'])
+                        await send(operator, type='start', condition='pilot_rest')
+                        interrupted = await receive(quest, 'start')
+                        drop_signal.set()
+                        await receive(operator, 'system_status', lambda m: m['imu_status']=='all_zero')
+                        drop_signal.clear()
+                        await receive(operator, 'system_status', lambda m: m['imu_status']=='receiving')
+                        await send(operator, type='stop')
+                        await receive(operator, 'system_status', lambda m: m['phase']=='stopped' and not m['busy'])
+                        self.assertTrue(quality(interrupted)['warning'])
+                        self.assertEqual([t['status'] for t in quality(interrupted)['live_transitions']],
+                                         ['receiving', 'all_zero', 'receiving'])
                         events = [json.loads(line) for line in (output / 'events.jsonl').read_text(encoding='utf-8').splitlines()]
-                        self.assertEqual(sum(event['kind']=='command_start' for event in events), 2)
+                        self.assertEqual(sum(event['kind']=='command_start' for event in events), 3)
                     await send(operator, type='shutdown')
                     await asyncio.wait_for(running, 5)
             finally:

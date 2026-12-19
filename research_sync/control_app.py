@@ -70,7 +70,7 @@ class ControlApp:
         self.environment_box.pack(anchor='w')
         height_row=ttk.Frame(frame);height_row.pack(fill='x',pady=5)
         self.height_button=ttk.Button(height_row,text='目線高さを取得し直す',command=lambda:self.submit(self.command(dict(type='capture_height'))),state='disabled')
-        self.height_button.pack(side='left');self.eye_height=tk.StringVar(value='未取得（Questを装着し、VRに入ってから取得）')
+        self.height_button.pack(side='left');self.eye_height=tk.StringVar(value='点群室では刺激開始時に毎回自動取得')
         ttk.Label(height_row,textvariable=self.eye_height).pack(side='left',padx=12)
         self.imu_button=ttk.Button(height_row,text='頭部IMUの信号確認',command=lambda:self.submit(self.command(dict(type='check_imu'))),state='disabled')
         self.imu_button.pack(side='left')
@@ -228,6 +228,10 @@ class ControlApp:
         enabled=self.connected and s['quest_connected'] and s['quest_software_current'] and not s['busy'] and s['phase']!='error' and s['vendor_available'] is not False
         height=s.get('eye_height_m');pending=s.get('height_pending',False)
         self.eye_height.set('取得中…' if pending else f'取得済み: {height:.3f} m（床基準）' if height is not None else '未取得（Questを装着し、VRに入ってから取得）')
+        if ENVIRONMENTS.get(self.environment.get())=='dot_room' and not pending:
+            label='点群室では刺激開始時に毎回自動取得'
+            if height is not None:label+=f'（直近 {height:.3f} m）'
+            self.eye_height.set(label)
         self.height_button['state']='normal' if self.connected and s['quest_software_current'] and s['quest_connected'] and not s['busy'] and not pending else 'disabled'
         self.imu_button['state']='normal' if self.connected and s.get('vendor_enabled') and s['vendor_available'] is not False and not s['busy'] and not self.review_busy else 'disabled'
         for field in self.participant_fields:field['state']='disabled' if preview or s['busy'] or self.review_busy else 'normal'
