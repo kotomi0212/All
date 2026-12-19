@@ -1,27 +1,27 @@
 {
-  "trial_id": "c3b0aff3-9b7a-4b41-98a0-677fbce7c9b2",
+  "trial_id": "04f7f259-4483-4136-bc7d-c85565dc9e21",
   "termination": "complete",
-  "quest_frames": 14399,
+  "quest_frames": 7649,
   "quest_clock": {
-    "quest_origin_s": 30207.817141352665,
-    "pc_origin_s": 695763.9956505552,
-    "slope": 0.9999619835053265,
-    "drift_ppm": -38.016494673498435,
-    "probe_span_s": 2368.4997000000003,
-    "probes": 9452,
-    "selected": 4724,
-    "rtt_min_s": 0.001382899976306362,
-    "rtt_median_s": 0.0039441500393877504,
-    "rtt_p95_s": 0.007261035046394681,
-    "residual_rms_s": 0.06454840204882958,
-    "selected_residual_rms_s": 0.00020182823197748183,
-    "selected_residual_p95_abs_s": 0.00038168323226273044,
+    "quest_origin_s": 170.25530386904225,
+    "pc_origin_s": 697466.2736427328,
+    "slope": 0.9999625773593894,
+    "drift_ppm": -37.422640610573765,
+    "probe_span_s": 334.49924999999257,
+    "probes": 1345,
+    "selected": 672,
+    "rtt_min_s": 0.001571699909874269,
+    "rtt_median_s": 0.004079800073057527,
+    "rtt_p95_s": 0.008134879938884856,
+    "residual_rms_s": 0.052048882591848956,
+    "selected_residual_rms_s": 0.0002144634803368768,
+    "selected_residual_p95_abs_s": 0.0004391253751236943,
     "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
-    "asymmetry_allowance_max_s": 1.4570408500421763,
+    "asymmetry_allowance_max_s": 1.08974100004788,
     "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
     "quest_range_s": [
-      29008.800600000002,
-      31377.300300000003
+      0.9556999999880791,
+      336.79754999999705
     ]
   },
   "pc_time_basis": "Windows QPC / Python perf_counter seconds",
@@ -62,37 +62,37 @@
     "environment": "dot_room"
   },
   "processing": "Acquisition CSV export only; no filters, COM or FRF",
-  "events_file": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261219-174217-3a21d3\\events.jsonl",
-  "combalance_samples": 17006,
+  "events_file": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261219-183817-1a7e4e\\events.jsonl",
+  "combalance_samples": 9506,
   "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
   "pc_commands": [
     {
       "kind": "command_start",
-      "pc_monotonic_s": 696763.4858553,
-      "pc_epoch_s": 1797672629.818057,
-      "trial_id": "c3b0aff3-9b7a-4b41-98a0-677fbce7c9b2",
-      "scheduled_pc_s": 696773.4858489,
+      "pc_monotonic_s": 697537.9256698,
+      "pc_epoch_s": 1797673404.228975,
+      "trial_id": "04f7f259-4483-4136-bc7d-c85565dc9e21",
+      "scheduled_pc_s": 697547.9256634,
       "initiator": "operator",
       "start_delay_s": 10.0,
       "stimulus": {
         "schema": 21,
         "waveform": "ap_velocity_sine",
-        "condition": "study_pilot_ap_single_sine_20cm_s_0.1hz_15cycles",
+        "condition": "study_pilot_ap_single_sine_20cm_s_0.2hz_15cycles",
         "enabled": true,
         "fixation": null,
-        "duration_s": 150.0,
+        "duration_s": 75.0,
         "velocity_amplitude_m_s": 0.2,
         "initial_phase_rad": 0,
         "initial_position_m": 0,
         "cycles_per_frequency": 15,
         "frequency_blocks": [
           {
-            "frequency_hz": 0.1,
+            "frequency_hz": 0.2,
             "analysis_interval_s": [
               0,
-              150.0
+              75.0
             ],
-            "displacement_amplitude_m": 0.3183098861837907
+            "displacement_amplitude_m": 0.15915494309189535
           }
         ],
         "post_recording_s": 10,
@@ -138,34 +138,34 @@
       "participant": {
         "subject": "seguchi",
         "height_cm": 148.0,
-        "trial_number": 36
+        "trial_number": 37
       }
     }
   ],
   "stimulus": {
     "schema": 21,
     "waveform": "ap_velocity_sine",
-    "condition": "study_pilot_ap_single_sine_20cm_s_0.1hz_15cycles",
+    "condition": "study_pilot_ap_single_sine_20cm_s_0.2hz_15cycles",
     "enabled": true,
     "fixation": null,
-    "duration_s": 150.0,
+    "duration_s": 75.0,
     "velocity_amplitude_m_s": 0.2,
     "initial_phase_rad": 0,
     "initial_position_m": 0,
     "cycles_per_frequency": 15,
     "frequency_blocks": [
       {
-        "frequency_hz": 0.1,
+        "frequency_hz": 0.2,
         "analysis_interval_s": [
           0,
-          150.0
+          75.0
         ],
-        "displacement_amplitude_m": 0.3183098861837907
+        "displacement_amplitude_m": 0.15915494309189535
       }
     ],
     "post_recording_s": 10,
-    "eye_height_m": null,
-    "eye_height_q_s": null,
+    "eye_height_m": 1.3949776589870453,
+    "eye_height_q_s": 251.91909999999405,
     "scene": {
       "roomHeightM": 3,
       "roomSizeM": 6,
@@ -206,9 +206,9 @@
   "participant": {
     "subject": "seguchi",
     "height_cm": 148.0,
-    "trial_number": 36
+    "trial_number": 37
   },
-  "raw_directory": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261219-174217-3a21d3\\trials\\c3b0aff3-9b7a-4b41-98a0-677fbce7c9b2\\combalance_raw",
+  "raw_directory": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261219-183817-1a7e4e\\trials\\04f7f259-4483-4136-bc7d-c85565dc9e21\\combalance_raw",
   "device_parameters": {
     "ExternalMsAvailable": true,
     "ExternalMsSerial": "IMU-0001",
@@ -672,74 +672,74 @@
     },
     "PacketLostByteCount": 0,
     "PacketErrorCount": 0,
-    "pc_monotonic_s": 696763.3240409,
+    "pc_monotonic_s": 697537.7594642,
     "qpc_frequency": 10000000,
     "external_ms_available_before_initialize": true,
     "original_batch_samples": 10,
     "timer_resolution_1ms_request_succeeded": true,
     "timing_note": "Host dequeue/read timestamps only; device acquisition timestamps not yet established"
   },
-  "raw_sha256": "ec31be129d94c79d3fd537a8435504d2ec1c286419a07a7c6d9fdaf18a0887e5",
+  "raw_sha256": "76da6cb2f008b758191549fe44c7ed33313054fc481ed401faa3e9586d6090e6",
   "batch_samples": 2,
   "sampling_hz": 100.0,
   "force_sample_clock_estimate": {
     "method": "lower-envelope affine fit of block receipt times; provisional",
-    "slope": 1.0000051703176265,
-    "intercept_pc_s": 696763.4231981387,
+    "slope": 1.0000113357221707,
+    "intercept_pc_s": 697537.8621084607,
     "absolute_acquisition_latency_s": null,
     "independently_validated": false
   },
   "capture_end": {
     "kind": "capture_stop",
-    "pc_s": 696933.6126995,
-    "blocks": 8503,
+    "pc_s": 697633.080057,
+    "blocks": 4753,
     "packet_lost_bytes": 0,
     "packet_errors": 0
   },
   "force_coordinates": "Native manufacturer sensor axes, before AP remapping. Device coefficients applied; no software filter.",
   "external_imu_quality": {
     "status": "raw_signal_present_unvalidated",
-    "samples": 17006,
-    "nonzero_samples": 17006,
+    "samples": 9506,
+    "nonzero_samples": 9506,
     "channel_min": [
-      -6100,
-      -4342,
-      -7904,
-      -9894,
-      -6761,
-      -2408,
-      176
+      -1539,
+      -7071,
+      -2524,
+      -5302,
+      -2277,
+      -1586,
+      416
     ],
     "channel_max": [
-      3116,
-      3760,
-      6675,
-      10119,
-      5022,
-      2333,
-      376
+      3504,
+      -396,
+      6624,
+      8668,
+      2640,
+      1233,
+      544
     ],
     "warning": null,
     "calibration": "Raw counts only. Channel identities, physical units, orientation and gravity correction are not validated.",
     "live_transitions": [
       {
         "status": "receiving",
-        "pc_monotonic_s": 696763.4857439
+        "pc_monotonic_s": 697537.925567
       }
     ]
   },
   "weight_estimate": {
-    "body_mass_kg": 40.401,
+    "body_mass_kg": 40.493,
     "status": "estimated_from_static_Fz_unvalidated",
     "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment",
     "sample_count": 200,
     "interval_pc_s": [
-      696771.4932398632,
-      696773.4832501521
+      697545.93219994,
+      697547.9222224981
     ],
-    "relative_rms": 0.004804350107002183
+    "relative_rms": 0.002804037525262411
   },
   "review_decision": "saved",
-  "original_recording": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261219-174217-3a21d3\\trials\\c3b0aff3-9b7a-4b41-98a0-677fbce7c9b2",
-  "named_basename": "20261219_seguchi_pilot_ap_single_sine_20cm_s_0.1hz_15cycles_036"
+  "original_recording": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261219-183817-1a7e4e\\trials\\04f7f259-4483-4136-bc7d-c85565dc9e21",
+  "named_basename": "20261219_seguchi_pilot_ap_single_sine_20cm_s_0.2hz_15cycles_037"
 }
