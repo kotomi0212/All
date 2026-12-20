@@ -4,11 +4,12 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
+from .event_log import read_events
 from .clocks import fit_clock,to_pc,resample
 from .quest_report import trial_records
 
 def export(events,analysis,anchors,directory,trial_id,fs=100):
-    records=[json.loads(line) for line in Path(events).read_text(encoding='utf-8').splitlines()]
+    records=read_events(events)
     frames,probes=trial_records(records,trial_id)
     model=fit_clock(probes)
     endings=[r['payload'] for r in records if r['kind']=='ended' and r['payload']['trial_id']==trial_id]

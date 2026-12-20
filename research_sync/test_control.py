@@ -109,7 +109,15 @@ class ControlTests(unittest.TestCase):
             for i in range(16):
                 q=i*.25;records.append(dict(kind='probe',payload=dict(q1=q,p2=q+1000+.001,p3=q+1000+.0011,q4=q+.0021)))
             records.extend([dict(kind='received',payload=dict(trial_id='test',q_receive_s=1)),dict(kind='frame',payload=dict(trial_id='test',q_apply_s=2,elapsed_s=0,ap_m=0,ap_m_s=0,ap_m_s2=0,state='software-transform'))])
-            events=root/'events.jsonl';events.write_text('\n'.join(json.dumps(x) for x in records))
+            from .event_log import EventLog
+            log=EventLog(root,max_bytes=400)
+            try:
+                for record in records:
+                    log.write(json.dumps(record)+'\n')
+            finally:
+                log.close()
+            events=log.first
+            self.assertTrue((root/'events_0002.jsonl').exists())
             matrix=np.zeros((6,12));matrix[:,:6]=np.eye(6)
             params=dict(Matome=2,Frequency=100,Serial='synthetic',ForceZero=dict(values=[0]*12),Prf=dict(values=[1]*12),Npu=dict(values=[1]*12),Itf6x12=dict(values=matrix.ravel().tolist()))
             (raw/'device_parameters.json').write_text(json.dumps(params))

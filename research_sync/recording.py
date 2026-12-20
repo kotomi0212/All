@@ -5,11 +5,12 @@ import hashlib
 import json
 from pathlib import Path
 import numpy as np
+from .event_log import read_events
 from .clocks import fit_clock,to_pc
 from .raw_decode import decode_payload,force_engineering
 
 def export_recording(events,trial_id,output,raw_directory=None,reason='unknown'):
-    records=[json.loads(line) for line in Path(events).read_text(encoding='utf-8').splitlines()]
+    records=read_events(events)
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
     frames=[r['payload'] for r in records if r['kind']=='frame' and r['payload']['trial_id']==trial_id]
     session_stimulus=next(r['stimulus'] for r in records if r['kind']=='session')

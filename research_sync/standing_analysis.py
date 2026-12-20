@@ -6,6 +6,7 @@ import json
 import csv
 from pathlib import Path
 import numpy as np
+from .event_log import read_events
 from .analysis import estimate,two_link_coefficients,harmonic_coefficients,apply_filter
 from .clocks import fit_clock,to_pc
 from .quest_report import trial_records
@@ -18,7 +19,7 @@ def run(events,trial_id,decoded,empty_decoded,output,height_m,coefficient_set):
     if provenance['calibration']['Serial']!=reference['calibration']['Serial']:raise ValueError('Different baseline device')
     for key in ('ForceZero','Prf','Npu','Itf6x12'):
         if provenance['calibration'][key]!=reference['calibration'][key]:raise ValueError('Baseline calibration mismatch')
-    records=[json.loads(s) for s in Path(events).read_text().splitlines()]
+    records=read_events(events)
     frames,probes=trial_records(records,trial_id);clock=fit_clock(probes)
     ended=[r for r in records if r['kind']=='ended' and r['payload']['trial_id']==trial_id]
     if not ended or ended[-1]['payload']['reason']!='complete':raise ValueError('Natural completion required')

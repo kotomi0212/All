@@ -3,6 +3,7 @@ import csv
 import json
 from pathlib import Path
 import numpy as np
+from .event_log import read_events
 from .clocks import fit_clock,to_pc
 from .stimulus import evaluate
 
@@ -19,7 +20,7 @@ def trial_records(records,trial_id):
     return [records[i]['payload'] for i in indices], [r['payload'] for r in segment if r['kind']=='probe']
 
 def report(events,directory,trial_id):
-    records=[json.loads(s) for s in Path(events).read_text(encoding='utf-8').splitlines()]
+    records=read_events(events)
     frames,probes=trial_records(records,trial_id);model=fit_clock(probes)
     q=np.array([f['q_apply_s'] for f in frames]);elapsed=np.array([f['elapsed_s'] for f in frames])
     data=np.array([[f[k] for k in ('ap_m','ap_m_s','ap_m_s2')] for f in frames])

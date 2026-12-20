@@ -13,6 +13,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
+from .event_log import EventLog
 from .acquisition import VendorCapture
 from .recording import export_recording
 from .study_stimuli import LABELS, available_conditions, supported_conditions
@@ -40,7 +41,7 @@ async def run(args):
     config['scene'].setdefault('environment','dot_room')
     token=args.token or secrets.token_urlsafe(24)
     out=Path(args.output).resolve();out.mkdir(parents=True,exist_ok=False)
-    log=(out/'events.jsonl').open('x',encoding='utf-8',buffering=1)
+    log=EventLog(out)
     peers={};subscribers=set();tasks=set();finished=set();finishing=set();trial=None;capture=None
     height_request=None
     stop_event=asyncio.Event();imu_check_stop=asyncio.Event();rtts=deque(maxlen=240)
