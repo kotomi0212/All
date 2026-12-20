@@ -43585,3 +43585,7 @@
 {"kind": "probe", "pc_monotonic_s": 717760.2760895, "pc_epoch_s": 1797693626.5082617, "payload": {"type": "probe", "q1": 1213.088799999997, "p2": 717760.272386, "p3": 717760.2724371, "q4": 1213.0934000000059}}
 {"kind": "connection_error", "pc_monotonic_s": 717760.28428, "pc_epoch_s": 1797693626.5164506, "message": "no close frame received or sent"}
 {"kind": "disconnected", "pc_monotonic_s": 717760.2843744, "pc_epoch_s": 1797693626.516544, "role": "quest"}
+{"kind": "connected", "pc_monotonic_s": 718144.5995613, "pc_epoch_s": 1797694010.831732, "role": "operator"}
+{"kind": "command_stop", "pc_monotonic_s": 718144.6010344, "pc_epoch_s": 1797694010.8332045, "trial_id": null}
+{"kind": "disconnected", "pc_monotonic_s": 718144.6033961, "pc_epoch_s": 1797694010.8355663, "role": "operator"}
+{"kind": "disconnected", "pc_monotonic_s": 718144.6038366, "pc_epoch_s": 1797694010.8360066, "role": "operator"}
