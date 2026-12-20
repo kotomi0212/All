@@ -37,6 +37,7 @@ class StudyStimuliTests(unittest.TestCase):
             self.assertEqual(STIMULI[key], stem)
             self.assertEqual(STIMULI[key.replace('15cycles','10cycles')], stem.replace('15cycles','10cycles'))
         expected += [f'study_pilot_ap_stepped_sine_20cm_s_10cycles_{d}' for d in ('up','down')]
+        expected += [f'study_pilot_ap_0.2_0.4hz_sweep_20cm_s_5cycles_{d}' for d in ('up','down')]
         self.assertEqual(list(conditions.values()), expected)
         for condition in (*EXPERIMENT_PROFILES, *LABELS.values()):
             c=select_stimulus({},condition)
@@ -184,7 +185,8 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
 
     def check_pilot_velocity_sine(self, c, times, actual):
         blocks = c['frequency_blocks']
-        self.assertEqual(c['cycles_per_frequency'], 15 if len(blocks) == 1 else 10)
+        cycles = {1: 15, 2: 5, 5: 10}[len(blocks)]
+        self.assertEqual(c['cycles_per_frequency'], cycles)
         self.assertEqual(c['velocity_amplitude_m_s'], .20)
         np.testing.assert_array_equal(actual[[0, -1], 1:], 0)
         self.assertAlmostEqual(np.max(np.abs(actual[:, 1])), .20, delta=3e-5)
@@ -196,17 +198,20 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
             np.testing.assert_array_equal(actual[[0, -1], 0], 0)
             return
 
-        frequencies = [.1, .2, .3, .4, .5]
+        pair = len(blocks) == 2
+        frequencies = [.2, .4] if pair else [.1, .2, .3, .4, .5]
+        transition_s = 10 / 3 if pair else 2.5
         if c['condition'].endswith('_down'):
             frequencies.reverse()
         self.assertEqual([b['frequency_hz'] for b in blocks], frequencies)
         self.assertEqual(c['transition_shape'], 'half_cosine_frequency')
-        self.assertAlmostEqual(c['duration_s'], 238 + 1 / 3)
+        self.assertAlmostEqual(c['duration_s'], 37.5 + 10 / 3 if pair else 238 + 1 / 3)
+        self.assertAlmostEqual(c['transition_duration_s'], transition_s)
         phase_cycles = 0
         for index, block in enumerate(blocks):
             start, end = block['analysis_interval_s']
             freq = frequencies[index]
-            self.assertAlmostEqual((end - start) * freq, 10)
+            self.assertAlmostEqual((end - start) * freq, cycles)
             plateau = (times >= start) & (times <= end)
             phase = phase_cycles + freq * (times[plateau] - start)
             np.testing.assert_allclose(actual[plateau, 1], .20 * np.sin(2 * np.pi * phase), atol=1e-12)
@@ -214,14 +219,18 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
                 break
             next_start = blocks[index + 1]['analysis_interval_s'][0]
             self.assertEqual(c['transition_intervals_s'][index], [end, next_start])
-            self.assertAlmostEqual(next_start - end, 2.5)
+            self.assertAlmostEqual(next_start - end, transition_s)
             transition = (times >= end) & (times <= next_start)
             elapsed = times[transition] - end
             delta = frequencies[index + 1] - freq
             phase = phase_cycles + freq * elapsed + delta / 2 * (
-                elapsed - 2.5 / np.pi * np.sin(np.pi * elapsed / 2.5))
+                elapsed - transition_s / np.pi * np.sin(np.pi * elapsed / transition_s))
             np.testing.assert_allclose(actual[transition, 1], .20 * np.sin(2 * np.pi * phase), atol=1e-12)
-            phase_cycles += (freq + delta / 2) * 2.5
+            phase_cycles += (freq + delta / 2) * transition_s
+        if pair:
+            self.assertAlmostEqual(phase_cycles, 1)
+            self.assertAlmostEqual(actual[-1, 0], actual[times == blocks[-1]['analysis_interval_s'][0], 0].item())
+            return
         expected_end = -.189979196089463 if c['condition'].endswith('_down') else .189979196089463
         self.assertAlmostEqual(actual[-1, 0], expected_end, places=12)
 

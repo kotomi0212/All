@@ -17,7 +17,7 @@ class ControlTests(unittest.TestCase):
     def test_pilot_menu_and_dot_room_default(self):
         root=tk.Tk();root.withdraw();app=ControlApp(root)
         try:
-            self.assertEqual(len(app.conditions), 7)
+            self.assertEqual(len(app.conditions), 9)
             self.assertTrue(all(k.startswith('study_pilot_') for k in app.conditions.values()))
             self.assertEqual(app.conditions[app.condition.get()], 'study_pilot_ap_single_sine_20cm_s_0.1hz_15cycles')
             self.assertTrue(app.environment.get().startswith('点群室'))

@@ -41,7 +41,7 @@ class ControlApp:
         style=ttk.Style(root);style.configure('Title.TLabel',font=('Yu Gothic UI',22,'bold'));style.configure('Card.TLabel',font=('Yu Gothic UI',13))
         frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
         ttk.Label(frame,text='VR × ComBalance 計測',style='Title.TLabel').pack(anchor='w')
-        ttk.Label(frame,text='予備① 単一正弦波／予備② 段階正弦波 ｜ USB接続 ｜ CSV保存',padding=(0,7)).pack(anchor='w')
+        ttk.Label(frame,text='予備① 単一正弦波／予備② 段階正弦波／予備③ 2周波スイープ ｜ USB接続 ｜ CSV保存',padding=(0,7)).pack(anchor='w')
         ttk.Label(frame,text='初回だけQuest Browserで http://localhost:8443 を開き、VRボタンで入ってください。\n以後の開始・停止はこのPCで操作できます。',padding=(0,8)).pack(anchor='w')
         self.preference_path=ROOT/'recordings/naming_preferences.json'
         try:prefs=json.loads(self.preference_path.read_text(encoding='utf-8'))

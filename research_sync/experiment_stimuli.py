@@ -45,7 +45,7 @@ STEPPED_CYCLES = 10
 PILOT_TRANSITION_S = 2.5
 
 
-def register_pilot_sine(stem, label, frequencies, cycles):
+def register_pilot_sine(stem, label, frequencies, cycles, transition_s=PILOT_TRANSITION_S):
     condition = f'study_{stem}'
     blocks = []
     transitions = []
@@ -55,7 +55,7 @@ def register_pilot_sine(stem, label, frequencies, cycles):
         blocks.append(dict(frequency_hz=frequency, analysis_interval_s=[start, end],
                            displacement_amplitude_m=.20 / (tau * frequency)))
         if index < len(frequencies) - 1:
-            start = end + PILOT_TRANSITION_S
+            start = end + transition_s
             transitions.append([end, start])
     PROFILES[condition] = dict(
         schema=21, waveform='ap_velocity_sine', condition=condition, enabled=True,
@@ -65,7 +65,7 @@ def register_pilot_sine(stem, label, frequencies, cycles):
     )
     if transitions:
         PROFILES[condition].update(
-            transition_shape='half_cosine_frequency', transition_duration_s=PILOT_TRANSITION_S,
+            transition_shape='half_cosine_frequency', transition_duration_s=transition_s,
             transition_intervals_s=transitions, hold_final_position=True,
             return_to_baseline_after_recording=True,
         )
@@ -88,6 +88,18 @@ for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[:
         f'pilot_ap_stepped_sine_20cm_s_{STEPPED_CYCLES}cycles_{direction}',
         f'予備② 段階正弦波 {direction.upper()} {band}・±20 cm/s・各{STEPPED_CYCLES}周期・遷移2.5秒',
         frequencies, STEPPED_CYCLES,
+    )
+
+PAIR_FREQUENCIES_HZ = (.2, .4)
+# The half-cosine sweep advances by one full cycle at its mean frequency.
+# Both plateaus begin and end at zero velocity with the same carrier phase.
+PAIR_TRANSITION_S = 2 / sum(PAIR_FREQUENCIES_HZ)
+for direction, frequencies in (('up', PAIR_FREQUENCIES_HZ), ('down', PAIR_FREQUENCIES_HZ[::-1])):
+    band = f'{frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz'
+    register_pilot_sine(
+        f'pilot_ap_0.2_0.4hz_sweep_20cm_s_5cycles_{direction}',
+        f'予備③ {band}・±20 cm/s・各5周期・遷移3.33秒',
+        frequencies, 5, transition_s=PAIR_TRANSITION_S,
     )
 
 for speed_cm_s in (10, 50):
