@@ -47,6 +47,8 @@ PILOT_TRANSITION_S = 2.5
 
 def register_pilot_sine(stem, label, frequencies, cycles, transition_s=PILOT_TRANSITION_S):
     condition = f'study_{stem}'
+    # transition_s is one duration for every transition or one duration per transition.
+    gaps = list(transition_s) if isinstance(transition_s, (list, tuple)) else [transition_s] * (len(frequencies) - 1)
     blocks = []
     transitions = []
     start = 0
@@ -55,7 +57,7 @@ def register_pilot_sine(stem, label, frequencies, cycles, transition_s=PILOT_TRA
         blocks.append(dict(frequency_hz=frequency, analysis_interval_s=[start, end],
                            displacement_amplitude_m=.20 / (tau * frequency)))
         if index < len(frequencies) - 1:
-            start = end + transition_s
+            start = end + gaps[index]
             transitions.append([end, start])
     PROFILES[condition] = dict(
         schema=21, waveform='ap_velocity_sine', condition=condition, enabled=True,
@@ -65,7 +67,8 @@ def register_pilot_sine(stem, label, frequencies, cycles, transition_s=PILOT_TRA
     )
     if transitions:
         PROFILES[condition].update(
-            transition_shape='half_cosine_frequency', transition_duration_s=transition_s,
+            transition_shape='half_cosine_frequency',
+            transition_duration_s=gaps[0] if len(set(gaps)) == 1 else gaps,
             transition_intervals_s=transitions, hold_final_position=True,
             return_to_baseline_after_recording=True,
         )
@@ -101,6 +104,17 @@ for direction, frequencies in (('up', PAIR_FREQUENCIES_HZ), ('down', PAIR_FREQUE
         f'予備③ {band}・±20 cm/s・各5周期・遷移3.33秒',
         frequencies, 5, transition_s=PAIR_TRANSITION_S,
     )
+
+# Main-experiment sweep 0.1 -> 0.5 Hz. As in the 0.2 -> 0.4 Hz pilot, every half-cosine
+# transition lasts one cycle at the mean of its neighbouring frequencies, 2 / (f0 + f1),
+# so each plateau starts at zero velocity with the same carrier phase.
+MAIN_CYCLES = 5
+MAIN_TRANSITIONS_S = [2 / (f0 + f1) for f0, f1 in zip(FREQUENCIES_HZ, FREQUENCIES_HZ[1:])]
+register_pilot_sine(
+    f'pilot_ap_0.1_0.5hz_sweep_20cm_s_{MAIN_CYCLES}cycles_up',
+    f'本実験 0.1→0.5 Hz UP・±20 cm/s・各{MAIN_CYCLES}周期・遷移は隣接周波数の平均周期（6.67/4.00/2.86/2.22秒）',
+    FREQUENCIES_HZ, MAIN_CYCLES, transition_s=MAIN_TRANSITIONS_S,
+)
 
 for speed_cm_s in (10, 50):
     stem = f'ap_constant_{speed_cm_s}cm_s_forward_backward_rest100s'
