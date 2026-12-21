@@ -1,0 +1,4 @@
+﻿participant,trials,reference_gain_ms,reference_phase_deg,first_steady_cycle_A_fixed,first_steady_cycle_B_bootstrap,A_pass_cycles,B_pass_cycles
+kai,5,6.15051,36.0888,,6,6,12
+mura,5,2.46698,-14.965,,,3,14
+otsubo,5,5.53223,0.359196,9,4,9,13
