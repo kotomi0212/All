@@ -21,12 +21,12 @@ LPF_HZ = 2.0
 LPF_ORDER = 4  # zero-phase (sosfiltfilt), so the effective order is doubled
 
 
-def load_trial(source, trial, time):
-    folder = source / f"20261220_{SUBJECT}_pilot_ap_0.2_0.4hz_sweep_20cm_s_5cycles_up_{trial:03}"
+def load_trial(source, trial, time, subject=SUBJECT, date="20261220", condition=CONDITION):
+    folder = source / f"{date}_{subject}_{condition.removeprefix('study_')}_{trial:03}"
     meta = json.loads(source_file(folder, "metadata.json").read_text(encoding="utf-8-sig"))
     stimulus = meta["stimulus"]
-    if (meta["termination"] != "complete" or meta["participant"]["subject"] != SUBJECT
-            or meta["participant"]["trial_number"] != trial or stimulus["condition"] != CONDITION
+    if (meta["termination"] != "complete" or meta["participant"]["subject"] != subject
+            or meta["participant"]["trial_number"] != trial or stimulus["condition"] != condition
             or stimulus["scene"]["environment"] != "dot_room"):
         raise ValueError(f"Unexpected recording metadata: {folder.name}")
     duration = stimulus["duration_s"]
