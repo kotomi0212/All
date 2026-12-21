@@ -82,10 +82,12 @@ def fit_mean_cycles(time, waveforms, subject, frequency):
     return np.array(coefficients)
 
 
-def estimate_windows(time, waveforms, subject, frequency):
+def estimate_windows(time, waveforms, subject, frequency, window_seconds=None):
+    # Default: 3 cycles. With window_seconds, use that length rounded to whole cycles.
+    window_cycles = WINDOW_CYCLES if window_seconds is None else round(window_seconds * frequency)
     coefficients = fit_mean_cycles(time, waveforms, subject, frequency)
     u, y = np.lib.stride_tricks.sliding_window_view(
-        coefficients.T, WINDOW_CYCLES, axis=1
+        coefficients.T, window_cycles, axis=1
     )
     cross = np.mean(y * u.conj(), axis=1)
     input_power = np.mean(abs(u) ** 2, axis=1)
@@ -93,10 +95,10 @@ def estimate_windows(time, waveforms, subject, frequency):
     response = cross / input_power
     coherence = abs(cross) ** 2 / (input_power * output_power)
     first_cycle = np.arange(1, len(response) + 1)
-    last_cycle = first_cycle + WINDOW_CYCLES - 1
+    last_cycle = first_cycle + window_cycles - 1
     return pd.DataFrame(dict(
         subject=subject, frequency_hz=frequency, n_trials=len(waveforms),
-        first_cycle=first_cycle, center_cycle=first_cycle + 1, last_cycle=last_cycle,
+        first_cycle=first_cycle, center_cycle=first_cycle + (window_cycles - 1) / 2, last_cycle=last_cycle,
         start_s=(first_cycle - 1) / frequency, end_s=last_cycle / frequency,
         gain_ms=1000 * abs(response), phase_deg=np.angle(response, deg=True), coherence=coherence,
     ))
@@ -209,6 +211,10 @@ def main():
     parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument("--otsubo-source", type=Path, help="Include the five Otsubo recordings from this directory.")
     parser.add_argument("--output", type=Path, default=HERE)
+    parser.add_argument("--subjects", nargs="+", default=["mura", "kai"],
+                        help="Subjects to analyze. 'otsubo' adds the 0.4 Hz trials 011-015 from --source.")
+    parser.add_argument("--window-seconds", type=float,
+                        help="FRF window length in seconds (default: 3 cycles; 15 s = 3 cycles at 0.2 Hz, 6 at 0.4 Hz).")
     parser.add_argument("--format", choices=("png", "svg"), default="png")
     parser.add_argument("--target-com", action="store_true", help="Use inverse-model target COM displacement.")
     analysis_mode = parser.add_mutually_exclusive_group()
@@ -217,7 +223,9 @@ def main():
     analysis_mode.add_argument("--five-second-frf", action="store_true", help="Plot gain and phase from 5-second windows.")
     args = parser.parse_args()
     recordings = {(subject, frequency): (args.source, trials)
-                  for subject in ("mura", "kai") for frequency, trials in TRIALS.items()}
+                  for subject in args.subjects if subject != "otsubo" for frequency, trials in TRIALS.items()}
+    if "otsubo" in args.subjects:
+        recordings["otsubo", 0.4] = args.source, range(11, 16)
     if args.otsubo_source is not None:
         recordings["otsubo", 0.2] = args.otsubo_source, range(10, 15)
     signals = {}
@@ -246,7 +254,8 @@ def main():
     else:
         out = args.output / "target_com" if args.target_com else args.output
         estimate, plot = estimate_windows, plot_windows
-    groups = {key: estimate(time, waveforms, *key) for key, (time, waveforms) in signals.items()}
+    extra = {} if args.five_second_frf or args.window_seconds is None else dict(window_seconds=args.window_seconds)
+    groups = {key: estimate(time, waveforms, *key, **extra) for key, (time, waveforms) in signals.items()}
     combined = pd.concat(groups.values(), ignore_index=True)
     out.mkdir(parents=True, exist_ok=True)
     combined.to_csv(out / "frf_windows.csv", index=False, float_format="%.9g", encoding="utf-8-sig")
