@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="360pt" height="273.6pt" viewBox="0 0 360 273.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-23T01:19:51.704635</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 273.6 
+L 360 273.6 
+L 360 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 16.68774 255.365385 
+L 356.99976 255.365385 
+L 356.99976 3.00024 
+L 16.68774 3.00024 
+z
+" style="fill: #ffffff"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="text_1">
+     <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="186.84375" y="269.007572" transform="rotate(-0 186.84375 269.007572)">入力の周波数 →</text>
+    </g>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="text_2">
+     <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle" x="11.095553" y="129.182812" transform="rotate(-90 11.095553 129.182812)">ゲイン(出力/入力)→</text>
+    </g>
+   </g>
+   <g id="line2d_1">
+    <path d="M 18.956487 177.022998 
+L 23.698577 176.832803 
+L 28.440667 176.444576 
+L 33.182757 175.850752 
+L 37.924847 175.039511 
+L 42.666937 173.994212 
+L 47.409027 172.692569 
+L 51.473675 171.351013 
+L 55.538324 169.776753 
+L 59.602973 167.94116 
+L 62.99018 166.186576 
+L 66.377387 164.201221 
+L 69.764594 161.955335 
+L 73.151801 159.413198 
+L 75.861567 157.137584 
+L 78.571333 154.619009 
+L 81.281098 151.827191 
+L 83.990864 148.726866 
+L 86.70063 145.276978 
+L 89.410395 141.42984 
+L 92.120161 137.130338 
+L 94.829927 132.315389 
+L 97.539693 126.914026 
+L 100.249458 120.848848 
+L 102.281783 115.816253 
+L 104.991548 108.401107 
+L 107.701314 100.129635 
+L 110.41108 90.992822 
+L 113.120845 81.078391 
+L 120.572701 52.967336 
+L 121.927584 48.65917 
+L 123.282467 44.984355 
+L 124.63735 42.122986 
+L 125.314791 41.050598 
+L 125.992233 40.242169 
+L 126.669674 39.713358 
+L 127.347115 39.4766 
+L 128.024557 39.540614 
+L 128.701998 39.91004 
+L 129.37944 40.585213 
+L 130.056881 41.562113 
+L 130.734323 42.832475 
+L 132.089205 46.201119 
+L 133.444088 50.554094 
+L 134.798971 55.71642 
+L 136.831295 64.556408 
+L 140.218503 80.711127 
+L 144.283151 99.88437 
+L 146.992917 111.607092 
+L 149.702683 122.220867 
+L 152.412448 131.704345 
+L 154.444773 138.11299 
+L 156.477097 143.964889 
+L 158.509421 149.307189 
+L 161.219187 155.719158 
+L 163.928953 161.415115 
+L 166.638718 166.490262 
+L 169.348484 171.027826 
+L 172.05825 175.099493 
+L 174.768016 178.766532 
+L 177.477781 182.081134 
+L 180.187547 185.087722 
+L 183.574754 188.469945 
+L 186.961961 191.491672 
+L 190.349168 194.204046 
+L 193.736376 196.649454 
+L 197.801024 199.28087 
+L 201.865673 201.628798 
+L 205.930321 203.734319 
+L 210.672411 205.929095 
+L 215.414501 207.883448 
+L 220.834033 209.867813 
+L 226.253564 211.627067 
+L 232.350537 213.379656 
+L 239.124951 215.091046 
+L 246.576807 216.735324 
+L 254.706104 218.294416 
+L 263.512843 219.756956 
+L 273.674464 221.206763 
+L 284.513527 222.52678 
+L 296.707473 223.788601 
+L 310.933743 225.024638 
+L 326.514896 226.150599 
+L 344.805814 227.238797 
+L 356.99976 227.853731 
+L 356.99976 227.853731 
+" clip-path="url(#pe400da3b43)" style="fill: none; stroke: #d44c17; stroke-width: 2.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 18.956487 177.044708 
+L 48.76391 177.137618 
+L 58.24809 177.408618 
+L 65.699945 177.823503 
+L 72.47436 178.411427 
+L 78.571333 179.14879 
+L 84.668305 180.108817 
+L 90.765278 181.305598 
+L 96.862251 182.740185 
+L 102.959224 184.399324 
+L 109.733638 186.473169 
+L 117.862935 189.209439 
+L 130.056881 193.595962 
+L 146.992917 199.676705 
+L 157.154538 203.074305 
+L 165.961277 205.792691 
+L 174.768016 208.281541 
+L 183.574754 210.539864 
+L 192.381493 212.577199 
+L 201.865673 214.541858 
+L 212.027294 216.408008 
+L 222.866357 218.157729 
+L 234.382861 219.780421 
+L 246.576807 221.271716 
+L 260.125636 222.698386 
+L 275.029347 224.03566 
+L 291.287941 225.268352 
+L 309.57886 226.42865 
+L 330.579544 227.527666 
+L 354.289994 228.536931 
+L 356.99976 228.639351 
+L 356.99976 228.639351 
+" clip-path="url(#pe400da3b43)" style="fill: none; stroke: #176a78; stroke-width: 2.4; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 130.12508 255.365385 
+L 130.12508 3.00024 
+" clip-path="url(#pe400da3b43)" style="fill: none; stroke-dasharray: 3.7,1.6; stroke-dashoffset: 0; stroke: #8491a0"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 16.68774 255.365385 
+L 16.68774 3.00024 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 16.68774 255.365385 
+L 356.99976 255.365385 
+" style="fill: none; stroke: #000000; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 12px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: start; fill: #d44c17" x="135.796947" y="20.404733" transform="rotate(-0 135.796947 20.404733)">共振</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #176a78" transform="translate(186.84375 158.65639)">減衰が大きいと</text>
+    <text style="font-size: 9px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #176a78" transform="translate(186.84375 168.342921)">ピークは出ない</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #555555" x="130.12508" y="247.823438" transform="rotate(-0 130.12508 247.823438)">固有周波数</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #555555" transform="translate(20.09086 109.34366)">低周波:入力に</text>
+    <text style="font-size: 9px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #555555" transform="translate(20.09086 119.030192)">そのまま追従</text>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 9px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #555555" transform="translate(291.173973 193.465375)">高周波:</text>
+    <text style="font-size: 9px; font-family: 'Yu Gothic', 'Meiryo', 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; fill: #555555" transform="translate(278.952957 203.151907)">追従できない</text>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pe400da3b43">
+   <rect x="16.68774" y="3.00024" width="340.31202" height="252.365145"/>
+  </clipPath>
+ </defs>
+</svg>
