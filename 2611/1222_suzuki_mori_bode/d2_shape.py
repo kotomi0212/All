@@ -6,6 +6,8 @@ import matplotlib.pyplot as plt
 plt.rcParams["font.family"] = ["Yu Gothic", "Meiryo", "sans-serif"]
 HERE = Path(__file__).resolve().parent
 data = pd.read_csv(HERE / "frf_1cycle_8trials.csv", encoding="utf-8-sig")
+extra = pd.read_csv(HERE / "frf_1cycle_8trials_otsubo_seguchi.csv", encoding="utf-8-sig")  # extra_frf.py
+EXTRA = {"otsubo": ("#7b5ea7", "D"), "seguchi": ("#555555", "s")}
 P = {"suzuki_ta": (2.214, .242, .428, .643, "#176a78"), "mori": (1.462, .296, .494, 2.447, "#d44c17")}  # K, fn, zeta, Tz (nodelay_fit_summary.csv)
 f = np.linspace(0.07, 0.56, 400); s = 2j * np.pi * f
 
@@ -26,6 +28,12 @@ for name, (K, fn, z, Tz, c) in P.items():
         a.plot(d.frequency_hz, d[col], ".", color=c, alpha=.35, ms=5)
         st = [(fr, *stats(g[col].to_numpy(), ph)) for fr, g in d.groupby("frequency_hz")]
         a.errorbar([x[0] for x in st], [x[1] for x in st], yerr=[[x[2] for x in st], [x[3] for x in st]], fmt="o", color=c, capsize=4, ms=6, label=f"{name} 実測(平均、ひげ=最小〜最大)")
+for name, (c, mk) in EXTRA.items():
+    d = extra[extra.subject == name]
+    for a, col, ph in [(ax[0], "gain_ms", False), (ax[1], "phase_deg", True)]:
+        a.plot(d.frequency_hz, d[col], mk, color=c, alpha=.3, ms=4)
+        st = [(fr, *stats(g[col].to_numpy(), ph)) for fr, g in d.groupby("frequency_hz")]
+        a.errorbar([x[0] for x in st], [x[1] for x in st], yerr=[[x[2] for x in st], [x[3] for x in st]], fmt=mk + ":", color=c, capsize=3, ms=6, lw=1, label=f"{name} 実測(D2なし)")
 for a in ax:
     a.set_xscale("log"); a.grid(color="#dce3eb", lw=.65, which="both"); a.spines[["top", "right"]].set_visible(False)
 ax[0].set_ylim(0, None); ax[0].set_ylabel("ゲイン（目標重心変位／刺激速度）[ms]"); ax[0].legend(frameon=False, fontsize=8)
