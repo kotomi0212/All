@@ -16,6 +16,8 @@ import urllib.request
 from uuid import uuid4
 from websockets.asyncio.client import connect
 
+from .recording_sync import sync_recordings
+
 ROOT=Path(__file__).resolve().parent
 VENDOR=Path(r'C:\Program Files (x86)\テック技販\コムバランス制御ソフトウェア')
 ADB=Path(r'C:\Program Files\Meta Quest Developer Hub\resources\bin\adb.exe')
@@ -365,9 +367,16 @@ class ControlApp:
                     if number is not None:
                         meta_path=Path(path)/'metadata.json';meta=json.loads(meta_path.read_text(encoding='utf-8'));meta['participant']['trial_number']=number
                         meta_path.write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8');self.review_busy=True;self.root.after_idle(lambda:self.review_recording(path))
+            elif kind=='syncing':
+                self.phase.set('計測記録をGitで同期しています…')
+                self.start_button['state']='disabled'
+            elif kind=='sync_failed':
+                messagebox.showwarning('計測記録の同期が未完了です',
+                    '記録はPCに残っています。\n'+value+'\n\n通信エラーの場合は次回終了時に再試行します。',parent=self.root)
             elif kind=='closed':self.root.destroy();return
         self.root.after(100,self.drain)
     def close(self):
+        if self.closing:return
         self.end_adjustment()
         if self.connecting:
             messagebox.showinfo('接続準備','接続準備が終わってから終了してください。',parent=self.root);return
@@ -375,7 +384,6 @@ class ControlApp:
             self.stop();messagebox.showinfo('計測の停止','停止を指示しました。保存確認を完了してから終了してください',parent=self.root);return
         if self.review_busy:
             messagebox.showinfo('保存確認','記録の保存確認・保存処理を完了してから終了してください',parent=self.root);return
-        if self.closing:return
         self.closing=True;self.start_button['state']='disabled';self.phase.set('停止・保存を確認して終了しています…')
         self.submit(self.close_async())
     async def close_async(self):
@@ -396,6 +404,17 @@ class ControlApp:
                         if not status['busy']:break
                     else:raise RuntimeError('機器の停止確認に時間がかかっています。生データと機器設定の復元を確認してください')
             if self.server_process is not None:await asyncio.to_thread(self.server_process.wait,20)
+            external = self.connection_task is not None and self.server_process is None
+            if self.server_process is None and not external:
+                # Another window may own a live recording even if this one never connected.
+                try:external = await asyncio.to_thread(self.api) is not None
+                except OSError:pass
+            if not external:
+                self.events.put(('syncing',None))
+                try:await asyncio.to_thread(sync_recordings)
+                except Exception as error:self.events.put(('sync_failed',str(error)))
+            else:
+                self.events.put(('sync_failed','外部の計測サーバーが記録中の可能性があるため同期を保留しました。'))
             self.events.put(('closed',None))
         except Exception:
             self.closing=False;raise
