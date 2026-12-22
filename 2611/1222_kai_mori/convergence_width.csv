@@ -1,0 +1,11 @@
+﻿subject,Hz,A_decrease_le_5pct,B_ratio_le_1p2,width90_n10_mm,width_over_mean_n10_pct
+suzuki_ta,0.1,,7,0.1823,43.43
+suzuki_ta,0.2,9,7,0.3673,63.88
+suzuki_ta,0.3,,7,0.2715,40
+suzuki_ta,0.4,9,7,0.2405,94.61
+suzuki_ta,0.5,8,7,0.2061,130.9
+mori,0.1,9,7,0.2289,51.58
+mori,0.2,8,7,0.9966,84.18
+mori,0.3,9,7,0.56,40.19
+mori,0.4,9,7,0.5761,51.39
+mori,0.5,,7,0.8812,78.54

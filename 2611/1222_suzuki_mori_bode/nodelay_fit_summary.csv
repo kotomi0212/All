@@ -1,0 +1,9 @@
+﻿subject,model,k,AIC,BIC,R2_frf,VAF_all,VAF_02_04,params,dAIC
+mori,D0 2次低域通過,3,118.9,124.6,0.318,0.068,0.317,"{'K': np.float64(4.47), 'fn': np.float64(0.618), 'zeta': np.float64(0.342)}",41.6
+mori,D1 2次帯域通過,3,86.7,92.4,0.395,0.131,0.274,"{'Kd': np.float64(5.072), 'fn': np.float64(0.256), 'zeta': np.float64(0.583)}",9.4
+mori,D2 零点付き2次,4,83.6,91.3,0.484,0.152,0.289,"{'K': np.float64(1.462), 'fn': np.float64(0.296), 'zeta': np.float64(0.494), 'Tz': np.float64(2.447)}",6.3
+mori,C  帯域通過+遅れ(参考),3,77.3,83.0,0.499,0.121,0.31,"{'Kd': np.float64(5.269), 'T': np.float64(0.432), 'tau': np.float64(0.254)}",0.0
+suzuki_ta,D0 2次低域通過,3,89.2,95.0,0.421,0.107,0.221,"{'K': np.float64(3.066), 'fn': np.float64(0.431), 'zeta': np.float64(0.702)}",20.4
+suzuki_ta,D1 2次帯域通過,3,103.0,108.7,0.194,0.081,0.223,"{'Kd': np.float64(9.449), 'fn': np.float64(0.115), 'zeta': np.float64(0.768)}",34.2
+suzuki_ta,D2 零点付き2次,4,68.8,76.4,0.541,0.153,0.228,"{'K': np.float64(2.214), 'fn': np.float64(0.242), 'zeta': np.float64(0.428), 'Tz': np.float64(0.643)}",0.0
+suzuki_ta,C  帯域通過+遅れ(参考),3,84.6,90.3,0.441,0.108,0.23,"{'Kd': np.float64(8.082), 'T': np.float64(1.153), 'tau': np.float64(0.204)}",15.8
