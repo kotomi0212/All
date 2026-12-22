@@ -7,7 +7,7 @@
 | PC画面の選択肢 | 周波数と周期 | 刺激時間 | 刺激後 |
 | --- | --- | --- | --- |
 | 予備① 単一正弦波 | 0.1、0.2、0.3、0.4、0.5 Hzから1つ、15周期 | 順に150、75、50、37.5、30 s | 終了位置で10 s記録 |
-| 予備② 段階正弦波 UP／DOWN | 同じ5周波数で各10周期、昇順／降順、周波数間に各2.5 sの遷移 | 約238.33 s | 終了位置で10 s記録して開始位置へ戻す |
+| 予備② 0.2↔0.4 Hz 2周波スイープ UP／DOWN | 0.2→0.4 Hz（UP）／0.4→0.2 Hz（DOWN）、各5周期、遷移は平均周波数の1周期分（3.33 s） | 約40.83 s | 終了位置で10 s記録して開始位置へ戻す |
 
 双方ともAP速度の片振幅は0.20 m/s（p-p 0.40 m/s）、旧注視課題の設定を使わない（`fixation=None`）。`frequency_blocks[].analysis_interval_s` は刺激開始基準の定周波数区間で、定常応答が確認済みという意味は持たない。切替区間は `transition_intervals_s`。条件名・保存名互換は [experiment_stimuli.py](../../research_sync/experiment_stimuli.py)、生成は [waveform.js](../../research_sync/waveform.js) の `evaluateVelocitySine`。
 

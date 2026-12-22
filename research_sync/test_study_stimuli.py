@@ -36,7 +36,6 @@ class StudyStimuliTests(unittest.TestCase):
             stem = key.removeprefix('study_')
             self.assertEqual(STIMULI[key], stem)
             self.assertEqual(STIMULI[key.replace('15cycles','10cycles')], stem.replace('15cycles','10cycles'))
-        expected += [f'study_pilot_ap_stepped_sine_20cm_s_10cycles_{d}' for d in ('up','down')]
         expected += [f'study_pilot_ap_0.2_0.4hz_sweep_20cm_s_5cycles_{d}' for d in ('up','down')]
         expected += ['study_pilot_ap_0.1_0.5hz_sweep_20cm_s_5cycles_up']
         self.assertEqual(list(conditions.values()), expected)

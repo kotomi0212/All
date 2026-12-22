@@ -85,13 +85,10 @@ for frequency in FREQUENCIES_HZ:
         f'予備① 単一正弦波 {frequency:.1f} Hz・±20 cm/s・{SINGLE_CYCLES}周期', (frequency,), SINGLE_CYCLES,
     )
 
-for direction, frequencies in (('up', FREQUENCIES_HZ), ('down', FREQUENCIES_HZ[::-1])):
-    band = f'{frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz'
-    register_pilot_sine(
-        f'pilot_ap_stepped_sine_20cm_s_{STEPPED_CYCLES}cycles_{direction}',
-        f'予備② 段階正弦波 {direction.upper()} {band}・±20 cm/s・各{STEPPED_CYCLES}周期・遷移2.5秒',
-        frequencies, STEPPED_CYCLES,
-    )
+for direction in ('up', 'down'):
+    # The 10-cycle stepped sine is retired; keep its filename so old recordings stay exportable.
+    stem = f'pilot_ap_stepped_sine_20cm_s_{STEPPED_CYCLES}cycles_{direction}'
+    FILENAMES[f'study_{stem}'] = stem
 
 PAIR_FREQUENCIES_HZ = (.2, .4)
 # The half-cosine sweep advances by one full cycle at its mean frequency.
@@ -101,7 +98,7 @@ for direction, frequencies in (('up', PAIR_FREQUENCIES_HZ), ('down', PAIR_FREQUE
     band = f'{frequencies[0]:.1f}→{frequencies[-1]:.1f} Hz'
     register_pilot_sine(
         f'pilot_ap_0.2_0.4hz_sweep_20cm_s_5cycles_{direction}',
-        f'予備③ {band}・±20 cm/s・各5周期・遷移3.33秒',
+        f'予備② {band}・±20 cm/s・各5周期・遷移3.33秒',
         frequencies, 5, transition_s=PAIR_TRANSITION_S,
     )
 

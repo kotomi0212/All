@@ -43,7 +43,7 @@ def check():
         print(col, "最大差", float(abs(merged[f"{col}_old"] - merged[f"{col}_new"]).max()), "行数", len(merged))
 
 
-def plot(data, metric, frequency, gain_max, name, first_red=False):
+def plot(data, metric, frequency, gain_max, name, first_red=False, second_yellow=False):
     color = "#176a78"
     fig, ax = plt.subplots(figsize=(4.6, 4.2), layout="constrained")
     column = "gain_ms" if metric == "gain" else "phase_deg"
@@ -63,6 +63,11 @@ def plot(data, metric, frequency, gain_max, name, first_red=False):
             # 第1周期(1周期窓の最初)だけ赤。箱とひげは全15周期のまま。
             first = sub[sub.subject == s_].first_cycle.to_numpy() == 1
             ax.plot((i + jitter)[first], v[first], "o", color="#d62728", markersize=6.5, zorder=4)
+        if second_yellow:
+            # 第2周期だけ黄(縁取り付き)。
+            second = sub[sub.subject == s_].first_cycle.to_numpy() == 2
+            ax.plot((i + jitter)[second], v[second], "o", color="#f2c200", markeredgecolor="#8a6d00",
+                    markeredgewidth=.8, markersize=6.5, zorder=4)
     if metric == "phase":
         ax.set(ylabel="位相 [°]", ylim=(-190, 190), yticks=[-180, -90, 0, 90, 180])
     else:
@@ -80,6 +85,13 @@ def plot(data, metric, frequency, gain_max, name, first_red=False):
 def main():
     if "--check" in sys.argv:
         check()
+        return
+    if "--first-red-second-yellow" in sys.argv:  # 第1周期を赤、第2周期を黄にした別図
+        data = pd.read_csv(HERE / "frf_windows_1cycle.csv", encoding="utf-8-sig")
+        gain_max = 1.08 * data.gain_ms.max()
+        for frequency in (0.2, 0.4):
+            for metric in ("gain", "phase"):
+                plot(data, metric, frequency, gain_max, f"{metric}_boxplot_{frequency:.1f}hz_1cycle_first_red_second_yellow", True, True)
         return
     if "--first-red" in sys.argv:  # 保存済みのfrf_windows_1cycle.csvから、第1周期を赤にした別図を作る
         data = pd.read_csv(HERE / "frf_windows_1cycle.csv", encoding="utf-8-sig")
