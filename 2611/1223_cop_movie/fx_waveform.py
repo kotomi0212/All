@@ -1,0 +1,50 @@
+"""Fx(sensor_Fx_N)の時刻歴。全試行(被験者ごとに列)＋各被験者の試行平均。フィルタなし。
+100 Hzの等間隔格子へ線形補間→0〜刺激終了を表示。-3〜-1 sの平均を引くオフセット除去のみ併用（cop_lpf2hz.pyと同じ）。"""
+import json
+from pathlib import Path
+import numpy as np, pandas as pd
+import matplotlib.pyplot as plt
+import cop_movie as m
+from overlay import SOURCE, source_file
+
+RATE = m.RATE; HERE = Path(__file__).resolve().parent
+TR = {"suzuki_ta": ("20261221", range(1, 11)), "mori": ("20261222", range(1, 11)),
+      "otsubo": ("20261222", range(11, 19)), "seguchi": ("20261222", range(101, 109))}
+
+
+def fx(s, date, t):
+    folder = SOURCE / f"{date}_{s}_{m.CONDITION.removeprefix('study_')}_{t:03}"
+    meta = json.loads(source_file(folder, "metadata.json").read_text(encoding="utf-8-sig")); assert meta["termination"] == "complete"
+    dur = meta["stimulus"]["duration_s"]
+    q = pd.read_csv(source_file(folder, "quest.csv")); b = pd.read_csv(source_file(folder, "combalance.csv"))
+    qt, el = q.pc_mapped_time_s.to_numpy(), q.stimulus_elapsed_s.to_numpy()
+    sl, off = np.polyfit(qt - qt[0], el, 1); tc = (b.pc_estimated_sample_time_s.to_numpy() - qt[0]) * sl + off
+    tt = np.arange(np.ceil(tc[0] * RATE), np.floor(tc[-1] * RATE) + 1) / RATE
+    x = np.interp(tt, tc, b.sensor_Fx_N.to_numpy()); x = x - x[(tt >= -3) & (tt < -1)].mean()
+    grid = np.arange(0, round(dur * RATE) + 1) / RATE
+    return grid, np.interp(grid, tt, x), meta["stimulus"]
+
+
+data = {s: [] for s in TR}
+for s, (date, trials) in TR.items():
+    for t in trials:
+        g, y, stim = fx(s, date, t); data[s].append((t, y))
+blocks = stim["frequency_blocks"]
+ylim = {s: 1.05 * max(np.abs(y).max() for _, y in v) for s, v in data.items()}
+fig, axes = plt.subplots(11, 4, figsize=(24, 14.5), layout="constrained")
+for ax in axes.flat: ax.axis("off")
+for j, (s, v) in enumerate(data.items()):
+    rows = [(f"No.{t}", y, 1) for t, y in v] + [(f"平均\n(n={len(v)})", np.mean([y for _, y in v], 0), 2)]
+    for i, (lab, y, kind) in enumerate(rows):
+        ax = axes[i, j]; ax.axis("on")
+        ax.plot(g, y, color=m.COL[s], lw=.8 if kind == 1 else 1.8)
+        for b in blocks: ax.axvline(b["analysis_interval_s"][0], color="#dce3eb", lw=.6, zorder=0)
+        ax.axhline(0, color="#dce3eb", lw=.6); ax.set_xlim(0, g[-1]); ax.set_ylim(-ylim[s], ylim[s])
+        ax.set_ylabel(lab, rotation=0, ha="right", va="center", fontsize=8, color=m.COL[s], fontweight="bold" if kind == 2 else None)
+        ax.tick_params(labelsize=7, labelbottom=(kind == 2)); ax.spines[["top", "right"]].set_visible(False)
+        if kind == 2: ax.set_facecolor("#f6f8fa"); ax.set_xlabel("時間 [s]", fontsize=8)
+        if i == 0: ax.set_title(f"{s}（縦軸 ±{ylim[s]:.1f} N）", color=m.COL[s], fontsize=11)
+fig.suptitle("Fx 全試行と試行平均（N、フィルタなし。縦の薄線＝周波数ブロック開始）", fontsize=13)
+fig.savefig(HERE / "fx_waveform.png", dpi=80)
+for s, v in data.items(): pd.DataFrame({"time_s": g, **{f"trial{t}": y for t, y in v}, "mean": np.mean([y for _, y in v], 0)}).to_csv(HERE / f"fx_waveform_{s}.csv", index=False, float_format="%.5g")
+print({s: round(float(np.mean([y for _, y in v], 0).std()), 3) for s, v in data.items()})
