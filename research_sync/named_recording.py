@@ -13,6 +13,7 @@ from .experiment_stimuli import FILENAMES as EXPERIMENT_FILENAMES
 STIMULI={'multicosine':'90s_multicosine','none':'30s_no_fixation','dot':'30s_red_dot','spinner':'30s_loading'}
 STIMULI.update({'study_sweep90':'90s_sweep_centered','study_multicosine10':'100s_multicosine10'})
 STIMULI['study_sweep300'] = '300s_ap_log_downsweep'
+STIMULI.update(white_world_locked='100s_white_world_locked', white_head_locked='100s_white_head_locked')
 STIMULI.update(BAND_FILENAMES)
 STIMULI.update(EXPERIMENT_FILENAMES)
 STIMULI.update({'study_multicosine10_x4':'100s_multicosine10_x4','study_five_x4':'100s_five_x4'})

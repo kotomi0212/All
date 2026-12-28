@@ -1,7 +1,11 @@
 (() => {
   // 白壁＋赤点の条件。壁と赤点は #world の子なので、刺激のAP並進を一緒に受ける。
   // 赤点の高さは試行開始時にPCアプリ/Questが取得した目線高さ（床基準）に合わせる。
-  let group, sceneConfig, savedSky;
+  let group, sceneConfig, savedSky, lock, anchored;
+  function place(transform) {
+    group.position.copy(transform.position);
+    group.quaternion.copy(transform.orientation);
+  }
 
   function build(c, eyeHeightM) {
     const T = AFRAME.THREE;
@@ -23,10 +27,16 @@
       const active = environment === 'white_wall';
       const sky = document.querySelector('a-sky');
       if (active) {
+        lock = config.lock;
+        anchored = false;
         const next = JSON.stringify([config, eyeHeightM]);
         if (next !== sceneConfig) {
           group?.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); });
           group = build(config, eyeHeightM);
+          if (lock) {
+            group.children[0].position.y = 0;
+            group.children[1].position.y = 0;
+          }
           sceneConfig = next;
         }
         document.querySelector('#sweep-room').setAttribute('visible', false);
@@ -38,9 +48,18 @@
       }
       if (group) group.visible = active;
     },
-    setEyeHeight(height) {
+    updatePose(xr) {
+      if (!group?.visible || !lock || (anchored && lock === 'world_locked')) return;
+      const frame = xr?.getFrame?.();
+      const pose = frame?.getViewerPose(xr.getReferenceSpace());
+      if (pose && !pose.emulatedPosition) place(pose.transform);
+    },
+    setEyeHeight(height, transform) {
       if (!group?.visible) throw new Error('白壁の準備ができていません');
-      group.children[1].position.y = height;
+      if (lock) {
+        place(transform);
+        anchored = true;
+      } else group.children[1].position.y = height;
     },
   };
 })();

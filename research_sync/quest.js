@@ -78,7 +78,7 @@ function checkReservation(activate){
         const pose=xr.getFrame().getViewerPose(xr.getReferenceSpace());
         const height=pose?.transform.position.y;
         if(!Number.isFinite(height)||height<=.3||height>3||pose.emulatedPosition)throw new Error('Invalid XR pose');
-        if(config.scene.environment==='white_wall')window.WhiteWallScene.setEyeHeight(height);
+        if(config.scene.environment==='white_wall')window.WhiteWallScene.setEyeHeight(height,pose.transform);
         else window.DotRoomScene.setEyeHeight(height+(config.aperture_offset_cm??0)/100,(config.aperture_x_cm??0)/100);
         send({type:'trial_height',trial_id:id,height_m:height,q_s:q});
       }catch(error){
@@ -108,7 +108,7 @@ function onMessage(event){
     window.FixationTarget?.configure(scene(),config.fixation);
     const s=config.scene,corridor=s?.environment==='corridor'?s.corridor:null;
     const dotRoom=s?.environment==='dot_room'?s.dotRoom:null;
-    send({type:'setup',q_s:now(),reference:'fixed local-floor origin',ap_positive:'world -Z',
+    send({type:'setup',q_s:now(),reference:(s?.environment==='white_wall' && s.whiteWall.lock)||'fixed local-floor origin',ap_positive:'world -Z',
       environment:s?.environment??'grid',wall_distance_m:corridor?null:dotRoom?.frontWallDistanceM??(s?.environment==='white_wall'?s.whiteWall.frontWallDistanceM:null)??s?.frontWallDistanceM??3,
       wall_width_m:dotRoom?.widthM??corridor?.widthM??s?.roomSizeM??6,wall_height_m:dotRoom?.heightM??corridor?.heightM??s?.roomHeightM??3,
       grid_spacing_m:corridor||dotRoom?null:s?.gridSpacingM??.5,
@@ -152,7 +152,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v16',dot_room:!!window.DotRoomScene,white_wall:!!window.WhiteWallScene});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v17',dot_room:!!window.DotRoomScene,white_wall:!!window.WhiteWallScene});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};
@@ -187,6 +187,7 @@ AFRAME.registerComponent('research-driver',{
     if(active&&lastFrame!==null&&q-lastFrame>2)invalidate('frame-suspension');
     lastFrame=q;
     window.FixationTarget?.tick(scene(),active?Math.max(0,q-active.q_start_s):0);
+    window.WhiteWallScene?.updatePose(scene().renderer?.xr);
     checkReservation(true);
     if(active&&(!immersed()||!visible()||q-lastPong>2))invalidate('xr-or-heartbeat-lost');
     if(!active){

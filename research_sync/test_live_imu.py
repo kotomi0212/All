@@ -111,6 +111,8 @@ class LiveImuTests(unittest.IsolatedAsyncioTestCase):
                         await receive(quest, 'config')
                         await send(operator, type='start', condition='pilot_rest')
                         start = await receive(quest, 'start')
+                        await send(operator, type='set_preview', preview=True)
+                        await receive(operator, 'error')
                         identifier = start['trial_id']
                         self.assertEqual(attempts, [1, 2])
                         trial = output / 'trials' / identifier
@@ -137,6 +139,18 @@ class LiveImuTests(unittest.IsolatedAsyncioTestCase):
                             path = output / 'trials' / start['trial_id'] / 'metadata.json'
                             return json.loads(path.read_text(encoding='utf-8'))['external_imu_quality']
                         self.assertIsNone(quality(healthy)['warning'])
+                        await send(operator,type='set_preview',preview=True)
+                        await receive(operator,'system_status',lambda m: not m['vendor_enabled'])
+                        await send(operator,type='start',condition='pilot_rest',preview=True)
+                        preview=await receive(quest,'start')
+                        self.assertEqual(attempts,[1,2,3])
+                        await send(operator,type='stop')
+                        stopped=await receive(operator,'system_status',lambda m: m['phase']=='stopped' and not m['busy'])
+                        self.assertEqual(Path(stopped['last_export']),output/'visual-preview'/preview['trial_id'])
+                        await send(operator,type='set_preview',preview=False)
+                        await receive(operator,'system_status',lambda m: m['vendor_enabled'])
+                        await send(operator,type='start',condition='pilot_rest',preview=True)
+                        await receive(operator,'error')
                         await send(operator, type='start', condition='pilot_rest')
                         interrupted = await receive(quest, 'start')
                         drop_signal.set()
@@ -149,7 +163,7 @@ class LiveImuTests(unittest.IsolatedAsyncioTestCase):
                         self.assertEqual([t['status'] for t in quality(interrupted)['live_transitions']],
                                          ['receiving', 'all_zero', 'receiving'])
                         events = [json.loads(line) for line in (output / 'events.jsonl').read_text(encoding='utf-8').splitlines()]
-                        self.assertEqual(sum(event['kind']=='command_start' for event in events), 3)
+                        self.assertEqual(sum(event['kind']=='command_start' for event in events), 4)
                     await send(operator, type='shutdown')
                     await asyncio.wait_for(running, 5)
             finally:

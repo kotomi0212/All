@@ -14,6 +14,7 @@ import time
 import uuid
 from pathlib import Path
 from .event_log import EventLog
+from .trial_stimuli import WHITE_TRIALS
 from .acquisition import VendorCapture
 from .recording import export_recording
 from .study_stimuli import LABELS, available_conditions, supported_conditions
@@ -42,6 +43,7 @@ async def run(args):
     token=args.token or secrets.token_urlsafe(24)
     out=Path(args.output).resolve();out.mkdir(parents=True,exist_ok=False)
     log=EventLog(out)
+    vendor_directory=args.vendor_directory or getattr(args,'standby_vendor',None)
     peers={};subscribers=set();tasks=set();finished=set();finishing=set();trial=None;capture=None
     height_request=None
     stop_event=asyncio.Event();imu_check_stop=asyncio.Event();rtts=deque(maxlen=240)
@@ -55,7 +57,7 @@ async def run(args):
     def record(kind,**data):
         log.write(json.dumps(dict(kind=kind,pc_monotonic_s=time.perf_counter(),pc_epoch_s=time.time(),**data),ensure_ascii=False)+'\n')
     def snapshot():
-        return dict(type='system_status',service_version='pc-acquisition-v13',**state,
+        return dict(type='system_status',service_version='pc-acquisition-v15',**state,
             pc_now_s=time.perf_counter(),quest_connected='quest' in list(peers.values()),
             vendor_enabled=bool(args.vendor_directory),scene=config['scene'],
             busy=trial is not None or capture is not None or bool(finishing) or state['imu_checking'])
@@ -122,6 +124,8 @@ async def run(args):
         try:
             cleanup_error=await close_capture(current)
             destination=out/'trials'/identifier
+            if vendor_directory and not args.vendor_directory:
+                destination=out/'visual-preview'/identifier
             summary=await asyncio.to_thread(export_recording,out/'events.jsonl',identifier,destination,current.output if current else None,reason)
             record('csv_saved',trial_id=identifier,directory=str(destination),quest_frames=summary['quest_frames'],combalance_samples=summary['combalance_samples'])
             state['imu_warning']=summary.get('external_imu_quality',{}).get('warning')
@@ -222,7 +226,7 @@ async def run(args):
             if role=='quest' and 'quest' in peers.values():await ws.close(1008,'one Quest per session');return
             peers[ws]=role
             if hello.get('subscribe_status'):subscribers.add(ws)
-            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v16' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True,quest_white_wall=hello.get('white_wall') is True)
+            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v17' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True,quest_white_wall=hello.get('white_wall') is True)
             record('connected',role=role)
             await ws.send(json.dumps(dict(type='config',stimulus=config,start_delay_s=args.start_delay,vendor_enabled=bool(args.vendor_directory))))
             async for raw in ws:
@@ -230,6 +234,18 @@ async def run(args):
                 if kind=='ping' and role=='quest':
                     state.update(quest_last_seen_s=p2,quest_xr=bool(msg.get('xr_presenting')),quest_visible=bool(msg.get('visible')),quest_rendering=bool(msg.get('rendering')))
                     await ws.send(json.dumps(dict(type='pong',q1=msg['q1'],p2=p2,p3=time.perf_counter())))
+                elif kind=='set_preview' and role=='operator':
+                    preview=msg.get('preview')
+                    if type(preview) is not bool or snapshot()['busy'] or state['height_pending']:
+                        await ws.send(json.dumps(dict(type='error',message='試行・保存・機器確認が終わってから切り替えてください')));continue
+                    if not preview and not vendor_directory:
+                        await ws.send(json.dumps(dict(type='error',message='ComBalance制御ソフトが設定されていません')));continue
+                    args.vendor_directory=None if preview else vendor_directory
+                    state.update(phase='idle',vendor_available=None,last_export=None,last_error=None,
+                                 imu_warning=None,imu_status='unchecked',elapsed_s=0.,trial_id=None,
+                                 combalance_state='実機取得なし' if preview else '待機（開始時に接続確認）')
+                    record('mode_changed',preview=preview)
+                    await ws.send(json.dumps(snapshot()))
                 elif kind=='check_imu' and role=='operator':
                     if not args.vendor_directory or snapshot()['busy']:
                         await ws.send(json.dumps(dict(type='error',message='ComBalance実機が使用可能で、試行が停止しているときに確認できます')));continue
@@ -273,6 +289,8 @@ async def run(args):
                     height_request=None;state.update(eye_height_m=None,eye_height_q_s=None,height_pending=False)
                     record('height_invalidated')
                 elif kind=='start':
+                    if 'preview' in msg and msg['preview'] != (not args.vendor_directory):
+                        await ws.send(json.dumps(dict(type='error',message='モードが変更されました。表示を確認して再度予約してください')));continue
                     delay=float(msg.get('start_delay_s',args.start_delay))
                     if not 3<=delay<=30:await ws.send(json.dumps(dict(type='error',message='開始待ち時間は3～30秒です')));continue
                     if not state['quest_software_current']:
@@ -283,7 +301,9 @@ async def run(args):
                     if environment not in ('grid','grid_near','dot_room','white_wall','train','corridor'):
                         await ws.send(json.dumps(dict(type='error',message='Unknown environment')));continue
                     condition=msg.get('condition','multicosine')
-                    if condition not in supported_conditions().values() and condition not in LABELS.values() and condition not in ('multicosine','none','dot','spinner','pilot_five_x1p4',*[f'pilot_{kind}_x{n}' for kind in ('single','five') for n in (1,2,3)]):
+                    if condition in WHITE_TRIALS.values():
+                        environment='white_wall'
+                    elif condition not in supported_conditions().values() and condition not in LABELS.values() and condition not in ('multicosine','none','dot','spinner','pilot_five_x1p4',*[f'pilot_{kind}_x{n}' for kind in ('single','five') for n in (1,2,3)]):
                         await ws.send(json.dumps(dict(type='error',message='Unknown visual condition')));continue
                     if state['height_pending']:
                         await ws.send(json.dumps(dict(type='error',message='目線高さの取得完了を待ってください')));continue
@@ -300,6 +320,8 @@ async def run(args):
                     except (ValueError,FileNotFoundError) as error:
                         await ws.send(json.dumps(dict(type='error',message=str(error))));continue
                     scene_config=json.loads((root/'scene.json').read_text(encoding='utf-8'))
+                    if condition in WHITE_TRIALS.values():
+                        scene_config['whiteWall']['lock']=condition.removeprefix('white_')
                     if environment=='white_wall' and not state.get('quest_white_wall'):
                         await ws.send(json.dumps(dict(type='error',message='白壁条件を使用するにはQuest Browserのページを再読み込みしてください')));continue
                     if environment=='dot_room' and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):
@@ -384,7 +406,9 @@ async def run(args):
             await asyncio.sleep(.25)
     async def hardware_poll():
         while not stop_event.is_set():
-            if args.vendor_directory and capture is None:state['vendor_available']=await asyncio.to_thread(vendor_present)
+            if args.vendor_directory and capture is None:
+                available=await asyncio.to_thread(vendor_present)
+                if args.vendor_directory and capture is None:state['vendor_available']=available
             await asyncio.sleep(5)
     scheme='https' if tls else 'http'
     print(f'PC: {scheme}://localhost:{args.http_port}/operator.html#token={token}',flush=True)
@@ -405,6 +429,7 @@ if __name__=='__main__':
     p.add_argument('--stimulus',default='results/stimulus/stimulus.json');p.add_argument('--output',required=True)
     p.add_argument('--http-port',type=int,default=8443);p.add_argument('--ws-port',type=int,default=8765)
     p.add_argument('--start-delay',type=float,default=10);p.add_argument('--allow-desktop-simulation',action='store_true');p.add_argument('--vendor-directory')
+    p.add_argument('--standby-vendor')
     args=p.parse_args()
     if not 3<=args.start_delay<=30:p.error('--start-delay must be 3..30 seconds')
     asyncio.run(run(args))

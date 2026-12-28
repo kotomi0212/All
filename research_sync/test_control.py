@@ -18,7 +18,14 @@ class ControlTests(unittest.TestCase):
         root=tk.Tk();root.withdraw();app=ControlApp(root)
         try:
             self.assertEqual(len(app.conditions), 10)
-            self.assertTrue(all(k.startswith('study_pilot_') for k in app.conditions.values()))
+            self.assertEqual(sum(k.startswith('study_pilot_') for k in app.conditions.values()),8)
+            original=app.condition.get()
+            for label,key in app.conditions.items():
+                if key.startswith('white_'):
+                    app.condition.set(label);app.select_scene()
+                    self.assertTrue(app.environment.get().startswith('白壁'))
+                    self.assertTrue(app.environment_box.instate(['disabled']))
+            app.condition.set(original);app.select_scene()
             self.assertEqual(app.conditions[app.condition.get()], 'study_pilot_ap_single_sine_20cm_s_0.1hz_15cycles')
             self.assertTrue(app.environment.get().startswith('点群室'))
         finally:
@@ -61,9 +68,22 @@ class ControlTests(unittest.TestCase):
                 app.release_key(event)
                 self.assertIsNone(app.repeat_timer)
                 app.adjust_aperture.reset_mock()
+            s.update(vendor_available=False)
+            app.show_status(s)
+            self.assertTrue(app.preview_box.instate(['!disabled']))
+            with patch.object(app,'change_mode',new=Mock()) as change, patch.object(app,'submit'):
+                app.preview_box.invoke()
+                change.assert_called_once_with(True)
+            s.update(vendor_enabled=False,vendor_available=None)
+            app.show_status(s)
+            self.assertEqual(str(app.start_button['state']),'normal')
+            self.assertTrue(app.preview_box.instate(['!disabled']))
+            s.update(vendor_enabled=True,vendor_available=True)
+            app.show_status(s)
             app.begin_adjustment('Down')
             s['busy']=True;app.show_status(s);self.assertEqual(str(app.start_button['state']),'disabled')
             self.assertEqual(str(app.imu_button['state']),'disabled')
+            self.assertTrue(app.preview_box.instate(['disabled']))
             self.assertIsNone(app.repeat_timer)
             self.assertTrue(app.offset_buttons[0].instate(['disabled']))
             s.update(imu_status='receiving',imu_live=True);app.show_status(s)
@@ -88,7 +108,7 @@ class ControlTests(unittest.TestCase):
         app=ControlApp.__new__(ControlApp)
         app.connecting=True;app.connection_task=None;app.events=Queue()
         app.connection_loop=AsyncMock()
-        app.api=Mock(side_effect=[ConnectionError(),dict(status=dict(service_version='pc-acquisition-v13',vendor_enabled=False))])
+        app.api=Mock(side_effect=[ConnectionError(),dict(status=dict(service_version='pc-acquisition-v15',vendor_enabled=False))])
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);adb=root/'adb.exe';adb.touch()
             with patch('research_sync.control_app.ROOT',root), patch('research_sync.control_app.ADB',adb), \

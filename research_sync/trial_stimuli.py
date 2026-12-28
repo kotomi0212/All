@@ -3,7 +3,16 @@ import copy
 import json
 from pathlib import Path
 
+WHITE_TRIALS = {
+    '白壁＋赤点 ｜ 空間固定（静止100秒）': 'white_world_locked',
+    '白壁＋赤点 ｜ 映像固定（頭部追従・100秒）': 'white_head_locked',
+}
+
 def select_stimulus(default,condition):
+    if condition in WHITE_TRIALS.values():
+        result = select_stimulus(default, 'pilot_rest')
+        result.update(condition=condition, fixation=None)
+        return result
     if condition in ('corridor_pitch_10deg_s', 'corridor_pitch_50deg_s'):
         speed = 10 if condition == 'corridor_pitch_10deg_s' else 50
         leg = 360 / speed + 2
