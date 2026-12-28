@@ -1,4 +1,4 @@
-"""ito 100秒計測のCOP前後方向の時系列とFFT(111:静止立位, 109:head-locked, 110:world-locked)"""
+"""ito 100秒計測のCOP前後方向の時系列とFFT(112:パススルー, 111:静止立位, 109:head-locked, 110:world-locked)"""
 import glob
 import numpy as np, pandas as pd
 import matplotlib
@@ -10,7 +10,8 @@ plt.rcParams["font.family"] = ["Yu Gothic", "Meiryo", "MS Gothic"]
 OUT = Path(__file__).parent
 SAVED = Path(__file__).resolve().parents[2] / "research_sync/recordings/saved"
 FS = 100.0
-CASES = [("111", "force_only_111", "静止立位", "#555555"),
+CASES = [("112", "force_only_112", "パススルー", "#2a8a4a"),
+         ("111", "force_only_111", "静止立位", "#555555"),
          ("109", "white_head_locked_109", "白壁 head-locked", "#d9650b"),
          ("110", "white_world_locked_110", "白壁 world-locked", "#1f5fa8")]
 
@@ -37,8 +38,9 @@ for num, tag, label, col in CASES:
     ax[1].plot(f, amp, color=col, lw=1, label=label)
     k = np.argmax(amp[1:]) + 1
     print(f"{num} {label}: n={n} SD={x.std():.2f} mm, 最大ピーク {f[k]:.2f} Hz ({amp[k]:.2f} mm)")
-ax[0].set(xlabel="時間 [s]", ylabel="COP前後方向 [mm](平均除去)", title="ito  COP前後方向")
-ax[0].legend(ncol=3, fontsize=9)
+ax[0].set(xlabel="時間 [s]", ylabel="COP前後方向 [mm](平均除去)", ylim=(-14, 14))
+fig.suptitle("ito  COP前後方向", fontsize=14)
+ax[0].legend(ncol=4, fontsize=9, loc="lower center", bbox_to_anchor=(0.5, 1.0), frameon=False)
 ax[1].set(xlim=(0, 2), xlabel="周波数 [Hz]", ylabel="振幅 [mm]", title="COP前後方向のFFT(ハニング窓)")
 ax[1].legend(fontsize=9)
 for a in ax: a.grid(alpha=.3)
