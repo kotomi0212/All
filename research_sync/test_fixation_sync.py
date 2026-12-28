@@ -30,7 +30,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     except OSError:await asyncio.sleep(.1)
                 else:self.fail('Server did not start')
                 async with quest:
-                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v17',white_wall=True,dot_room=True)))
+                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v19',white_wall=True,dot_room=True)))
                     self.assertFalse((await receive(quest,'config'))['vendor_enabled'])
                     from .study_stimuli import available_conditions
                     with urlopen(f'http://127.0.0.1:{http}/operator.html',timeout=5) as response:
@@ -70,6 +70,17 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                                 'grid_near' if condition=='pilot_rest' else
                                 'dot_room' if condition.startswith('study_pilot_') or condition=='study_ap_stepped_sine_10cm_s_up' else
                                 'corridor' if condition.endswith('_rest30s') else 'grid')
+                            if condition=='white_world_locked':
+                                await operator.send(json.dumps(dict(type='capture_height',environment=environment,condition=condition)))
+                                preview=(await receive(quest,'config'))['stimulus']
+                                self.assertEqual(preview['scene']['environment'],'white_wall')
+                                request=await receive(quest,'capture_height')
+                                await quest.send(json.dumps(dict(type='height_result',request_id=request['request_id'],ok=True,height_m=1.55,q_s=1)))
+                                await asyncio.sleep(.15)
+                                for axis in ('x','y'):
+                                    await operator.send(json.dumps(dict(type='adjust_aperture',axis=axis,step_cm=-1)))
+                                    update=await receive(quest,'red_offset')
+                                    self.assertEqual(update['x_cm'],-1)
                             await operator.send(json.dumps(dict(type='start',condition=condition,environment=environment,start_delay_s=3,participant=dict(subject='A',height_cm=170,trial_number=5))))
                             config=(await receive(quest,'config'))['stimulus'];command=await receive(quest,'start');identifier=command['trial_id']
                             self.assertEqual(config['condition'],condition)
@@ -78,7 +89,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             if environment=='corridor':
                                 self.assertEqual(config['scene']['corridor']['widthM'],4)
                             if environment=='white_wall':
-                                self.assertEqual(config['scene']['whiteWall']['lock'],condition[6:])
+                                self.assertEqual((config['red_x_cm'],config['red_y_cm']),(-1,-1))
                             if environment in ('white_wall','dot_room'):
                                 self.assertIsNone(config['eye_height_m'])
                                 await quest.send(json.dumps(dict(type='trial_height',trial_id=identifier,height_m=1.49,q_s=1.9)))

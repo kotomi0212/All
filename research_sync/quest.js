@@ -20,7 +20,7 @@ function ready(){return !!config&&ws?.readyState===1&&now()-lastPong<2&&model()!
 function applyScene(s={roomHeightM:3,roomSizeM:6,frontWallDistanceM:3,gridSpacingM:.5}){
   window.TrainScene?.select(s.environment||'grid');
   window.CorridorScene?.select(s.environment,s.corridor);
-  window.WhiteWallScene?.select(s.environment,s.whiteWall,config.eye_height_m);
+  window.WhiteWallScene?.select(s.environment,s.whiteWall,config.eye_height_m,config.red_x_cm,config.red_y_cm);
   window.DotRoomScene?.select(s.environment,s.dotRoom,config.eye_height_m);
   const w=s.roomSizeM,h=s.roomHeightM,d=s.frontWallDistanceM,g=s.gridSpacingM,z=w/2-d;
   const texture=s.gridLineWidthM===.05?'#grid-thick':'#grid-standard';
@@ -78,7 +78,7 @@ function checkReservation(activate){
         const pose=xr.getFrame().getViewerPose(xr.getReferenceSpace());
         const height=pose?.transform.position.y;
         if(!Number.isFinite(height)||height<=.3||height>3||pose.emulatedPosition)throw new Error('Invalid XR pose');
-        if(config.scene.environment==='white_wall')window.WhiteWallScene.setEyeHeight(height,pose.transform);
+        if(config.scene.environment==='white_wall')window.WhiteWallScene.setEyeHeight(height);
         else window.DotRoomScene.setEyeHeight(height+(config.aperture_offset_cm??0)/100,(config.aperture_x_cm??0)/100);
         send({type:'trial_height',trial_id:id,height_m:height,q_s:q});
       }catch(error){
@@ -116,6 +116,9 @@ function onMessage(event){
       ...(dotRoom?{room_depth_m:dotRoom.depthM,aperture_diameter_deg:dotRoom.apertureDiameterDeg}:{}),alignment_required:false});
     if(pendingEnded){send(pendingEnded);pendingEnded=null;}
   }
+  if(m.type==='red_offset'&&config?.scene?.environment==='white_wall'&&!active&&!reservation){
+    window.WhiteWallScene.setEyeHeight(m.height_m,m.x_cm,m.offset_cm);
+  }
   if(m.type==='aperture_offset'&&config?.scene?.environment==='dot_room'&&!active&&!reservation){
     window.DotRoomScene.setEyeHeight(m.height_m+m.offset_cm/100,(m.x_cm??0)/100);
   }
@@ -124,6 +127,7 @@ function onMessage(event){
       if(active||reservation||returning)throw new Error('試行中・予約中は高さを変更できません');
       if(!immersed()||!visible()||lastFrame===null||now()-lastFrame>.25)throw new Error('Questを装着してVR表示に入ってください');
       const height=window.FixationTarget.captureHeight(scene());
+      if(config?.scene?.environment==='white_wall')window.WhiteWallScene.setEyeHeight(height);
       if(config?.scene?.environment==='dot_room'){
         window.DotRoomScene.setEyeHeight(height+(m.offset_cm??0)/100,(m.x_cm??0)/100);
       }
@@ -152,7 +156,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v17',dot_room:!!window.DotRoomScene,white_wall:!!window.WhiteWallScene});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v19',dot_room:!!window.DotRoomScene,white_wall:!!window.WhiteWallScene});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};
@@ -215,7 +219,7 @@ AFRAME.registerComponent('research-driver',{
     if(s.pitch_deg!==undefined)window.CorridorScene?.setPitch(s.pitch_deg,config.pitch_axis_height_m);
     if(s.roll_deg!==undefined)window.CorridorScene?.setRoll(s.roll_deg,config.roll_axis_height_m);
     send({type:'frame',trial_id:active.trial_id,q_apply_s:q,pc_estimate_s:q+active.offset,
-      condition:config.condition||'multicosine',fixation_anchor:window.FixationTarget?.position(),elapsed_s:t,ap_m:s.x,ap_m_s:s.v,ap_m_s2:s.a,...roll,...pitch,state:'software-transform',
+      condition:config.condition||'multicosine',fixation_anchor:window.WhiteWallScene?.position?.() ?? window.FixationTarget?.position(),elapsed_s:t,ap_m:s.x,ap_m_s:s.v,ap_m_s2:s.a,...roll,...pitch,state:'software-transform',
       recording_phase:post?'post-stimulus':'stimulus',
       timing_kind:'A-Frame tick performance.now; not predicted display time or photons'});ui();
   }

@@ -9,7 +9,7 @@ WHITE_TRIALS = {
 }
 
 def select_stimulus(default,condition):
-    if condition in WHITE_TRIALS.values():
+    if condition in WHITE_TRIALS.values() or condition=='static_vr':
         result = select_stimulus(default, 'pilot_rest')
         result.update(condition=condition, fixation=None)
         return result

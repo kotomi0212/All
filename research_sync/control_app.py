@@ -16,7 +16,6 @@ import urllib.request
 from uuid import uuid4
 from websockets.asyncio.client import connect
 
-from .recording_sync import sync_recordings
 from .trial_stimuli import WHITE_TRIALS
 
 ROOT=Path(__file__).resolve().parent
@@ -28,11 +27,11 @@ ENVIRONMENTS={
     '従来の格子室':'grid',
     NEAR_GRID_LABEL:'grid_near',
     '点群室（正面1 m・左右各3 m・中央20°）':'dot_room',
-    '白壁＋赤点（正面1 m・直径2 cm・目線高さ）':'white_wall',
+    '白壁＋赤点（正面1.5 m・直径2 cm・目線高さ）':'white_wall',
     '電車の車窓（景色の自動スクロールなし）':'train',
     '点群の無限廊下':'corridor',
 }
-SERVICE_VERSION='pc-acquisition-v15'
+SERVICE_VERSION='pc-acquisition-v17'
 
 class ControlApp:
     def __init__(self,root):
@@ -99,8 +98,16 @@ class ControlApp:
         ttk.Label(adjust,text='矢印で 1 cm、長押しで連続移動').pack(side='left',padx=4)
         root.bind('<FocusOut>',self.end_adjustment)
         self.preview_requested=tk.BooleanVar(value=False)
-        self.preview_box=ttk.Checkbutton(frame,text='VR映像確認（床反力計なし）',variable=self.preview_requested,command=self.toggle_preview)
-        self.preview_box.pack(anchor='w',pady=(6,0))
+        modes=ttk.Frame(frame);modes.pack(fill='x',pady=(6,0))
+        self.mode=tk.StringVar(value='vr')
+        def mode_button(value,label):
+            button=ttk.Radiobutton(modes,text=label,variable=self.mode,value=value,command=self.toggle_preview)
+            button.pack(side='left',padx=8)
+            return button
+        self.vr_box=mode_button('vr','VR映像＋床反力')
+        self.static_box=mode_button('static','静止立位＋VR（100秒・床反力）')
+        self.force_box=mode_button('force','床反力のみ（100秒・Quest不要）')
+        self.preview_box=mode_button('preview','VR映像のみ（床反力なし）')
         self.mirror=None
         ttk.Button(header,text='Quest画面を開く',command=self.open_mirror).pack(side='right')
         row=ttk.Frame(frame);row.pack(fill='x',pady=8)
@@ -110,7 +117,7 @@ class ControlApp:
         ttk.Label(row,text='秒').pack(side='left',padx=5)
         self.start_button=tk.Button(row,text='選択した試行を予約',font=('Yu Gothic UI',13,'bold'),bg='#216844',fg='white',padx=18,pady=12,command=self.start,state='disabled');self.start_button.pack(side='left',padx=16)
         self.stop_button=tk.Button(row,text='停止',font=('Yu Gothic UI',13,'bold'),bg='#a82424',fg='white',padx=25,pady=12,command=self.stop,state='disabled');self.stop_button.pack(side='left')
-        self.phase=tk.StringVar(value='QuestをUSB接続してください。映像だけ確認する場合は「VR映像確認」を選び、「USB接続・準備」を押してください。')
+        self.phase=tk.StringVar(value='モードを選び「USB接続・準備」を押してください。床反力のみの場合はComBalanceだけ接続してください。')
         ttk.Label(frame,textvariable=self.phase,font=('Yu Gothic UI',15),wraplength=900,padding=(0,12)).pack(anchor='w')
         self.progress=ttk.Progressbar(frame,maximum=90);self.progress.pack(fill='x',pady=6)
         self.trial=tk.StringVar(value='試行: —');ttk.Label(frame,textvariable=self.trial).pack(anchor='w',pady=5)
@@ -163,7 +170,7 @@ class ControlApp:
         if name:self.save_root.set(name)
     def capture_height(self):
         self.root.focus_set()
-        self.submit(self.command(dict(type='capture_height')))
+        self.submit(self.command(dict(type='capture_height',environment=ENVIRONMENTS.get(self.environment.get()),condition='static_vr' if self.mode.get()=='static' else self.conditions[self.condition.get()])))
     def aperture_key(self,event):
         if isinstance(event.widget,(ttk.Entry,tk.Entry,tk.Text,tk.Spinbox)) or event.state & 12:return
         return self.begin_adjustment(event.keysym)
@@ -211,11 +218,24 @@ class ControlApp:
             compiler=Path(os.environ['WINDIR'])/'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
             await asyncio.to_thread(subprocess.run,[str(compiler),'/nologo','/target:exe','/reference:System.Web.Extensions.dll','/out:'+str(helper),str(source)],check=True,capture_output=True,creationflags=HIDDEN)
 
+    def set_modes_enabled(self,enabled):
+        for button in (self.preview_box,self.static_box,self.vr_box,self.force_box):
+            button['state']='normal' if enabled else 'disabled'
+
     def toggle_preview(self):
-        if not self.connected:return
-        target=self.preview_requested.get()
+        if self.mode.get() in ('vr','preview'):self.select_scene()
+        else:
+            self.condition_box['state']='disabled'
+            self.environment_box['state']='disabled' if self.mode.get()=='force' else 'readonly'
+        if self.mode.get() in ('vr','preview'):self.condition_box['state']='readonly'
+        target=self.mode.get()=='preview'
+        self.preview_requested.set(target)
+        if self.connected and target==self.preview_mode and self.last_status:
+            self.show_status(self.last_status)
+        if not self.connected or target==self.preview_mode:return
         self.switching=True
-        self.preview_box['state']=self.start_button['state']=self.imu_button['state']='disabled'
+        self.set_modes_enabled(False)
+        self.start_button['state']=self.imu_button['state']='disabled'
         self.submit(self.change_mode(target))
 
     async def change_mode(self,target):
@@ -225,16 +245,16 @@ class ControlApp:
     def prepare(self):
         if self.connecting or self.closing:return
         self.connecting=True;self.connect_button['state']='disabled';self.phase.set('USBと計測サーバーを準備しています…')
-        self.preview_box['state']='disabled'
-        self.submit(self.prepare_async(Path(self.save_root.get()),self.preview_requested.get()))
-    async def prepare_async(self,save_root,preview):
+        self.set_modes_enabled(False)
+        self.submit(self.prepare_async(Path(self.save_root.get()),self.preview_requested.get(),self.mode.get()=='force'))
+    async def prepare_async(self,save_root,preview,force_only=False):
         try:
             def usb():
                 if not ADB.exists():raise FileNotFoundError('Meta Quest Developer HubのADBが見つかりません')
                 result=subprocess.run([str(ADB),'devices'],capture_output=True,text=True,timeout=15,creationflags=HIDDEN)
                 if not any(line.rstrip().endswith('\tdevice') for line in result.stdout.splitlines()):raise RuntimeError('QuestのUSB接続とUSBデバッグの許可を確認してください')
                 for port in (8443,8765):subprocess.run([str(ADB),'reverse',f'tcp:{port}',f'tcp:{port}'],capture_output=True,check=True,timeout=15,creationflags=HIDDEN)
-            await asyncio.to_thread(usb)
+            if not force_only:await asyncio.to_thread(usb)
             try:info=await asyncio.to_thread(self.api)
             except Exception:
                 standby=preview and (VENDOR/'MedicalFpAmp.dll').exists()
@@ -295,6 +315,10 @@ class ControlApp:
             if not 3<=delay<=30:raise ValueError('待ち時間は3～30秒にしてください')
             request=dict(type='start',preview=self.preview_mode,start_delay_s=delay,condition=self.conditions[self.condition.get()],
                          environment=ENVIRONMENTS[self.environment.get()])
+            if self.mode.get()=='force':
+                request.update(condition='force_only',environment='none')
+            elif self.mode.get()=='static':
+                request.update(condition='static_vr')
             if not self.preview_mode:
                 from .named_recording import participant_info
                 request['participant']=participant_info(dict(subject=self.subject.get(),height_cm=self.height_cm.get(),trial_number=self.trial_number.get()))
@@ -306,12 +330,17 @@ class ControlApp:
         self.preview_mode=preview
         if self.switching and preview==self.preview_requested.get():self.switching=False
         if not self.switching:self.preview_requested.set(preview)
+        if not self.switching:
+            if preview:self.mode.set('preview')
+            elif self.mode.get()=='preview':self.mode.set('vr')
+        force=self.mode.get()=='force'
         locked=self.switching or self.connecting or self.closing or s['busy'] or self.review_busy
-        self.preview_box['state']='disabled' if locked or s.get('height_pending') else 'normal'
+        self.set_modes_enabled(not locked and not s.get('height_pending'))
+        static=self.mode.get()=='static'
         self.cards['quest'].set('接続済み' if s['quest_connected'] else '未接続')
         self.cards['vr'].set('表示の更新待ち' if s['quest_connected'] and not s['quest_software_current'] else '描画中' if s['quest_rendering'] and s['quest_xr'] else '装着・VR待ち')
-        force=s['combalance_state'] if s['vendor_available'] is not False else 'USB未接続'
-        self.cards['force'].set(force)
+        force_text=s['combalance_state'] if s['vendor_available'] is not False else 'USB未接続'
+        self.cards['force'].set(force_text)
         imu_status=s.get('imu_status','unchecked')
         imu_labels=dict(unchecked='未確認',checking='確認中',no_data='データなし',all_zero='信号が全ゼロ',
                         constant='信号に変化なし',receiving='信号確認済み',error='確認エラー')
@@ -325,34 +354,39 @@ class ControlApp:
                           running=f'映像再生中 {s["elapsed_s"]:.1f} / {s["duration_s"]:g}秒')
         if phase=='running' and s['elapsed_s']>=s['duration_s']:
             labels['running']=f'刺激終了・記録中 {s["elapsed_s"]-s["duration_s"]:.1f} / 10秒'
-        if phase=='countdown':text=f'約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒後に開始します。Questを装着して正面を向いてください。'
+        if phase=='countdown' and s.get('condition')=='force_only':
+            text=f'約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒後に床反力計測を開始します（100秒）'
+        elif phase=='countdown':text=f'約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒後に開始します。Questを装着して正面を向いてください。'
         else:text=labels.get(phase,phase)
         self.phase.set(text);self.progress['maximum']=s['duration_s'];self.progress['value']=min(s['duration_s'],s['elapsed_s']);self.trial.set('試行: '+(s['trial_id'] or '—'))
-        enabled=self.connected and not locked and s['quest_connected'] and s['quest_software_current'] and not s['busy'] and s['phase']!='error' and s['vendor_available'] is not False
+        enabled=self.connected and not locked and (force or (s['quest_connected'] and s['quest_software_current'])) and not s['busy'] and s['phase']!='error' and s['vendor_available'] is not False
         height=s.get('eye_height_m');pending=s.get('height_pending',False)
         self.eye_height.set('取得中…' if pending else f'取得済み: {height:.3f} m（床基準）' if height is not None else '未取得（Questを装着し、VRに入ってから取得）')
         if ENVIRONMENTS.get(self.environment.get())=='white_wall' and not pending:
-            self.eye_height.set('開始時に目線高さを自動取得')
+            self.eye_height.set('赤点調整は目線高さを取得後に可能（開始時に再取得）')
         if ENVIRONMENTS.get(self.environment.get())=='dot_room' and not pending:
             label='点群室では刺激開始時に毎回自動取得'
             if height is not None:label+=f'（直近 {height:.3f} m）'
             self.eye_height.set(label)
-        self.height_button['state']='normal' if self.connected and s['quest_software_current'] and s['quest_connected'] and not s['busy'] and not pending else 'disabled'
-        offset=s.get('aperture_offset_cm',0)
-        x=s.get('aperture_x_cm',0)
-        self.offset_label.set(f'円形  左右 {x:+d} cm  上下 {offset:+d} cm')
+        self.height_button['state']='normal' if not force and self.connected and s['quest_software_current'] and s['quest_connected'] and not s['busy'] and not pending else 'disabled'
+        env=ENVIRONMENTS.get(self.environment.get())
+        white=env=='white_wall'
+        label='赤点' if white else '円形'
+        offset=s.get('red_y_cm' if white else 'aperture_offset_cm',0)
+        x=s.get('red_x_cm' if white else 'aperture_x_cm',0)
+        self.offset_label.set(f'{label}  左右 {x:+d} cm  上下 {offset:+d} cm')
         adjustable=(self.height_button.instate(['!disabled']) and height is not None
-                    and s.get('scene',{}).get('environment')=='dot_room')
+                    and env in ('white_wall','dot_room') and s.get('scene',{}).get('environment')==env)
         if not adjustable:self.end_adjustment()
         for button in self.offset_buttons:button['state']='normal' if adjustable else 'disabled'
         self.imu_button['state']='normal' if self.connected and not locked and s.get('vendor_enabled') and s['vendor_available'] is not False and not s['busy'] and not self.review_busy else 'disabled'
         for field in self.participant_fields:field['state']='disabled' if preview or s['busy'] or self.review_busy else 'normal'
         self.reset_number['state']='disabled' if preview or s['busy'] or self.review_busy else 'normal'
-        self.condition_box['state']='disabled' if s['busy'] else 'readonly'
-        self.environment_box['state']='disabled' if s['busy'] or self.conditions[self.condition.get()] in WHITE_TRIALS.values() else 'readonly'
+        self.condition_box['state']='disabled' if static or force or s['busy'] else 'readonly'
+        self.environment_box['state']='disabled' if force or s['busy'] or (not static and self.conditions[self.condition.get()] in WHITE_TRIALS.values()) else 'readonly'
         self.folder_button['state']='disabled' if self.connected else 'normal'
         self.connect_button['state']='disabled' if locked else 'normal'
-        self.start_button.configure(text='映像再生を予約' if preview else '選択した試行を予約',
+        self.start_button.configure(text='映像再生を予約' if preview else '床反力100秒を予約' if force else '静止立位100秒を予約' if static else 'VR＋床反力を予約',
             state='normal' if enabled and not pending and not self.review_busy else 'disabled')
         self.stop_button['state']='normal' if self.connected else 'disabled'
         if s.get('imu_checking'):self.message.set('頭部IMUを手で少し動かし、信号が変化するか確認します。')
@@ -360,14 +394,17 @@ class ControlApp:
         elif s.get('imu_live') and phase=='running' and imu_status=='no_data':self.message.set('ComBalanceの受信が途切れています。床反力と頭部IMUのデータを確認してください。')
         elif s.get('imu_live') and phase=='running' and imu_status!='receiving':self.message.set('頭部IMUの信号を確認できません。床反力の記録は継続しています。')
         elif s.get('imu_warning'):self.message.set(s['imu_warning'])
+        elif force:self.message.set('Quest不要。開始前の待ち時間を除いた100秒分を別CSVにも保存します。')
+        elif not s['quest_connected']:self.message.set('Questを接続し「USB接続を再確認」を押してください。')
         elif s['quest_connected'] and not s['quest_software_current']:self.message.set('Questで http://localhost:8443 を一度再読み込みしてください。PC操作用の表示に更新されます。')
+        elif static:self.message.set('選択した情景を動かさず、床反力を100秒間記録します。')
         elif preview:self.message.set('VR映像確認モードです。床反力・頭部IMUは収録しません。')
         elif self.named_directory:self.message.set('確定保存先: '+self.named_directory)
         else:self.message.set('準備完了後、PCで開始を予約してください。COM・FRF解析は実行しません。')
         path=None if preview else s.get('last_export')
         if path and (Path(path)/'review_decision.json').exists():self.reviewed_paths.add(path)
         if path and not s['busy'] and path not in self.reviewed_paths and not self.review_busy:
-            self.reviewed_paths.add(path);self.review_busy=True;self.preview_box['state']='disabled';self.start_button['state']='disabled'
+            self.reviewed_paths.add(path);self.review_busy=True;self.set_modes_enabled(False);self.start_button['state']='disabled'
             self.root.after_idle(lambda:self.review_recording(path))
     def review_recording(self,path):
         try:
@@ -401,16 +438,17 @@ class ControlApp:
             elif kind=='disconnected':
                 self.end_adjustment()
                 for button in self.offset_buttons:button['state']='disabled'
-                self.switching=False;self.preview_box['state']='disabled'
+                self.switching=False;self.set_modes_enabled(False)
                 self.connected=False;self.start_button['state']='disabled';self.imu_button['state']='disabled'
                 self.cards['imu'].set('未確認');self.phase.set('自動再接続中…')
             elif kind=='error':
                 self.message.set(value);self.connect_button['state']='normal'
                 if self.switching:
                     self.switching=False;self.preview_requested.set(self.preview_mode)
+                    self.mode.set('preview' if self.preview_mode else 'vr')
                     messagebox.showerror('切替できません',value,parent=self.root)
                 if self.connection_task is None:
-                    self.preview_box['state']='normal'
+                    self.set_modes_enabled(True)
             elif kind=='named_saved':
                 self.review_busy=False;self.named_directory=value['directory'];self.trial_number.set(str(value['next_trial_number']))
                 try:(Path(value['source'])/'review_decision.json').write_text(json.dumps(dict(decision='saved',directory=value['directory']),ensure_ascii=False),encoding='utf-8')
@@ -428,12 +466,6 @@ class ControlApp:
                     if number is not None:
                         meta_path=Path(path)/'metadata.json';meta=json.loads(meta_path.read_text(encoding='utf-8'));meta['participant']['trial_number']=number
                         meta_path.write_text(json.dumps(meta,ensure_ascii=False,indent=2),encoding='utf-8');self.review_busy=True;self.root.after_idle(lambda:self.review_recording(path))
-            elif kind=='syncing':
-                self.phase.set('計測記録をGitで同期しています…')
-                self.start_button['state']='disabled'
-            elif kind=='sync_failed':
-                messagebox.showwarning('計測記録の同期が未完了です',
-                    '記録はPCに残っています。\n'+value+'\n\n通信エラーの場合は次回終了時に再試行します。',parent=self.root)
             elif kind=='closed':self.root.destroy();return
         self.root.after(100,self.drain)
     def close(self):
@@ -466,17 +498,6 @@ class ControlApp:
                         if not status['busy']:break
                     else:raise RuntimeError('機器の停止確認に時間がかかっています。生データと機器設定の復元を確認してください')
             if self.server_process is not None:await asyncio.to_thread(self.server_process.wait,20)
-            external = self.connection_task is not None and self.server_process is None
-            if self.server_process is None and not external:
-                # Another window may own a live recording even if this one never connected.
-                try:external = await asyncio.to_thread(self.api) is not None
-                except OSError:pass
-            if not external:
-                self.events.put(('syncing',None))
-                try:await asyncio.to_thread(sync_recordings)
-                except Exception as error:self.events.put(('sync_failed',str(error)))
-            else:
-                self.events.put(('sync_failed','外部の計測サーバーが記録中の可能性があるため同期を保留しました。'))
             self.events.put(('closed',None))
         except Exception:
             self.closing=False;raise

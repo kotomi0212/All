@@ -48,7 +48,7 @@ async def run(args):
     height_request=None
     stop_event=asyncio.Event();imu_check_stop=asyncio.Event();rtts=deque(maxlen=240)
     state=dict(phase='idle',trial_id=None,elapsed_s=0.,scheduled_pc_s=None,duration_s=config['duration_s'],
-        eye_height_m=None,eye_height_q_s=None,height_pending=False,aperture_offset_cm=0,aperture_x_cm=0,
+        eye_height_m=None,eye_height_q_s=None,height_pending=False,aperture_offset_cm=0,aperture_x_cm=0,red_x_cm=0,red_y_cm=0,
         start_delay_s=args.start_delay,quest_xr=False,quest_visible=False,quest_rendering=False,
         quest_last_seen_s=None,sync_probes=0,rtt_median_ms=None,quest_software_current=False,
         vendor_available=None,combalance_state='待機（開始時に接続確認）' if args.vendor_directory else '実機取得なし',
@@ -57,7 +57,7 @@ async def run(args):
     def record(kind,**data):
         log.write(json.dumps(dict(kind=kind,pc_monotonic_s=time.perf_counter(),pc_epoch_s=time.time(),**data),ensure_ascii=False)+'\n')
     def snapshot():
-        return dict(type='system_status',service_version='pc-acquisition-v15',**state,
+        return dict(type='system_status',service_version='pc-acquisition-v16',**state,
             pc_now_s=time.perf_counter(),quest_connected='quest' in list(peers.values()),
             vendor_enabled=bool(args.vendor_directory),scene=config['scene'],
             busy=trial is not None or capture is not None or bool(finishing) or state['imu_checking'])
@@ -190,24 +190,36 @@ async def run(args):
             record('vendor_capture_error',trial_id=identifier,message=state['last_error'])
             await broadcast(dict(type='stop',trial_id=identifier))
             await finish(identifier,'acquisition-ended-unexpectedly')
-    async def prepare(identifier,initiator,delay):
+    async def prepare(identifier,initiator,delay,force_only=False):
+        stimulus=dict(condition='force_only',duration_s=100,post_recording_s=0,scene=dict(environment='none')) if force_only else config
         current=None
         try:
             if trial!=identifier:return
             state.update(phase='preparing',combalance_state='接続・取得準備中' if args.vendor_directory else '実機取得なし')
             if args.vendor_directory:
                 directory=out/'trials'/identifier/'combalance_raw'
-                duration=config['duration_s']+config.get('post_recording_s',0)+delay+10
+                duration=stimulus['duration_s']+stimulus.get('post_recording_s',0)+delay+10
                 current=await open_capture(directory,duration)
                 # Allow sensor startup before scheduling VR. Keep force recording
                 # available even when the external sensor is disconnected.
                 initial=await wait_for_imu(current,1.5,lambda:trial==identifier and capture is current)
                 if initial is None:return
                 record('imu_signal_status',trial_id=identifier,status=initial)
-            if trial!=identifier or 'quest' not in peers.values():return
+            if trial!=identifier or (not force_only and 'quest' not in peers.values()):return
             scheduled=time.perf_counter()+delay
             state.update(phase='countdown',scheduled_pc_s=scheduled)
-            record('command_start',trial_id=identifier,scheduled_pc_s=scheduled,initiator=initiator,start_delay_s=delay,stimulus=config,participant=state.get('participant'))
+            record('command_start',trial_id=identifier,scheduled_pc_s=scheduled,initiator=initiator,start_delay_s=delay,stimulus=stimulus,participant=state.get('participant'))
+            if force_only:
+                launch(watch_capture(identifier,current))
+                while trial==identifier:
+                    elapsed=time.perf_counter()-scheduled
+                    if elapsed>=stimulus['duration_s']:
+                        state.update(elapsed_s=stimulus['duration_s'])
+                        await finish(identifier,'complete')
+                        break
+                    if elapsed>=0:state.update(phase='running',elapsed_s=elapsed)
+                    await asyncio.sleep(.05)
+                return
             await broadcast(dict(type='start',trial_id=identifier,scheduled_pc_s=scheduled,pc_sent_s=time.perf_counter(),duration_s=config['duration_s']))
             if current is not None:launch(watch_capture(identifier,current))
         except Exception as error:
@@ -226,11 +238,12 @@ async def run(args):
             if role=='quest' and 'quest' in peers.values():await ws.close(1008,'one Quest per session');return
             peers[ws]=role
             if hello.get('subscribe_status'):subscribers.add(ws)
-            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v17' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True,quest_white_wall=hello.get('white_wall') is True)
+            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v19' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True,quest_white_wall=hello.get('white_wall') is True)
             record('connected',role=role)
             await ws.send(json.dumps(dict(type='config',stimulus=config,start_delay_s=args.start_delay,vendor_enabled=bool(args.vendor_directory))))
             async for raw in ws:
                 p2=time.perf_counter();msg=json.loads(raw);kind=msg.get('type')
+                if role=='quest' and trial and state.get('condition')=='force_only' and kind!='ping':continue
                 if kind=='ping' and role=='quest':
                     state.update(quest_last_seen_s=p2,quest_xr=bool(msg.get('xr_presenting')),quest_visible=bool(msg.get('visible')),quest_rendering=bool(msg.get('rendering')))
                     await ws.send(json.dumps(dict(type='pong',q1=msg['q1'],p2=p2,p3=time.perf_counter())))
@@ -258,19 +271,32 @@ async def run(args):
                     height=state['eye_height_m']
                     if (axis not in ('x','y') or type(step) is not int or step not in (-5,-1,0,1,5) or height is None
                             or snapshot()['busy'] or state['height_pending'] or not state['quest_software_current']
-                            or config['scene']['environment']!='dot_room'):
-                        await ws.send(json.dumps(dict(type='error',message='点群室の待機中に目線高さを取得してください')));continue
-                    x=state['aperture_x_cm'];y=state['aperture_offset_cm']
+                            or config['scene']['environment'] not in ('dot_room','white_wall')):
+                        await ws.send(json.dumps(dict(type='error',message='点群室または白壁の待機中に目線高さを取得してください')));continue
+                    white=config['scene']['environment']=='white_wall'
+                    xkey,ykey=('red_x_cm','red_y_cm') if white else ('aperture_x_cm','aperture_offset_cm')
+                    event='red_offset' if white else 'aperture_offset'
+                    x=state[xkey];y=state[ykey]
                     if not step:x=y=0
                     elif axis=='x':x+=step
                     else:y+=step
                     if max(abs(x),abs(y))>50:continue
-                    state.update(aperture_x_cm=x,aperture_offset_cm=y)
-                    record('aperture_offset',x_cm=x,offset_cm=y,eye_height_m=height)
-                    await broadcast(dict(type='aperture_offset',x_cm=x,offset_cm=y,height_m=height))
+                    state[xkey]=x;state[ykey]=y
+                    config.update({xkey:x,ykey:y})
+                    record(event,x_cm=x,offset_cm=y,eye_height_m=height)
+                    await broadcast(dict(type=event,x_cm=x,offset_cm=y,height_m=height))
                 elif kind=='capture_height' and role=='operator':
                     if trial or capture is not None or finishing or 'quest' not in peers.values() or not state['quest_software_current']:
                         await ws.send(json.dumps(dict(type='error',message='試行の保存完了とQuestの接続を確認してください')));continue
+                    env=msg.get('environment')
+                    if env=='white_wall' or (env=='dot_room' and config['scene']['environment']=='white_wall'):
+                        scene=json.loads((root/'scene.json').read_text(encoding='utf-8'))
+                        scene['environment']=env
+                        scene['whiteWall']['lock']='head_locked' if msg.get('condition')=='white_head_locked' else 'world_locked'
+                        config=dict(default_config,scene=scene,fixation=None,eye_height_m=state['eye_height_m'],
+                                    red_x_cm=state['red_x_cm'],red_y_cm=state['red_y_cm'],
+                                    aperture_x_cm=state['aperture_x_cm'],aperture_offset_cm=state['aperture_offset_cm'])
+                        await broadcast(dict(type='config',stimulus=config))
                     height_request=str(uuid.uuid4());state.update(height_pending=True)
                     record('height_requested',request_id=height_request)
                     state['height_requested_pc_s']=time.perf_counter()
@@ -293,6 +319,21 @@ async def run(args):
                         await ws.send(json.dumps(dict(type='error',message='モードが変更されました。表示を確認して再度予約してください')));continue
                     delay=float(msg.get('start_delay_s',args.start_delay))
                     if not 3<=delay<=30:await ws.send(json.dumps(dict(type='error',message='開始待ち時間は3～30秒です')));continue
+                    condition=msg.get('condition','multicosine')
+                    if condition in ('force_only','static_vr') and (role!='operator' or not args.vendor_directory):
+                        await ws.send(json.dumps(dict(type='error',message='床反力計測モードで準備してください')));continue
+                    if condition=='force_only':
+                        if snapshot()['busy'] or state['height_pending']:
+                            await ws.send(json.dumps(dict(type='error',message='前の操作の完了を待ってください')));continue
+                        from .named_recording import participant_info
+                        try:participant=participant_info(msg['participant'])
+                        except (ValueError,KeyError,TypeError) as error:
+                            await ws.send(json.dumps(dict(type='error',message=str(error))));continue
+                        trial=str(uuid.uuid4())
+                        state.update(trial_id=trial,condition=condition,environment='none',duration_s=100,participant=participant,
+                                     elapsed_s=0.,scheduled_pc_s=None,last_error=None,imu_warning=None,phase='preparing')
+                        launch(prepare(trial,role,delay,force_only=True))
+                        continue
                     if not state['quest_software_current']:
                         await ws.send(json.dumps(dict(type='error',message='Quest Browserのページを一度再読み込みして表示を更新してください')));continue
                     if snapshot()['busy'] or 'quest' not in peers.values():
@@ -300,10 +341,9 @@ async def run(args):
                     environment=msg.get('environment','dot_room')
                     if environment not in ('grid','grid_near','dot_room','white_wall','train','corridor'):
                         await ws.send(json.dumps(dict(type='error',message='Unknown environment')));continue
-                    condition=msg.get('condition','multicosine')
                     if condition in WHITE_TRIALS.values():
                         environment='white_wall'
-                    elif condition not in supported_conditions().values() and condition not in LABELS.values() and condition not in ('multicosine','none','dot','spinner','pilot_five_x1p4',*[f'pilot_{kind}_x{n}' for kind in ('single','five') for n in (1,2,3)]):
+                    elif condition not in supported_conditions().values() and condition not in LABELS.values() and condition not in ('static_vr','multicosine','none','dot','spinner','pilot_five_x1p4',*[f'pilot_{kind}_x{n}' for kind in ('single','five') for n in (1,2,3)]):
                         await ws.send(json.dumps(dict(type='error',message='Unknown visual condition')));continue
                     if state['height_pending']:
                         await ws.send(json.dumps(dict(type='error',message='目線高さの取得完了を待ってください')));continue
@@ -322,6 +362,8 @@ async def run(args):
                     scene_config=json.loads((root/'scene.json').read_text(encoding='utf-8'))
                     if condition in WHITE_TRIALS.values():
                         scene_config['whiteWall']['lock']=condition.removeprefix('white_')
+                    elif condition=='static_vr' and environment=='white_wall':
+                        scene_config['whiteWall']['lock']='world_locked'
                     if environment=='white_wall' and not state.get('quest_white_wall'):
                         await ws.send(json.dumps(dict(type='error',message='白壁条件を使用するにはQuest Browserのページを再読み込みしてください')));continue
                     if environment=='dot_room' and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):
@@ -339,7 +381,7 @@ async def run(args):
                                             roomSizeM=room['widthM'],roomHeightM=room['heightM'])
                     config=next_config
                     state['participant']=participant
-                    config['post_recording_s']=10
+                    config['post_recording_s']=0 if condition=='static_vr' else 10
                     if environment in ('dot_room','white_wall') and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):
                         state.update(eye_height_m=None,eye_height_q_s=None)
                     config['eye_height_m']=state['eye_height_m'];config['eye_height_q_s']=state['eye_height_q_s']
@@ -357,6 +399,8 @@ async def run(args):
                         if state['eye_height_m'] is not None:
                             config['roll_axis_height_m']=state['eye_height_m']
                     config['scene']['environment']=environment
+                    if environment=='white_wall':
+                        config.update(red_x_cm=state['red_x_cm'],red_y_cm=state['red_y_cm'])
                     if environment=='dot_room':
                         config.update(aperture_x_cm=state['aperture_x_cm'],aperture_offset_cm=state['aperture_offset_cm'])
                     if environment=='grid_near':
@@ -393,7 +437,7 @@ async def run(args):
             if role=='quest':
                 height_request=None
                 state.update(eye_height_m=None,eye_height_q_s=None,height_pending=False,quest_xr=False,quest_rendering=False,quest_visible=False,quest_software_current=False)
-                if trial:
+                if trial and state.get('condition')!='force_only':
                     identifier=trial;await broadcast(dict(type='stop',trial_id=identifier));await finish(identifier,'quest-disconnect')
     async def publish():
         while not stop_event.is_set():

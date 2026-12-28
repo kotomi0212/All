@@ -81,6 +81,12 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
                 summary['combalance_samples']=index
             summary['capture_end']=next((b for b in reversed(blocks) if b['kind']=='capture_stop'),None)
             summary['force_coordinates']='Native manufacturer sensor axes, before AP remapping. Device coefficients applied; no software filter.'
+    if stimulus.get('condition') in ('static_vr','force_only'):
+        if stimulus['condition']=='force_only':
+            summary['timing_validation']='PC scheduled start. Force sample times estimated from receipt timestamps; acquisition latency uncalibrated.'
+        if reason=='complete' and summary['combalance_samples']:
+            start=next(c['scheduled_pc_s'] for c in commands if c['kind']=='command_start')
+            summary['standing_samples']=export_standing(output,start,stimulus['duration_s'])
     from .imu_quality import external_imu_quality
     imu_quality=external_imu_quality(output/'combalance.csv')
     transitions=[dict(status=r['status'],pc_monotonic_s=r['pc_monotonic_s']) for r in records
@@ -94,3 +100,21 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
     summary['weight_estimate']=estimate_weight(output,summary)
     (output/'metadata.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2),encoding='utf-8')
     return summary
+
+
+def export_standing(output,start,duration):
+    # Preserve the full acquisition (including the baseline used for weight).
+    count=0
+    with (output/'combalance.csv').open(encoding='utf-8-sig',newline='') as source, \
+         (output/'standing_100s.csv').open('x',encoding='utf-8-sig',newline='') as dest:
+        rows=csv.reader(source)
+        fields=next(rows)
+        time_index=fields.index('pc_estimated_sample_time_s')
+        writer=csv.writer(dest)
+        writer.writerow(['standing_elapsed_s',*fields])
+        for row in rows:
+            elapsed=float(row[time_index])-start
+            if 0<=elapsed<duration:
+                writer.writerow([elapsed,*row])
+                count+=1
+    return count

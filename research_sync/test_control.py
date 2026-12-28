@@ -89,6 +89,10 @@ class ControlTests(unittest.TestCase):
             s.update(imu_status='receiving',imu_live=True);app.show_status(s)
             self.assertEqual(app.cards['imu'].get(),'受信中')
             s.update(busy=False,quest_software_current=False);app.show_status(s);self.assertEqual(str(app.start_button['state']),'disabled')
+            app.force_box.invoke()
+            app.show_status(dict(s,quest_connected=False))
+            self.assertEqual(str(app.start_button['state']),'normal')
+            app.vr_box.invoke()
             s.update(vendor_enabled=False,vendor_available=None,quest_software_current=True)
             app.preview_mode=True;app.show_status(s)
             self.assertEqual(str(app.start_button['state']),'normal')
@@ -108,7 +112,7 @@ class ControlTests(unittest.TestCase):
         app=ControlApp.__new__(ControlApp)
         app.connecting=True;app.connection_task=None;app.events=Queue()
         app.connection_loop=AsyncMock()
-        app.api=Mock(side_effect=[ConnectionError(),dict(status=dict(service_version='pc-acquisition-v15',vendor_enabled=False))])
+        app.api=Mock(side_effect=[ConnectionError(),dict(status=dict(service_version='pc-acquisition-v17',vendor_enabled=False))])
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);adb=root/'adb.exe';adb.touch()
             with patch('research_sync.control_app.ROOT',root), patch('research_sync.control_app.ADB',adb), \
@@ -123,6 +127,20 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(run.call_count,3)
             self.assertTrue(app.preview_mode)
             self.assertEqual(app.events.get_nowait(),('prepared',None))
+    def test_standing_window_excludes_countdown_and_end(self):
+        from .recording import export_standing
+        with tempfile.TemporaryDirectory() as directory:
+            path=Path(directory)
+            with (path/'combalance.csv').open('w',newline='') as f:
+                writer=csv.writer(f)
+                writer.writerow(['pc_estimated_sample_time_s','sensor_Fz_N'])
+                writer.writerows((i/100,700) for i in range(10301))
+            self.assertEqual(export_standing(path,3,100),10000)
+            with (path/'standing_100s.csv').open(encoding='utf-8-sig') as f:
+                rows=list(csv.DictReader(f))
+            self.assertEqual(float(rows[0]['standing_elapsed_s']),0)
+            self.assertAlmostEqual(float(rows[-1]['standing_elapsed_s']),99.99)
+
     def test_csv_acquisition_export_is_not_analysis(self):
         with tempfile.TemporaryDirectory(prefix='pc-record-test-') as tmp:
             root=Path(tmp);raw=root/'raw';raw.mkdir();records=[dict(kind='session',stimulus=dict(scene=dict(gridSpacingM=.5))),dict(kind='connected',role='quest')]

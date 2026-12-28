@@ -79,18 +79,18 @@ class SyncTests(unittest.TestCase):
 
 
 class ShutdownTests(unittest.TestCase):
-    def test_other_window_recording(self):
+    def test_close_without_connection(self):
         app = Mock(connection_task=None, server_process=None, events=queue.Queue())
-        with patch('research_sync.control_app.sync_recordings') as sync:
+        with patch('research_sync.recording_sync.sync_recordings') as sync:
             asyncio.run(ControlApp.close_async(app))
         sync.assert_not_called()
-        self.assertEqual(app.events.get_nowait()[0], 'sync_failed')
+        app.api.assert_not_called()
+        self.assertEqual(list(app.events.queue), [('closed', None)])
 
-    def test_sync_after_wait(self):
+    def test_wait_for_server_without_git(self):
         app = Mock(connection_task=None, events=queue.Queue())
-        steps = []
-        app.server_process.wait.side_effect = lambda timeout: steps.append('wait')
-        with patch('research_sync.control_app.sync_recordings', side_effect=lambda: steps.append('sync')):
+        with patch('research_sync.recording_sync.sync_recordings') as sync:
             asyncio.run(ControlApp.close_async(app))
-        self.assertEqual(steps, ['wait', 'sync'])
-        self.assertEqual(list(app.events.queue), [('syncing', None), ('closed', None)])
+        app.server_process.wait.assert_called_once_with(20)
+        sync.assert_not_called()
+        self.assertEqual(list(app.events.queue), [('closed', None)])
