@@ -1,0 +1,5 @@
+{"kind":"capture_start","pc_command_s":281345.201854,"pc_after_task_s":281345.302328,"status":"Measure"}
+{"kind":"raw_block","block_index":0,"pc_before_read_s":281345.3030683,"pc_after_read_s":281345.3035834,"base64":"HqkntL2VmIfUkbqOcE/vV8Kaz324dFeKFgD9/4zvEADg//v/YP0gqTS0yJWdh9qRuo5jT/tXx5rVfb10WooKAPD/ou8UAOH//f9I/WUAJfi3AQIAyf8HAMoCZAAu+LgBAQDM/wQAyAI=","device_sample_time_known":false}
+{"kind":"raw_block","block_index":1,"pc_before_read_s":281345.304022,"pc_after_read_s":281345.3040269,"base64":"M6lEtM6VqYflkciOcE8HWMua433GdGSKFAD3/5vvEQDi//z/QP0gqTS0yZWZh9yRuo5xTwFYw5rPfbd0W4oUAPP/ke8UAOL//f8w/WEANfi5AQUAz/8BAMwCYgA5+LkBCgDU/wMAxgI=","device_sample_time_known":false}
+{"kind":"raw_block","block_index":2,"pc_before_read_s":281345.320426,"pc_after_read_s":281345.3204359,"base64":"K6k2tMiVlYfckbyObk8FWLqa0n26dF2KEwDw/5HvEwDj//v/SP0eqTO0xpWTh86Rso5nTwpYsprafbd0W4oOAO7/ju8SAN///f9A/WQANvi6AQ4A2P8GAN4CaQAt+L4BEADc/wUAzAI=","device_sample_time_known":false}
+{"kind":"capture_stop","pc_s":281345.4452996,"blocks":3,"packet_lost_bytes":0,"packet_errors":0}

@@ -1,0 +1,7 @@
+<body style="margin:0"><script src="file:///C:/Users/atvma/gitseguchi/All/research_sync/vendor/aframe.min.js"></script><script src="file:///C:/Users/atvma/gitseguchi/All/research_sync/white-wall-scene.js"></script><script>
+const T=AFRAME.THREE,r=new T.WebGLRenderer({antialias:true}),s=new T.Scene(),c=new T.PerspectiveCamera(94,1.25,.01,20);
+r.setSize(800,640);document.body.append(r.domElement);
+const el={setObject3D(_,g){s.add(g)},setAttribute(){},getAttribute(){}};
+document.querySelector=()=>el;
+WhiteWallScene.select('white_wall',{"depthM":6,"ceilingColor":"#e8e9eb","floorColor":"#c6c5c2","sideColor":"#f5f5f5","widthM":6,"heightM":3,"frontWallDistanceM":1,"dotDiameterM":0.02,"defaultEyeHeightM":1.5,"wallColor":"#ffffff","dotColor":"#ff0000","backgroundColor":"#808080"},1.5);c.position.y=1.5;r.render(s,c);
+</script>

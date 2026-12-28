@@ -106,7 +106,7 @@ class ControlApp:
             return button
         self.vr_box=mode_button('vr','VR映像＋床反力')
         self.static_box=mode_button('static','静止立位＋VR（100秒）')
-        self.passthrough_box=mode_button('passthrough','パススルー＋床反力（100秒）')
+        self.passthrough_box=mode_button('passthrough_ar','パススルー＋頭部・床反力（100秒）')
         self.force_box=mode_button('force_only','床反力のみ（100秒）')
         self.preview_box=mode_button('preview','VR映像のみ')
         self.mirror=None
@@ -227,7 +227,7 @@ class ControlApp:
         if self.mode.get() in ('vr','preview'):self.select_scene()
         else:
             self.condition_box['state']='disabled'
-            self.environment_box['state']='disabled' if self.mode.get() in PC_TIMED_SCENES else 'readonly'
+            self.environment_box['state']='disabled' if self.mode.get() in (*PC_TIMED_SCENES,'passthrough_ar') else 'readonly'
         if self.mode.get() in ('vr','preview'):self.condition_box['state']='readonly'
         target=self.mode.get()=='preview'
         self.preview_requested.set(target)
@@ -318,6 +318,8 @@ class ControlApp:
                          environment=ENVIRONMENTS[self.environment.get()])
             if self.mode.get() in PC_TIMED_SCENES:
                 request.update(condition=self.mode.get(),environment=PC_TIMED_SCENES[self.mode.get()])
+            elif self.mode.get()=='passthrough_ar':
+                request.update(condition='passthrough_ar',environment='quest_passthrough')
             elif self.mode.get()=='static':
                 request.update(condition='static_vr')
             if not self.preview_mode:
@@ -340,10 +342,13 @@ class ControlApp:
         static=self.mode.get()=='static'
         self.cards['quest'].set('接続済み' if s['quest_connected'] else '未接続')
         self.cards['vr'].set('表示の更新待ち' if s['quest_connected'] and not s['quest_software_current'] else '描画中' if s['quest_rendering'] and s['quest_xr'] else '装着・VR待ち')
-        passthrough=self.mode.get()=='passthrough'
+        passthrough=self.mode.get()=='passthrough_ar'
+        ar_ready=s.get('ar_ready',False) and s.get('pc_now_s',0)-s.get('quest_last_seen_s',0)<1
+        if passthrough:
+            self.cards['vr'].set('頭部追跡中' if ar_ready else 'AR準備待ち')
         if force:
             self.cards['quest'].set('PC接続不要')
-            self.cards['vr'].set('本体で切替' if passthrough else '使用しません')
+            self.cards['vr'].set('使用しません')
         force_text=s['combalance_state'] if s['vendor_available'] is not False else 'USB未接続'
         self.cards['force'].set(force_text)
         imu_status=s.get('imu_status','unchecked')
@@ -361,6 +366,8 @@ class ControlApp:
             labels['running']=f'刺激終了・記録中 {s["elapsed_s"]-s["duration_s"]:.1f} / 10秒'
         if phase=='countdown' and s.get('condition') in PC_TIMED_SCENES:
             text=f'約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒後に床反力計測を開始します（100秒）'
+        elif phase=='countdown' and s.get('condition')=='passthrough_ar':
+            text=f'AR計測開始まで約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒。正面を向いてください。'
         elif phase=='countdown':
             guide=('QuestブラウザのVRボタンを押してください。' if not s['quest_xr'] else
                    'Questを装着し、VR画面に戻ってください。' if not s['quest_rendering'] or not s.get('quest_visible',True) else
@@ -371,6 +378,8 @@ class ControlApp:
         else:text=labels.get(phase,phase)
         self.phase.set(text);self.progress['maximum']=s['duration_s'];self.progress['value']=min(s['duration_s'],s['elapsed_s']);self.trial.set('試行: '+(s['trial_id'] or '—'))
         enabled=self.connected and not locked and (force or (s['quest_connected'] and s['quest_software_current'])) and not s['busy'] and s['phase']!='error' and s['vendor_available'] is not False
+        if passthrough:enabled=enabled and ar_ready
+        elif not force and s.get('quest_ar'):enabled=False
         height=s.get('eye_height_m');pending=s.get('height_pending',False)
         self.eye_height.set('取得中…' if pending else f'取得済み: {height:.3f} m（床基準）' if height is not None else '未取得（Questを装着し、VRに入ってから取得）')
         if ENVIRONMENTS.get(self.environment.get())=='white_wall' and not pending:
@@ -379,7 +388,8 @@ class ControlApp:
             label='点群室では刺激開始時に毎回自動取得'
             if height is not None:label+=f'（直近 {height:.3f} m）'
             self.eye_height.set(label)
-        self.height_button['state']='normal' if not force and self.connected and s['quest_software_current'] and s['quest_connected'] and not s['busy'] and not pending else 'disabled'
+        if passthrough:self.eye_height.set('Questの床基準で頭部の位置と角度を自動記録')
+        self.height_button['state']='normal' if not force and not passthrough and not s.get('quest_ar') and self.connected and s['quest_software_current'] and s['quest_connected'] and not s['busy'] and not pending else 'disabled'
         env=ENVIRONMENTS.get(self.environment.get())
         white=env=='white_wall'
         label='赤点' if white else '円形'
@@ -393,19 +403,23 @@ class ControlApp:
         self.imu_button['state']='normal' if self.connected and not locked and s.get('vendor_enabled') and s['vendor_available'] is not False and not s['busy'] and not self.review_busy else 'disabled'
         for field in self.participant_fields:field['state']='disabled' if preview or s['busy'] or self.review_busy else 'normal'
         self.reset_number['state']='disabled' if preview or s['busy'] or self.review_busy else 'normal'
-        self.condition_box['state']='disabled' if static or force or s['busy'] else 'readonly'
-        self.environment_box['state']='disabled' if force or s['busy'] or (not static and self.conditions[self.condition.get()] in WHITE_TRIALS.values()) else 'readonly'
+        self.condition_box['state']='disabled' if static or force or passthrough or s['busy'] else 'readonly'
+        self.environment_box['state']='disabled' if force or passthrough or s['busy'] or (not static and self.conditions[self.condition.get()] in WHITE_TRIALS.values()) else 'readonly'
         self.folder_button['state']='disabled' if self.connected else 'normal'
         self.connect_button['state']='disabled' if locked else 'normal'
         self.start_button.configure(text='映像再生を予約' if preview else 'パススルー100秒を予約' if passthrough else '床反力100秒を予約' if force else '静止立位100秒を予約' if static else 'VR＋床反力を予約',
             state='normal' if enabled and not pending and not self.review_busy else 'disabled')
         self.stop_button['state']='normal' if self.connected else 'disabled'
         if s.get('imu_checking'):self.message.set('頭部IMUを手で少し動かし、信号が変化するか確認します。')
+        elif passthrough and not ar_ready and not s['busy']:
+            self.message.set('Questブラウザの同じタブで http://localhost:8443/ar を開き「ARを開始」を押してください。')
+        elif not passthrough and not force and s.get('quest_ar'):
+            self.message.set('通常のVRはQuestブラウザで http://localhost:8443/q に戻ってください。')
         elif s.get('last_error'):self.message.set(s['last_error'])
         elif s.get('imu_live') and phase=='running' and imu_status=='no_data':self.message.set('ComBalanceの受信が途切れています。床反力と頭部IMUのデータを確認してください。')
         elif s.get('imu_live') and phase=='running' and imu_status!='receiving':self.message.set('頭部IMUの信号を確認できません。床反力の記録は継続しています。')
         elif s.get('imu_warning'):self.message.set(s['imu_warning'])
-        elif passthrough:self.message.set('Quest本体でパススルーに切り替え、実際の部屋が見えることを確認してください。映像は録画しません。')
+        elif passthrough:self.message.set('ARで実際の部屋が見えることを確認してください。カメラ映像は保存しません。')
         elif force:self.message.set('Quest不要。開始前の待ち時間を除いた100秒分を別CSVにも保存します。')
         elif not s['quest_connected']:self.message.set('Questを接続し「USB接続を再確認」を押してください。')
         elif s['quest_connected'] and not s['quest_software_current']:self.message.set('Questで http://localhost:8443 を一度再読み込みしてください。PC操作用の表示に更新されます。')

@@ -1,0 +1,105 @@
+{
+   "checksum": "391b00b8b37fadfe5b005defa8948b9e",
+   "roots": {
+      "bookmark_bar": {
+         "children": [ {
+            "date_added": "13442903929636279",
+            "date_last_used": "0",
+            "guid": "db3bc261-b276-433f-9d69-8e00d2ac7350",
+            "id": "10",
+            "name": "dynabook サポート情報",
+            "show_icon": false,
+            "source": "oem_preload",
+            "type": "url",
+            "url": "http://dynabook.com/assistpc/index_j.htm",
+            "visit_count": 0
+         }, {
+            "date_added": "13442903929635913",
+            "date_last_used": "0",
+            "guid": "91660326-4600-4c86-b4f5-f244119dcb53",
+            "id": "9",
+            "name": "Amazon.co.jp 本から家電まで、お買い物ならアマゾン！",
+            "show_icon": false,
+            "source": "oem_preload",
+            "type": "url",
+            "url": "https://www.amazon.co.jp/?&_encoding=UTF8&tag=dynabookpc-22&linkCode=ur2&linkId=da4ecc3fa6978294f88f1638295e488b&camp=247&creative=1211",
+            "visit_count": 0
+         }, {
+            "date_added": "13442903929635114",
+            "date_last_used": "0",
+            "guid": "0180f9a8-449b-4312-bdb5-91ce21e298a3",
+            "id": "8",
+            "name": "【楽天市場】Shopping is Entertainment!",
+            "show_icon": false,
+            "source": "oem_preload",
+            "type": "url",
+            "url": "https://hb.afl.rakuten.co.jp/hgc/226522d2.0fe4b998.226522d3.25a46e54/?pc=https%3A%2F%2Fwww.rakuten.co.jp",
+            "visit_count": 0
+         }, {
+            "date_added": "13442903929634774",
+            "date_last_used": "0",
+            "guid": "cbb8bb89-7bcb-481b-a8bd-cc278a74f4d2",
+            "id": "7",
+            "name": "Yahoo!ショッピング",
+            "show_icon": false,
+            "source": "oem_preload",
+            "type": "url",
+            "url": "http://ck.jp.ap.valuecommerce.com/servlet/referral?sid=2543488&pid=881770840",
+            "visit_count": 0
+         }, {
+            "date_added": "13442903929634103",
+            "date_last_used": "0",
+            "guid": "cb74a6d1-d45f-429f-b594-a3f2acf6545e",
+            "id": "6",
+            "name": "Dynabook Direct | ダイナブック公式PC通販（旧東芝ダイレクト)",
+            "show_icon": false,
+            "source": "oem_preload",
+            "type": "url",
+            "url": "https://dynabook.com/direct/",
+            "visit_count": 0
+         } ],
+         "date_added": "13442903929306416",
+         "date_last_used": "0",
+         "date_modified": "13442903929636279",
+         "guid": "0bc5d13f-2cba-5d74-951f-3f233fe6c908",
+         "id": "1",
+         "name": "お気に入りバー",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "other": {
+         "children": [  ],
+         "date_added": "13442903929306416",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "82b081ec-3dd3-529c-8475-ab6c344590dd",
+         "id": "2",
+         "name": "その他のお気に入り",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "synced": {
+         "children": [  ],
+         "date_added": "13442903929306416",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "4cf2e351-0e85-532b-bb37-df045d8f8d0f",
+         "id": "3",
+         "name": "モバイルのお気に入り",
+         "source": "unknown",
+         "type": "folder"
+      },
+      "workspaces_v2": {
+         "children": [  ],
+         "date_added": "13442903929306416",
+         "date_last_used": "0",
+         "date_modified": "0",
+         "guid": "75aa6670-344f-549d-b742-660f029506ab",
+         "id": "4",
+         "name": "ワークスペース",
+         "source": "unknown",
+         "type": "folder"
+      }
+   },
+   "version": 1
+}

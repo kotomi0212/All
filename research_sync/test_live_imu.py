@@ -184,6 +184,39 @@ class LiveImuTests(unittest.IsolatedAsyncioTestCase):
                         if mode=='passthrough':
                             self.assertEqual(meta['scene']['environment'],'quest_passthrough')
                             self.assertEqual(meta['quest_frames'],0)
+                    async with connect(f'ws://127.0.0.1:{port}') as ar:
+                        await send(ar,role='quest',token='test',ar_client=True)
+                        await receive(ar,'config')
+                        request=dict(type='start',condition='passthrough_ar',participant=dict(subject='A',height_cm=170,trial_number=1))
+                        await send(operator,**request)
+                        self.assertIn('AR',(await receive(operator,'error'))['message'])
+                        async def ping():
+                            for i in range(40):
+                                q=i*.25
+                                await send(ar,type='probe',q1=q,p2=q+10,p3=q+10.001,q4=q+.003)
+                                await send(ar,type='ping',q1=q,ar_ready=True,xr_presenting=True,visible=True,rendering=True)
+                                await asyncio.sleep(.12)
+                        task=asyncio.create_task(ping())
+                        try:
+                            await receive(operator,'system_status',lambda m:m.get('ar_ready'))
+                            await send(operator,**request)
+                            cmd=await receive(ar,'start')
+                            self.assertEqual((cmd['condition'],cmd['duration_s']),('passthrough_ar',100))
+                            identifier=cmd['trial_id']
+                            await send(ar,type='received',trial_id=identifier)
+                            await send(ar,type='frame',trial_id=identifier,head=[0,1.6,-.1,0,.5,0,3**.5/2],
+                                       q_apply_s=3,elapsed_s=0,ap_m=0,ap_m_s=0,ap_m_s2=0,state='immersive-ar',condition='passthrough_ar')
+                            await send(ar,type='ended',trial_id=identifier,reason='tracking-lost')
+                            await receive(operator,'system_status',lambda m:m['trial_id']==identifier and m['phase']=='stopped')
+                            import csv
+                            with (output/'trials'/identifier/'quest.csv').open(encoding='utf-8-sig') as src:
+                                row=next(csv.DictReader(src))
+                            self.assertAlmostEqual(float(row['head_yaw_deg']),60)
+                            self.assertAlmostEqual(float(row['head_y_m']),1.6)
+                            self.assertTrue(row['pc_mapped_time_s'])
+                        finally:
+                            task.cancel()
+                            await asyncio.gather(task,return_exceptions=True)
                     await send(operator, type='shutdown')
                     await asyncio.wait_for(running, 5)
             finally:

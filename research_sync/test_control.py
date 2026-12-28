@@ -94,6 +94,8 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(str(app.start_button['state']),'normal')
             app.passthrough_box.invoke()
             app.show_status(dict(s,quest_connected=False))
+            self.assertEqual(str(app.start_button['state']),'disabled')
+            app.show_status(dict(s,quest_software_current=True,quest_ar=True,ar_ready=True))
             self.assertEqual(str(app.start_button['state']),'normal')
             self.assertIn('パススルー',app.start_button['text'])
             app.vr_box.invoke()

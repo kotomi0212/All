@@ -21,7 +21,7 @@ from .recording import export_recording
 from .study_stimuli import LABELS, available_conditions, supported_conditions
 from websockets.asyncio.server import serve
 
-STATIC={'/train-scene.js','/corridor-scene.js','/dot-room-scene.js','/white-wall-scene.js','/operator.html','/quest.html','/quest.js','/waveform.js','/fixation.js','/fixation_target.js','/operator.js','/grid.svg','/grid-thick.svg','/vendor/aframe.min.js'}
+STATIC={'/passthrough.js','/train-scene.js','/corridor-scene.js','/dot-room-scene.js','/white-wall-scene.js','/operator.html','/quest.html','/quest.js','/waveform.js','/fixation.js','/fixation_target.js','/operator.js','/grid.svg','/grid-thick.svg','/vendor/aframe.min.js'}
 
 def vendor_present():
     try:
@@ -50,7 +50,7 @@ async def run(args):
     stop_event=asyncio.Event();imu_check_stop=asyncio.Event();rtts=deque(maxlen=240)
     state=dict(phase='idle',trial_id=None,elapsed_s=0.,scheduled_pc_s=None,duration_s=config['duration_s'],
         eye_height_m=None,eye_height_q_s=None,height_pending=False,aperture_offset_cm=0,aperture_x_cm=0,red_x_cm=0,red_y_cm=0,
-        start_delay_s=args.start_delay,quest_xr=False,quest_visible=False,quest_rendering=False,
+        start_delay_s=args.start_delay,quest_ar=False,ar_ready=False,quest_xr=False,quest_visible=False,quest_rendering=False,
         quest_last_seen_s=None,sync_probes=0,rtt_median_ms=None,quest_software_current=False,
         vendor_available=None,combalance_state='待機（開始時に接続確認）' if args.vendor_directory else '実機取得なし',
         sampling_hz=None,save_directory=str(out),last_export=None,last_error=None,completed_trials=0,
@@ -77,14 +77,15 @@ async def run(args):
             if path in ('/','/q','/p'):
                 page='operator.html' if path=='/p' else 'quest.html'
                 self.send_response(302);self.send_header('Location',f'/{page}#token={token}');self.end_headers();return
-            if path in ('/quest.html','/operator.html'):
+            if path=='/ar':path='/ar.html'
+            if path in ('/quest.html','/operator.html','/ar.html'):
                 html=(root/path[1:]).read_text(encoding='utf-8')
                 if path=='/operator.html':
                     from html import escape
                     html=html.replace('<!--STIMULUS_OPTIONS-->',''.join(f'<option value="{escape(key)}" style="color: {"#888" if key == "corridor_roll_10deg_s" else "inherit"}">{escape(label)}</option>' for label,key in available_conditions().items()))
                 bootstrap='<script>history.replaceState(null,"",location.pathname+"#token="+'+json.dumps(token)+');window.controlWsPort='+str(args.ws_port)+';</script>'
                 html=html.replace('<script',bootstrap+'<script',1)
-                for name in ('quest.js','waveform.js','operator.js','fixation.js','fixation_target.js','train-scene.js','corridor-scene.js','dot-room-scene.js','white-wall-scene.js'):
+                for name in ('passthrough.js','quest.js','waveform.js','operator.js','fixation.js','fixation_target.js','train-scene.js','corridor-scene.js','dot-room-scene.js','white-wall-scene.js'):
                     html=html.replace('src="'+name+'"','src="'+name+'?v='+str((root/name).stat().st_mtime_ns)+'"')
                 body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
             if path not in STATIC:self.send_error(404);return
@@ -129,6 +130,9 @@ async def run(args):
                 destination=out/'visual-preview'/identifier
             summary=await asyncio.to_thread(export_recording,out/'events.jsonl',identifier,destination,current.output if current else None,reason)
             record('csv_saved',trial_id=identifier,directory=str(destination),quest_frames=summary['quest_frames'],combalance_samples=summary['combalance_samples'])
+            if summary.get('ar_incomplete'):
+                reason='incomplete-ar'
+                state['last_error']='100秒の頭部・床反力記録または時計同期が不完全です。保存データを確認してください。'
             state['imu_warning']=summary.get('external_imu_quality',{}).get('warning')
             state.update(phase='error' if cleanup_error else 'complete' if reason=='complete' else 'stopped',
                 combalance_state='停止処理を確認してください' if cleanup_error else '待機・設定復元済み' if args.vendor_directory else '実機取得なし')
@@ -181,6 +185,9 @@ async def run(args):
                 if current.process.returncode is not None:
                     raise RuntimeError('ComBalance取得が予定より先に終了しました')
                 now=time.perf_counter()
+                if state.get('condition')=='passthrough_ar':
+                    if now-state['quest_last_seen_s']>2 or now-state['scheduled_pc_s']>state['elapsed_s']+2:
+                        raise RuntimeError('ARのフレーム受信が停止しました。')
                 status=current.imu_stream.poll(now)
                 if status!=state['imu_status']:
                     record('imu_signal_status',trial_id=identifier,status=status)
@@ -193,6 +200,11 @@ async def run(args):
             await finish(identifier,'acquisition-ended-unexpectedly')
     async def prepare(identifier,initiator,delay,force_only=False):
         stimulus=config
+        ar=state.get('condition')=='passthrough_ar'
+        if ar:
+            stimulus=dict(condition='passthrough_ar',duration_s=100,post_recording_s=0,
+                          scene=dict(environment='quest_passthrough',reference_space='local-floor',
+                                     blend_mode='alpha-blend',xr_mode='immersive-ar'))
         if force_only:
             stimulus=dict(condition=state['condition'],duration_s=100,post_recording_s=0,
                           scene=dict(environment=state['environment']),timing_source='pc')
@@ -212,6 +224,8 @@ async def run(args):
                 if initial is None:return
                 record('imu_signal_status',trial_id=identifier,status=initial)
             if trial!=identifier or (not force_only and 'quest' not in peers.values()):return
+            if ar and (not state['ar_ready'] or time.perf_counter()-state['quest_last_seen_s']>1):
+                raise RuntimeError('ARの頭部追跡が停止しました。Questを装着してARを再開してください。')
             scheduled=time.perf_counter()+delay
             state.update(phase='countdown',scheduled_pc_s=scheduled)
             record('command_start',trial_id=identifier,scheduled_pc_s=scheduled,initiator=initiator,start_delay_s=delay,stimulus=stimulus,participant=state.get('participant'))
@@ -226,7 +240,7 @@ async def run(args):
                     if elapsed>=0:state.update(phase='running',elapsed_s=elapsed)
                     await asyncio.sleep(.05)
                 return
-            await broadcast(dict(type='start',trial_id=identifier,scheduled_pc_s=scheduled,pc_sent_s=time.perf_counter(),duration_s=config['duration_s']))
+            await broadcast(dict(type='start',trial_id=identifier,scheduled_pc_s=scheduled,pc_sent_s=time.perf_counter(),condition=stimulus.get('condition'),duration_s=stimulus['duration_s']))
             if current is not None:launch(watch_capture(identifier,current))
         except Exception as error:
             if trial!=identifier:return
@@ -244,13 +258,14 @@ async def run(args):
             if role=='quest' and 'quest' in peers.values():await ws.close(1008,'one Quest per session');return
             peers[ws]=role
             if hello.get('subscribe_status'):subscribers.add(ws)
-            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v19' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True,quest_white_wall=hello.get('white_wall') is True)
+            if role=='quest':rtts.clear();state.update(quest_ar=hello.get('ar_client') is True,ar_ready=False,sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v19' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True,quest_white_wall=hello.get('white_wall') is True)
             record('connected',role=role)
             await ws.send(json.dumps(dict(type='config',stimulus=config,start_delay_s=args.start_delay,vendor_enabled=bool(args.vendor_directory))))
             async for raw in ws:
                 p2=time.perf_counter();msg=json.loads(raw);kind=msg.get('type')
                 if role=='quest' and trial and state.get('condition') in PC_TIMED_SCENES and kind!='ping':continue
                 if kind=='ping' and role=='quest':
+                    state['ar_ready']=state['quest_ar'] and all(msg.get(k) is True for k in ('ar_ready','xr_presenting','visible','rendering')) and state['sync_probes']>=8
                     state.update(quest_last_seen_s=p2,quest_xr=bool(msg.get('xr_presenting')),quest_visible=bool(msg.get('visible')),quest_rendering=bool(msg.get('rendering')))
                     await ws.send(json.dumps(dict(type='pong',q1=msg['q1'],p2=p2,p3=time.perf_counter())))
                 elif kind=='set_preview' and role=='operator':
@@ -326,7 +341,7 @@ async def run(args):
                     delay=float(msg.get('start_delay_s',args.start_delay))
                     if not 3<=delay<=30:await ws.send(json.dumps(dict(type='error',message='開始待ち時間は3～30秒です')));continue
                     condition=msg.get('condition','multicosine')
-                    if (condition in PC_TIMED_SCENES or condition=='static_vr') and (role!='operator' or not args.vendor_directory):
+                    if (condition in PC_TIMED_SCENES or condition in ('static_vr','passthrough_ar')) and (role!='operator' or not args.vendor_directory):
                         await ws.send(json.dumps(dict(type='error',message='床反力計測モードで準備してください')));continue
                     if condition in PC_TIMED_SCENES:
                         if snapshot()['busy'] or state['height_pending']:
@@ -344,6 +359,21 @@ async def run(args):
                         await ws.send(json.dumps(dict(type='error',message='Quest Browserのページを一度再読み込みして表示を更新してください')));continue
                     if snapshot()['busy'] or 'quest' not in peers.values():
                         await ws.send(json.dumps(dict(type='error',message='Questの接続と、前の試行の保存完了を確認してください')));continue
+                    if condition=='passthrough_ar':
+                        if not state['ar_ready'] or p2-state['quest_last_seen_s']>1 or state['height_pending']:
+                            await ws.send(json.dumps(dict(type='error',message='Questで /ar を開き、ARの追跡開始を待ってください。')));continue
+                        from .named_recording import participant_info
+                        try:participant=participant_info(msg['participant'])
+                        except (ValueError,KeyError,TypeError) as error:
+                            await ws.send(json.dumps(dict(type='error',message=str(error))));continue
+                        trial=str(uuid.uuid4())
+                        state.update(trial_id=trial,condition=condition,environment='quest_passthrough',duration_s=100,
+                                     participant=participant,elapsed_s=0.,scheduled_pc_s=None,last_error=None,
+                                     imu_warning=None,phase='preparing')
+                        launch(prepare(trial,role,delay))
+                        continue
+                    if state['quest_ar']:
+                        await ws.send(json.dumps(dict(type='error',message='通常のVR条件はQuestの /q で開いてください。')));continue
                     environment=msg.get('environment','dot_room')
                     if environment not in ('grid','grid_near','dot_room','white_wall','train','corridor'):
                         await ws.send(json.dumps(dict(type='error',message='Unknown environment')));continue
@@ -428,12 +458,23 @@ async def run(args):
                     await broadcast(dict(type='stop',trial_id=identifier));await finish(identifier,'pc-stop' if role=='operator' else 'quest-stop')
                     if kind=='shutdown' and role=='operator':stop_event.set()
                 elif role=='quest' and kind in ('probe','received','frame','ended','blocked','capabilities','setup'):
+                    if kind=='frame' and trial and msg.get('trial_id')==trial and state.get('condition')=='passthrough_ar':
+                        head=msg.get('head')
+                        if not (isinstance(head,list) and len(head)==7 and
+                                all(type(v) in (int,float) and math.isfinite(v) for v in head) and
+                                abs(sum(v*v for v in head[3:])-1)<.01):
+                            state['last_error']='頭部位置または姿勢データが無効です。'
+                            await broadcast(dict(type='stop',trial_id=trial))
+                            await finish(trial,'invalid-pose')
+                            continue
                     record(kind,payload=msg);state['quest_last_seen_s']=p2
                     if kind=='probe':
                         rtt=(msg['q4']-msg['q1'])-(msg['p3']-msg['p2'])
                         if rtt>=-.0001:rtts.append(max(0,rtt));state.update(sync_probes=state['sync_probes']+1,rtt_median_ms=statistics.median(rtts)*1000)
                     elif kind=='frame' and msg['trial_id']==trial:state.update(phase='running',elapsed_s=msg['elapsed_s'],quest_rendering=True)
                     elif kind in ('ended','blocked') and msg.get('trial_id')==trial:
+                        if state.get('condition')=='passthrough_ar' and msg.get('reason')!='complete':
+                            state['last_error']=msg.get('message') or 'AR計測が中断されました。'
                         if kind=='blocked':state['last_error']=msg.get('message','Quest未準備')
                         await finish(trial,msg.get('reason','quest-not-ready'))
                         await broadcast(dict(type='status',message=kind))
@@ -442,7 +483,9 @@ async def run(args):
             role=peers.pop(ws,None);subscribers.discard(ws);record('disconnected',role=role)
             if role=='quest':
                 height_request=None
-                state.update(eye_height_m=None,eye_height_q_s=None,height_pending=False,quest_xr=False,quest_rendering=False,quest_visible=False,quest_software_current=False)
+                state.update(eye_height_m=None,eye_height_q_s=None,height_pending=False,quest_ar=False,ar_ready=False,quest_xr=False,quest_rendering=False,quest_visible=False,quest_software_current=False)
+                if trial and state.get('condition')=='passthrough_ar':
+                    state['last_error']='Questが切断され、AR計測を中断しました。'
                 if trial and state.get('condition') not in PC_TIMED_SCENES:
                     identifier=trial;await broadcast(dict(type='stop',trial_id=identifier));await finish(identifier,'quest-disconnect')
     async def publish():

@@ -2,6 +2,7 @@
 import base64
 import csv
 import hashlib
+import math
 import json
 from pathlib import Path
 import numpy as np
@@ -10,6 +11,21 @@ from .event_log import read_events
 from .clocks import fit_clock,to_pc
 from .raw_decode import decode_payload,force_engineering
 
+HEAD_FIELDS=['head_x_m','head_y_m','head_z_m','head_qx','head_qy','head_qz','head_qw',
+             'head_yaw_deg','head_pitch_deg','head_roll_deg']
+
+def head_values(head):
+    # Intrinsic Y-X-Z Euler angles, right-handed WebXR local-floor axes.
+    x,y,z,w=head[3:]
+    pitch=math.asin(max(-1.,min(1.,2*(w*x-y*z))))
+    if abs(math.cos(pitch))<1e-6:
+        yaw=math.atan2(2*(w*y-x*z),1-2*(y*y+z*z))
+        roll=0.
+    else:
+        yaw=math.atan2(2*(x*z+w*y),1-2*(x*x+y*y))
+        roll=math.atan2(2*(x*y+w*z),1-2*(x*x+z*z))
+    return [*head,math.degrees(yaw),math.degrees(pitch),math.degrees(roll)]
+
 def export_recording(events,trial_id,output,raw_directory=None,reason='unknown'):
     records=read_events(events)
     output=Path(output);output.mkdir(parents=True,exist_ok=True)
@@ -17,6 +33,7 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
     session_stimulus=next(r['stimulus'] for r in records if r['kind']=='session')
     commands=[r for r in records if r.get('trial_id')==trial_id and r['kind'] in ('command_start','command_stop')]
     stimulus=next((c['stimulus'] for c in commands if c['kind']=='command_start' and 'stimulus' in c),session_stimulus)
+    ar=stimulus.get('condition')=='passthrough_ar'
     roll_fields=['roll_deg','roll_deg_s'] if stimulus.get('waveform')=='corridor_roll' else []
     if stimulus.get('waveform')=='corridor_pitch_pair':roll_fields=['pitch_deg','pitch_deg_s']
     received=[i for i,r in enumerate(records) if r['kind']=='received' and r['payload']['trial_id']==trial_id]
@@ -30,10 +47,10 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
         try:model=fit_clock(probes)
         except ValueError:pass
     with (output/'quest.csv').open('x',encoding='utf-8-sig',newline='') as stream:
-        writer=csv.writer(stream);writer.writerow(['trial_id','quest_time_s','pc_mapped_time_s','stimulus_elapsed_s','ap_displacement_m','ap_velocity_m_s','ap_acceleration_m_s2','application_state','visual_condition','fixation_anchor_x_m','fixation_anchor_y_m','fixation_anchor_z_m',*roll_fields])
+        writer=csv.writer(stream);writer.writerow(['trial_id','quest_time_s','pc_mapped_time_s','stimulus_elapsed_s','ap_displacement_m','ap_velocity_m_s','ap_acceleration_m_s2','application_state','visual_condition','fixation_anchor_x_m','fixation_anchor_y_m','fixation_anchor_z_m',*roll_fields,*(HEAD_FIELDS if ar else [])])
         for f in frames:
             pc=float(to_pc(f['q_apply_s'],model)) if model else ''
-            writer.writerow([trial_id,f['q_apply_s'],pc,f['elapsed_s'],f['ap_m'],f['ap_m_s'],f['ap_m_s2'],f['state'],f.get('condition','multicosine'),*(f.get('fixation_anchor') or ['','','']),*(f.get(k,'') for k in roll_fields)])
+            writer.writerow([trial_id,f['q_apply_s'],pc,f['elapsed_s'],f['ap_m'],f['ap_m_s'],f['ap_m_s2'],f['state'],f.get('condition','multicosine'),*(f.get('fixation_anchor') or ['','','']),*(f.get(k,'') for k in roll_fields),*(head_values(f['head']) if ar else [])])
     with (output/'clock_probes.csv').open('x',encoding='utf-8-sig',newline='') as stream:
         writer=csv.writer(stream);writer.writerow(['trial_id','quest_send_s','pc_receive_s','pc_send_s','quest_receive_s'])
         writer.writerows([trial_id,*[p[k] for k in ('q1','p2','p3','q4')]] for p in probes)
@@ -82,12 +99,25 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
                 summary['combalance_samples']=index
             summary['capture_end']=next((b for b in reversed(blocks) if b['kind']=='capture_stop'),None)
             summary['force_coordinates']='Native manufacturer sensor axes, before AP remapping. Device coefficients applied; no software filter.'
-    if stimulus.get('condition') in ('static_vr',*PC_TIMED_SCENES):
+    if ar:
+        times=[f['elapsed_s'] for f in frames]
+        summary['head_tracking']=dict(source='WebXR viewer pose at XR frame time',axes='local-floor: +X right, +Y up, -Z forward',
+            rotation='intrinsic YXZ degrees: yaw left+, pitch up+, roll left+; quaternion XYZW',
+            frames=len(times),max_gap_s=max((b-a for a,b in zip(times,times[1:])),default=None),
+            first_s=times[0] if times else None,last_s=times[-1] if times else None)
+    if stimulus.get('condition') in ('static_vr','passthrough_ar',*PC_TIMED_SCENES):
         if stimulus['condition'] in PC_TIMED_SCENES:
             summary['timing_validation']='PC scheduled start. Force sample times estimated from receipt timestamps; acquisition latency uncalibrated.'
         if reason=='complete' and summary['combalance_samples']:
             start=next(c['scheduled_pc_s'] for c in commands if c['kind']=='command_start')
             summary['standing_samples']=export_standing(output,start,stimulus['duration_s'])
+    if ar and reason=='complete':
+        force_count=summary.get('standing_samples',0)
+        expected=summary.get('sampling_hz',0)*stimulus['duration_s']
+        summary['ar_incomplete']=not (model and times and times[0]<=.25 and times[-1]>=99.75
+            and all(0<b-a<=.25 for a,b in zip(times,times[1:]))
+            and expected>0 and abs(force_count-expected)<=max(2,.002*expected))
+        if summary['ar_incomplete']:summary['termination']='incomplete-ar'
     from .imu_quality import external_imu_quality
     imu_quality=external_imu_quality(output/'combalance.csv')
     transitions=[dict(status=r['status'],pc_monotonic_s=r['pc_monotonic_s']) for r in records
