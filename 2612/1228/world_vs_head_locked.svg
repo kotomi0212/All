@@ -1,0 +1,520 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="864pt" height="619.2pt" viewBox="0 0 864 619.2" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-28T08:28:13.175615</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.10.9, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 619.2 
+L 864 619.2 
+L 864 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 92.300488 143.617171 
+C 95.56986 143.617171 98.705767 142.318235 101.017562 140.00644 
+C 103.329357 137.694645 104.628293 134.558738 104.628293 131.289366 
+C 104.628293 128.019994 103.329357 124.884087 101.017562 122.572291 
+C 98.705767 120.260496 95.56986 118.961561 92.300488 118.961561 
+C 89.031116 118.961561 85.895209 120.260496 83.583413 122.572291 
+C 81.271618 124.884087 79.972683 128.019994 79.972683 131.289366 
+C 79.972683 134.558738 81.271618 137.694645 83.583413 140.00644 
+C 85.895209 142.318235 89.031116 143.617171 92.300488 143.617171 
+z
+" clip-path="url(#pc87611fdf5)" style="fill: #ffffff; opacity: 0.45; stroke: #888888; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 94.197073 135.082537 
+L 110.318049 135.082537 
+L 110.318049 126.547902 
+L 94.197073 126.547902 
+z
+" clip-path="url(#pc87611fdf5)" style="fill: #888888; opacity: 0.405; stroke: #888888; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 116.035793 145.48518 
+C 119.305165 145.48518 122.441072 144.186244 124.752868 141.874449 
+C 127.064663 139.562654 128.363598 136.426747 128.363598 133.157375 
+C 128.363598 129.888003 127.064663 126.752096 124.752868 124.4403 
+C 122.441072 122.128505 119.305165 120.82957 116.035793 120.82957 
+C 112.766421 120.82957 109.630514 122.128505 107.318719 124.4403 
+C 105.006924 126.752096 103.707988 129.888003 103.707988 133.157375 
+C 103.707988 136.426747 105.006924 139.562654 107.318719 141.874449 
+C 109.630514 144.186244 112.766421 145.48518 116.035793 145.48518 
+z
+" clip-path="url(#pc87611fdf5)" style="fill: #ffffff; stroke: #1f5fa8; stroke-width: 2.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 117.932379 136.950546 
+L 134.053354 136.950546 
+L 134.053354 128.415911 
+L 117.932379 128.415911 
+z
+" clip-path="url(#pc87611fdf5)" style="fill: #1f5fa8; opacity: 0.9; stroke: #1f5fa8; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 338.856585 212.842537 
+C 345.89831 212.842537 352.652571 210.04483 357.631823 205.065579 
+C 362.611074 200.086328 365.40878 193.332066 365.40878 186.290341 
+C 365.40878 179.248617 362.611074 172.494355 357.631823 167.515104 
+C 352.652571 162.535853 345.89831 159.738146 338.856585 159.738146 
+C 331.814861 159.738146 325.060599 162.535853 320.081348 167.515104 
+C 315.102097 172.494355 312.30439 179.248617 312.30439 186.290341 
+C 312.30439 193.332066 315.102097 200.086328 320.081348 205.065579 
+C 325.060599 210.04483 331.814861 212.842537 338.856585 212.842537 
+L 338.856585 212.842537 
+z
+" clip-path="url(#pc87611fdf5)" style="fill: none; stroke: #1f5fa8; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_1">
+    <path d="M 92.300488 295.344 
+L 92.300488 143.617171 
+" clip-path="url(#pc87611fdf5)" style="fill: none; stroke: #888888; stroke-opacity: 0.45; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_2">
+    <path d="M 68.593171 295.344 
+L 116.007805 295.344 
+" clip-path="url(#pc87611fdf5)" style="fill: none; stroke: #000000; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_3">
+    <path d="M 92.300488 295.344 
+L 116.035793 145.48518 
+" clip-path="url(#pc87611fdf5)" style="fill: none; stroke: #1f5fa8; stroke-width: 3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_4">
+    <path d="M 68.593171 295.344 
+L 116.007805 295.344 
+" clip-path="url(#pc87611fdf5)" style="fill: none; stroke: #000000; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_5">
+    <path d="M 338.856585 295.344 
+L 338.856585 209.997659 
+" clip-path="url(#pc87611fdf5)" style="fill: none; stroke: #1f5fa8; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 94.299284 110.426927 
+Q 106.537913 110.426927 116.540473 110.426927 
+" style="fill: none; stroke: #1f5fa8; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 112.540473 108.426927 
+L 116.540473 110.426927 
+L 112.540473 112.426927 
+" style="fill: none; stroke: #1f5fa8; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle; fill: #1f5fa8" x="104.16814" y="101.892293" transform="rotate(-0 104.16814 101.892293)">頭が前方へ動く</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle" x="92.300488" y="313.601481" transform="rotate(-0 92.300488 313.601481)">足首</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; fill: #1f5fa8" transform="translate(293.856585 130.414023)">シーンは世界に固定</text>
+    <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; fill: #1f5fa8" transform="translate(314.994085 141.720585)">(動かない)</text>
+   </g>
+   <g id="text_4">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle; fill: #1f5fa8" x="220.32" y="76.71961" transform="rotate(-0 220.32 76.71961)">空間固定(world-locked)  通常のVR・ゲイン1</text>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_8">
+    <path d="M 515.660488 143.617171 
+C 518.92986 143.617171 522.065767 142.318235 524.377562 140.00644 
+C 526.689357 137.694645 527.988293 134.558738 527.988293 131.289366 
+C 527.988293 128.019994 526.689357 124.884087 524.377562 122.572291 
+C 522.065767 120.260496 518.92986 118.961561 515.660488 118.961561 
+C 512.391116 118.961561 509.255209 120.260496 506.943413 122.572291 
+C 504.631618 124.884087 503.332683 128.019994 503.332683 131.289366 
+C 503.332683 134.558738 504.631618 137.694645 506.943413 140.00644 
+C 509.255209 142.318235 512.391116 143.617171 515.660488 143.617171 
+z
+" clip-path="url(#pd1f9494c70)" style="fill: #ffffff; opacity: 0.45; stroke: #888888; stroke-width: 1.4; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 517.557073 135.082537 
+L 533.678049 135.082537 
+L 533.678049 126.547902 
+L 517.557073 126.547902 
+z
+" clip-path="url(#pd1f9494c70)" style="fill: #888888; opacity: 0.405; stroke: #888888; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 539.395793 145.48518 
+C 542.665165 145.48518 545.801072 144.186244 548.112868 141.874449 
+C 550.424663 139.562654 551.723598 136.426747 551.723598 133.157375 
+C 551.723598 129.888003 550.424663 126.752096 548.112868 124.4403 
+C 545.801072 122.128505 542.665165 120.82957 539.395793 120.82957 
+C 536.126421 120.82957 532.990514 122.128505 530.678719 124.4403 
+C 528.366924 126.752096 527.067988 129.888003 527.067988 133.157375 
+C 527.067988 136.426747 528.366924 139.562654 530.678719 141.874449 
+C 532.990514 144.186244 536.126421 145.48518 539.395793 145.48518 
+z
+" clip-path="url(#pd1f9494c70)" style="fill: #ffffff; stroke: #d9650b; stroke-width: 2.1; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 541.292379 136.950546 
+L 557.413354 136.950546 
+L 557.413354 128.415911 
+L 541.292379 128.415911 
+z
+" clip-path="url(#pd1f9494c70)" style="fill: #d9650b; opacity: 0.9; stroke: #d9650b; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 762.216585 212.842537 
+C 769.25831 212.842537 776.012571 210.04483 780.991823 205.065579 
+C 785.971074 200.086328 788.76878 193.332066 788.76878 186.290341 
+C 788.76878 179.248617 785.971074 172.494355 780.991823 167.515104 
+C 776.012571 162.535853 769.25831 159.738146 762.216585 159.738146 
+C 755.174861 159.738146 748.420599 162.535853 743.441348 167.515104 
+C 738.462097 172.494355 735.66439 179.248617 735.66439 186.290341 
+C 735.66439 193.332066 738.462097 200.086328 743.441348 205.065579 
+C 748.420599 210.04483 755.174861 212.842537 762.216585 212.842537 
+L 762.216585 212.842537 
+z
+" clip-path="url(#pd1f9494c70)" style="fill: none; opacity: 0.4; stroke-dasharray: 9.25,4; stroke-dashoffset: 0; stroke: #888888; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_13">
+    <path d="M 785.951891 212.842537 
+C 792.993615 212.842537 799.747877 210.04483 804.727128 205.065579 
+C 809.706379 200.086328 812.504086 193.332066 812.504086 186.290341 
+C 812.504086 179.248617 809.706379 172.494355 804.727128 167.515104 
+C 799.747877 162.535853 792.993615 159.738146 785.951891 159.738146 
+C 778.910166 159.738146 772.155905 162.535853 767.176654 167.515104 
+C 762.197402 172.494355 759.399696 179.248617 759.399696 186.290341 
+C 759.399696 193.332066 762.197402 200.086328 767.176654 205.065579 
+C 772.155905 210.04483 778.910166 212.842537 785.951891 212.842537 
+L 785.951891 212.842537 
+z
+" clip-path="url(#pd1f9494c70)" style="fill: none; stroke: #d9650b; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_6">
+    <path d="M 515.660488 295.344 
+L 515.660488 143.617171 
+" clip-path="url(#pd1f9494c70)" style="fill: none; stroke: #888888; stroke-opacity: 0.45; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_7">
+    <path d="M 491.953171 295.344 
+L 539.367805 295.344 
+" clip-path="url(#pd1f9494c70)" style="fill: none; stroke: #000000; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_8">
+    <path d="M 515.660488 295.344 
+L 539.395793 145.48518 
+" clip-path="url(#pd1f9494c70)" style="fill: none; stroke: #d9650b; stroke-width: 3; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_9">
+    <path d="M 491.953171 295.344 
+L 539.367805 295.344 
+" clip-path="url(#pd1f9494c70)" style="fill: none; stroke: #000000; stroke-width: 2; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_10">
+    <path d="M 762.216585 295.344 
+L 762.216585 209.997659 
+" clip-path="url(#pd1f9494c70)" style="fill: none; stroke-dasharray: 14.8,6.4; stroke-dashoffset: 0; stroke: #888888; stroke-opacity: 0.4; stroke-width: 4"/>
+   </g>
+   <g id="line2d_11">
+    <path d="M 785.951891 295.344 
+L 785.951891 209.997659 
+" clip-path="url(#pd1f9494c70)" style="fill: none; stroke: #d9650b; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="patch_14">
+    <path d="M 517.659284 110.426927 
+Q 529.897913 110.426927 539.900473 110.426927 
+" style="fill: none; stroke: #d9650b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 535.900473 108.426927 
+L 539.900473 110.426927 
+L 535.900473 112.426927 
+" style="fill: none; stroke: #d9650b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle; fill: #d9650b" x="527.52814" y="101.892293" transform="rotate(-0 527.52814 101.892293)">頭が前方へ動く</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle" x="515.660488" y="313.601481" transform="rotate(-0 515.660488 313.601481)">足首</text>
+   </g>
+   <g id="patch_15">
+    <path d="M 764.218672 148.358634 
+Q 774.086434 148.358634 781.718128 148.358634 
+" style="fill: none; stroke: #d9650b; stroke-width: 2; stroke-linecap: round"/>
+    <path d="M 777.718128 146.358634 
+L 781.718128 148.358634 
+L 777.718128 150.358634 
+" style="fill: none; stroke: #d9650b; stroke-width: 2; stroke-linecap: round"/>
+   </g>
+   <g id="text_7">
+    <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; fill: #d9650b" transform="translate(728.567165 124.724267)">シーンも頭と一緒に動く</text>
+    <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; fill: #d9650b" transform="translate(729.704665 136.030829)">(頭との相対位置が不変)</text>
+   </g>
+   <g id="text_8">
+    <text style="font-weight: 700; font-size: 14px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle; fill: #d9650b" x="643.68" y="76.71961" transform="rotate(-0 643.68 76.71961)">映像固定(head-locked)  ゲイン0</text>
+   </g>
+  </g>
+  <g id="axes_3"/>
+  <g id="axes_4"/>
+  <g id="axes_5">
+   <g id="patch_16">
+    <path d="M 72 526.32 
+L 195.84 526.32 
+L 195.84 402.48 
+L 72 402.48 
+z
+" clip-path="url(#pc8f9ee6530)" style="fill: #f4f6f8; stroke: #000000; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_17">
+    <path d="M 133.92 450.90144 
+C 137.532703 450.90144 140.997925 449.466098 143.552491 446.911531 
+C 146.107058 444.356965 147.5424 440.891743 147.5424 437.27904 
+C 147.5424 433.666337 146.107058 430.201115 143.552491 427.646549 
+C 140.997925 425.091982 137.532703 423.65664 133.92 423.65664 
+C 130.307297 423.65664 126.842075 425.091982 124.287509 427.646549 
+C 121.732942 430.201115 120.2976 433.666337 120.2976 437.27904 
+C 120.2976 440.891743 121.732942 444.356965 124.287509 446.911531 
+C 126.842075 449.466098 130.307297 450.90144 133.92 450.90144 
+L 133.92 450.90144 
+z
+" clip-path="url(#pc8f9ee6530)" style="fill: none; stroke: #1f5fa8; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_12">
+    <path d="M 72 486.6912 
+L 195.84 486.6912 
+" clip-path="url(#pc8f9ee6530)" style="fill: none; stroke: #aaaaaa; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_13">
+    <path d="M 133.92 486.6912 
+L 133.92 449.5392 
+" clip-path="url(#pc8f9ee6530)" style="fill: none; stroke: #1f5fa8; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="text_9">
+    <text style="font-size: 11px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle; fill: #1f5fa8" x="133.92" y="544.633606" transform="rotate(-0 133.92 544.633606)">傾斜前の見え</text>
+   </g>
+  </g>
+  <g id="axes_6">
+   <g id="patch_18">
+    <path d="M 270.72 526.32 
+L 394.56 526.32 
+L 394.56 402.48 
+L 270.72 402.48 
+z
+" clip-path="url(#pf9554f9370)" style="fill: #f4f6f8; stroke: #000000; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_19">
+    <path d="M 332.64 441.954 
+C 337.155878 441.954 341.487406 440.159823 344.680614 436.966614 
+C 347.873823 433.773406 349.668 429.441878 349.668 424.926 
+C 349.668 420.410122 347.873823 416.078594 344.680614 412.885386 
+C 341.487406 409.692177 337.155878 407.898 332.64 407.898 
+C 328.124122 407.898 323.792594 409.692177 320.599386 412.885386 
+C 317.406177 416.078594 315.612 420.410122 315.612 424.926 
+C 315.612 429.441878 317.406177 433.773406 320.599386 436.966614 
+C 323.792594 440.159823 328.124122 441.954 332.64 441.954 
+L 332.64 441.954 
+z
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_20">
+    <path d="M 369.313692 458.8272 
+Q 373.506182 458.8272 375.68621 458.8272 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 370.88621 456.4272 
+L 375.68621 458.8272 
+L 370.88621 461.2272 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_21">
+    <path d="M 358.572216 432.894984 
+Q 361.536754 429.930446 363.078267 428.388933 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 357.987098 430.085989 
+L 363.078267 428.388933 
+L 361.381211 433.480102 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_22">
+    <path d="M 332.64 422.153508 
+Q 332.64 417.961018 332.64 415.78099 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 330.24 420.58099 
+L 332.64 415.78099 
+L 335.04 420.58099 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_23">
+    <path d="M 306.707784 432.894984 
+Q 303.743246 429.930446 302.201733 428.388933 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 303.898789 433.480102 
+L 302.201733 428.388933 
+L 307.292902 430.085989 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_24">
+    <path d="M 295.966308 458.8272 
+Q 291.773818 458.8272 289.59379 458.8272 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 294.39379 461.2272 
+L 289.59379 458.8272 
+L 294.39379 456.4272 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_25">
+    <path d="M 306.707784 484.759416 
+Q 303.743246 487.723954 302.201733 489.265467 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 307.292902 487.568411 
+L 302.201733 489.265467 
+L 303.898789 484.174298 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_26">
+    <path d="M 332.64 495.500892 
+Q 332.64 499.693382 332.64 501.87341 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 335.04 497.07341 
+L 332.64 501.87341 
+L 330.24 497.07341 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="patch_27">
+    <path d="M 358.572216 484.759416 
+Q 361.536754 487.723954 363.078267 489.265467 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+    <path d="M 361.381211 484.174298 
+L 363.078267 489.265467 
+L 357.987098 487.568411 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 1.8; stroke-linecap: round"/>
+   </g>
+   <g id="line2d_14">
+    <path d="M 270.72 486.6912 
+L 394.56 486.6912 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #aaaaaa; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_15">
+    <path d="M 332.64 486.6912 
+L 332.64 440.2512 
+" clip-path="url(#pf9554f9370)" style="fill: none; stroke: #1f5fa8; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="text_10">
+    <text style="font-size: 11px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; fill: #1f5fa8" transform="translate(269.008438 544.633606)">傾斜後: 像が拡大・流れる</text>
+    <text style="font-size: 11px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; fill: #1f5fa8" transform="translate(266.322891 557.070825)">(オプティックフロー あり)</text>
+   </g>
+  </g>
+  <g id="axes_7">
+   <g id="patch_28">
+    <path d="M 486.72 526.32 
+L 610.56 526.32 
+L 610.56 402.48 
+L 486.72 402.48 
+z
+" clip-path="url(#p12cb7d54f0)" style="fill: #f4f6f8; stroke: #000000; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_29">
+    <path d="M 548.64 450.90144 
+C 552.252703 450.90144 555.717925 449.466098 558.272491 446.911531 
+C 560.827058 444.356965 562.2624 440.891743 562.2624 437.27904 
+C 562.2624 433.666337 560.827058 430.201115 558.272491 427.646549 
+C 555.717925 425.091982 552.252703 423.65664 548.64 423.65664 
+C 545.027297 423.65664 541.562075 425.091982 539.007509 427.646549 
+C 536.452942 430.201115 535.0176 433.666337 535.0176 437.27904 
+C 535.0176 440.891743 536.452942 444.356965 539.007509 446.911531 
+C 541.562075 449.466098 545.027297 450.90144 548.64 450.90144 
+L 548.64 450.90144 
+z
+" clip-path="url(#p12cb7d54f0)" style="fill: none; stroke: #d9650b; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_16">
+    <path d="M 486.72 486.6912 
+L 610.56 486.6912 
+" clip-path="url(#p12cb7d54f0)" style="fill: none; stroke: #aaaaaa; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_17">
+    <path d="M 548.64 486.6912 
+L 548.64 449.5392 
+" clip-path="url(#p12cb7d54f0)" style="fill: none; stroke: #d9650b; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 11px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle; fill: #d9650b" x="548.64" y="544.633606" transform="rotate(-0 548.64 544.633606)">傾斜前の見え</text>
+   </g>
+  </g>
+  <g id="axes_8">
+   <g id="patch_30">
+    <path d="M 685.44 526.32 
+L 809.28 526.32 
+L 809.28 402.48 
+L 685.44 402.48 
+z
+" clip-path="url(#p7b1926352f)" style="fill: #f4f6f8; stroke: #000000; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_31">
+    <path d="M 747.36 450.90144 
+C 750.972703 450.90144 754.437925 449.466098 756.992491 446.911531 
+C 759.547058 444.356965 760.9824 440.891743 760.9824 437.27904 
+C 760.9824 433.666337 759.547058 430.201115 756.992491 427.646549 
+C 754.437925 425.091982 750.972703 423.65664 747.36 423.65664 
+C 743.747297 423.65664 740.282075 425.091982 737.727509 427.646549 
+C 735.172942 430.201115 733.7376 433.666337 733.7376 437.27904 
+C 733.7376 440.891743 735.172942 444.356965 737.727509 446.911531 
+C 740.282075 449.466098 743.747297 450.90144 747.36 450.90144 
+L 747.36 450.90144 
+z
+" clip-path="url(#p7b1926352f)" style="fill: none; stroke: #d9650b; stroke-width: 2.5; stroke-linejoin: miter"/>
+   </g>
+   <g id="line2d_18">
+    <path d="M 685.44 486.6912 
+L 809.28 486.6912 
+" clip-path="url(#p7b1926352f)" style="fill: none; stroke: #aaaaaa; stroke-width: 1.5; stroke-linecap: square"/>
+   </g>
+   <g id="line2d_19">
+    <path d="M 747.36 486.6912 
+L 747.36 449.5392 
+" clip-path="url(#p7b1926352f)" style="fill: none; stroke: #d9650b; stroke-width: 4; stroke-linecap: square"/>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; fill: #d9650b" transform="translate(705.728438 544.633606)">傾斜後: 像は不変</text>
+    <text style="font-size: 11px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; fill: #d9650b" transform="translate(683.433672 557.070825)">(オプティックフロー = 0)</text>
+   </g>
+  </g>
+  <g id="text_13">
+   <text style="font-size: 11px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle" x="432" y="380.808" transform="rotate(-0 432 380.808)">▼ HMDの中の見え(前方を見ている場合)</text>
+  </g>
+  <g id="text_14">
+   <text style="font-size: 10px; font-family: 'Yu Gothic', 'Meiryo', 'MS Gothic'; text-anchor: middle" x="432" y="609.912" transform="rotate(-0 432 609.912)">空間固定: 身体動揺が視覚情報として網膜に戻る(閉ループ)　／　映像固定: 視覚は常に「動いていない」と伝える(視覚ループを切断し、開眼のまま視覚情報を無効化)</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pc87611fdf5">
+   <rect x="25.92" y="86.71961" width="388.8" height="222.84878"/>
+  </clipPath>
+  <clipPath id="pd1f9494c70">
+   <rect x="449.28" y="86.71961" width="388.8" height="222.84878"/>
+  </clipPath>
+  <clipPath id="pc8f9ee6530">
+   <rect x="72" y="402.48" width="123.84" height="123.84"/>
+  </clipPath>
+  <clipPath id="pf9554f9370">
+   <rect x="270.72" y="402.48" width="123.84" height="123.84"/>
+  </clipPath>
+  <clipPath id="p12cb7d54f0">
+   <rect x="486.72" y="402.48" width="123.84" height="123.84"/>
+  </clipPath>
+  <clipPath id="p7b1926352f">
+   <rect x="685.44" y="402.48" width="123.84" height="123.84"/>
+  </clipPath>
+ </defs>
+</svg>

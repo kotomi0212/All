@@ -8,6 +8,7 @@ import matplotlib; matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.animation import FFMpegWriter
 from matplotlib.patches import Rectangle, Circle, Polygon
+import matplotlib.patheffects as pe
 import imageio_ffmpeg
 from eq_model import *
 
@@ -20,7 +21,8 @@ CA, CB = "#d44c17", "#7b5ea7"
 R = simulate(); t = R["t"]; u = R["u"]
 off = np.cumsum(u) * DT
 fr = np.arange(0, T_END, 1 / FPS); idx = (fr / DT).astype(int)
-cm = lambda a: L * np.sin(a) * 100
+LC = 0.6                                   # 重心(COM)の高さ
+cm = lambda a: LC * np.sin(a) * 100
 rng = np.random.default_rng(7)
 
 
@@ -33,16 +35,16 @@ class Scene:
         ax.add_patch(Rectangle((-hw, 0), 2 * hw, 1.8, color="black", zorder=0))
         self.dots = ax.scatter(self.dx0, self.dy, s=dsz, c="white", zorder=1, linewidths=0)
         ax.add_patch(Rectangle((-hw, -0.04), 2 * hw, 0.04, color="#888", zorder=2))
-        ax.add_patch(Rectangle((-0.12, 0), 0.34, 0.05, color="#4fc3f7", zorder=4)); ax.add_patch(Circle((0, 0), 0.035, color="#fff", zorder=6))
+        ax.add_patch(Rectangle((-0.12, 0), 0.34, 0.05, fc="#111111", ec="#ffffff", lw=1.2, zorder=4)); ax.add_patch(Circle((0, 0), 0.035, color="#fff", zorder=6))
         ax.plot([0, 0], [0, 1.4], "--", color="#888", lw=1.5, zorder=2)
         ax.text(hw - 0.05, 0.12, "灰破線: θ = 0 (鉛直)", ha="right", color="#bbb", fontsize=11, zorder=9)
         self.eq, = ax.plot([], [], "--", color=eq_color, lw=2.8, zorder=3)
         self.eqt = ax.text(0, 1.5, "", color=eq_color, fontsize=13, fontweight="bold", zorder=9)
-        self.rod, = ax.plot([], [], color="#4fc3f7", lw=7, zorder=5, solid_capstyle="round")
-        self.com = Circle((0, L), 0.05, color="#e0a000", ec="#fff", lw=1.5, zorder=7); ax.add_patch(self.com)
-        self.head = Circle((0, 0), 0.13, color="#f2c9a0", ec="#222", lw=1.5, zorder=6); ax.add_patch(self.head)
-        self.strap = Polygon([[0, 0]] * 4, color="#555", zorder=7); ax.add_patch(self.strap)
-        self.hmd = Polygon([[0, 0]] * 4, fc="#2b2b33", ec="#aaa", lw=1.5, zorder=8); ax.add_patch(self.hmd)
+        self.rod, = ax.plot([], [], color="#111111", lw=7, zorder=5, solid_capstyle="round", path_effects=[pe.Stroke(linewidth=10.5, foreground="#ffffff"), pe.Normal()])
+        self.com = Circle((0, LC), 0.05, color="#e02020", ec="#fff", lw=1.5, zorder=7); ax.add_patch(self.com)
+        self.head = Circle((0, 0), 0.13, color="#111111", ec="#ffffff", lw=1.8, zorder=6); ax.add_patch(self.head)
+        self.strap = Polygon([[0, 0]] * 4, color="#999999", zorder=7); ax.add_patch(self.strap)
+        self.hmd = Polygon([[0, 0]] * 4, fc="#555555", ec="#eeeeee", lw=1.5, zorder=8); ax.add_patch(self.hmd)
         self.lens = Circle((0, 0), 0.025, color="#6ad", zorder=9); ax.add_patch(self.lens)
         if label_vr: ax.text(-hw + 0.05, 1.72, "VR内の映像: 黒背景＋白点群", color="#ddd", fontsize=11, va="center", zorder=9)
 
@@ -53,7 +55,7 @@ class Scene:
         P = self.P; UH = L + 0.24
         self.dots.set_offsets(np.c_[((self.dx0 + offset + self.W / 2) % self.W) - self.W / 2, self.dy])
         e = P(a, UH - 0.1, 0); self.rod.set_data([0, e[0]], [0, e[1]])
-        self.com.center = tuple(P(a, L, 0)); self.head.center = tuple(P(a, UH, 0))
+        self.com.center = tuple(P(a, LC, 0)); self.head.center = tuple(P(a, UH, 0))
         self.hmd.set_xy([P(a, UH + 0.08, 0.04), P(a, UH + 0.08, 0.3), P(a, UH - 0.07, 0.3), P(a, UH - 0.07, 0.04)])
         self.strap.set_xy([P(a, UH + 0.02, 0.02), P(a, UH + 0.02, -0.1), P(a, UH - 0.02, -0.1), P(a, UH - 0.02, 0.02)])
         self.lens.center = tuple(P(a, UH + 0.005, 0.31))
@@ -98,15 +100,15 @@ def video_lag():
         axt.set_xlim(0, T_END); axt.set_ylim(-48, 48); axt.axhline(0, color="#999", lw=1, ls=":"); shade(axt)
         axt.set_ylabel("重心変位換算 [cm]\n(前が+)", fontsize=10); axt.set_xlabel("時間 [s]", fontsize=11)
         axt.plot(t[::10], cm(K * u)[::10], color="#aaa", lw=2, ls="--", label="即応を仮定した平衡点 K·u")
-        axt.plot(t[::10], cm(zA)[::10], color=CA, lw=2.2, ls="--", label="真の平衡点 z=H·u(見えない)")
+        axt.plot(t[::10], cm(zA)[::10], color=CA, lw=2.2, ls="--", label="平衡点＝目標重心変位 z=H·u(観測できない)")
         S["tr"], = axt.plot([], [], color="#222", lw=1.2, label="観測できる重心動揺")
         S["ma"], = axt.plot([], [], color="#2a6fd0", lw=2, label="動揺だけから求めた平衡点(1.5 s移動平均)")
-        S["cur"], = axt.plot([], [], "o", color="#e0a000", mec="#222")
+        S["cur"], = axt.plot([], [], "o", color="#e02020", mec="#222")
         axt.legend(loc="upper left", fontsize=8.5, ncol=2); return fig
     def update(k):
         i = idx[k]; ph = phase_of(t[i]); sc = S["sc"]
         S["title"].set_text(names[ph]); S["sub"].set_text(subs[ph])
-        sc.update(th[i], zA[i], off[i], "真の平衡点 z(見えない)" if ph else "平衡点 z = 0")
+        sc.update(th[i], zA[i], off[i], "平衡点＝目標重心変位(観測できない)")
         S["txt"].set_text("" if ph == 0 else f"背景(白点群)の速度 u = {u[i]:+.2f} m/s (右向き+)")
         S["tr"].set_data(t[:i:5], cm(th)[:i:5]); S["ma"].set_data(t[:i:5], cm(ma)[:i:5]); S["cur"].set_data([t[i]], [cm(th[i])])
     write(HERE / "equilibrium_shift_visual_lag.mp4", setup, update)
@@ -127,10 +129,10 @@ def video_ambiguity():
         fig.text(0.52, 0.855, "世界B: 体 G_B=G_A/(0.5s+1) / H_B=(0.5s+1)·H_A", fontsize=12.5, color=CB, fontweight="bold", va="top")
         axt.set_xlim(0, T_END); axt.set_ylim(-48, 48); axt.axhline(0, color="#999", lw=1, ls=":"); shade(axt)
         axt.set_ylabel("重心変位換算 [cm]\n(前が+)", fontsize=10); axt.set_xlabel("時間 [s]", fontsize=11)
-        axt.plot(t[::10], cm(zA)[::10], color=CA, lw=2.2, ls="--", label="世界Aの平衡点 z_A")
-        axt.plot(t[::10], cm(zB)[::10], color=CB, lw=2.2, ls="--", label="世界Bの平衡点 z_B")
+        axt.plot(t[::10], cm(zA)[::10], color=CA, lw=2.2, ls="--", label="世界Aの平衡点＝目標重心変位 z_A(観測できない)")
+        axt.plot(t[::10], cm(zB)[::10], color=CB, lw=2.2, ls="--", label="世界Bの平衡点＝目標重心変位 z_B(観測できない)")
         S["tr"], = axt.plot([], [], color="#222", lw=1.6, label="観測された重心動揺(A,Bで完全に同一)")
-        S["cur"], = axt.plot([], [], "o", color="#e0a000", mec="#222")
+        S["cur"], = axt.plot([], [], "o", color="#e02020", mec="#222")
         axt.legend(loc="upper left", fontsize=9, ncol=3); return fig
     def update(k):
         i = idx[k]; ph = phase_of(t[i])

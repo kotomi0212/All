@@ -1,0 +1,122 @@
+﻿被験者,刺激条件,映像条件,試行数,計測日
+iwamoto,等速前後並進 10 cm/s,廊下,1,12-07
+iwamoto,等速前後並進 100 cm/s,廊下,1,12-07
+iwamoto,等速前後並進 5 cm/s,廊下,1,12-07
+iwamoto,等速前後並進 50 cm/s,廊下,1,12-07
+iwamoto,等速前後並進 500 cm/s,廊下,1,12-07
+iwamoto,段階正弦 5 cm/s DOWN,廊下,1,12-08
+iwamoto,段階正弦 5 cm/s UP,廊下,1,12-08
+iwamoto,静止,廊下,1,12-08
+kai,sweep90 (中心),未記録,1,11-24
+kai,マルチコサイン10成分,未記録,1,11-24
+kai,単一正弦 0.2 Hz ×15周期 (20 cm/s),点群室,5,12-20
+kai,単一正弦 0.4 Hz ×15周期 (20 cm/s),点群室,5,12-20
+kai,スイープUP 0.2→0.4 Hz (20 cm/s),点群室,5,12-22
+kamiya,等速前後並進 10 cm/s,廊下,1,12-07
+kamiya,等速前後並進 100 cm/s,廊下,1,12-07
+kamiya,等速前後並進 5 cm/s,廊下,1,12-07
+kamiya,等速前後並進 50 cm/s,廊下,1,12-07
+kamiya,等速前後並進 500 cm/s,廊下,1,12-07
+kamiya,段階正弦 10 cm/s DOWN,廊下,1,12-10
+kamiya,段階正弦 10 cm/s UP,廊下,1,12-10
+kamiya,段階正弦 5 cm/s DOWN,廊下,1,12-10
+kamiya,段階正弦 5 cm/s UP,廊下,1,12-10
+kamiya,静止,廊下,1,12-10
+kishi,sweep100 band2 DOWN,近接格子,1,11-29
+kishi,sweep100 band2 UP,近接格子,1,11-29
+kishi,sweep100 band3 DOWN,近接格子,1,11-29
+kishi,sweep100 band3 UP,近接格子,1,11-29
+kishi,静止,近接格子,1,11-29
+mori,マルチコサイン5成分(低帯域),近接格子,2,11-25
+mori,段階正弦 5 cm/s DOWN,廊下,1,12-08
+mori,段階正弦 5 cm/s UP,廊下,1,12-08
+mori,等速前後並進 10 cm/s,廊下,1,12-08
+mori,等速前後並進 100 cm/s,廊下,1,12-08
+mori,等速前後並進 5 cm/s,廊下,1,12-08
+mori,等速前後並進 50 cm/s,廊下,1,12-08
+mori,等速前後並進 500 cm/s,廊下,1,12-08
+mori,スイープUP 0.1→0.5 Hz (20 cm/s),点群室,10,12-22
+mura,sweep100 band2 DOWN,近接格子,1,11-29
+mura,sweep100 band2 UP,近接格子,1,11-29
+mura,sweep100 band3 DOWN,近接格子,1,11-29
+mura,sweep100 band3 UP,近接格子,1,11-29
+mura,静止,近接格子,1,11-29
+mura,単一正弦 0.2 Hz ×15周期 (20 cm/s),点群室,5,12-20
+mura,単一正弦 0.4 Hz ×15周期 (20 cm/s),点群室,5,12-20
+onishi,sweep100 band2 DOWN,近接格子,1,11-29
+onishi,sweep100 band2 UP,近接格子,1,11-29
+onishi,sweep100 band3 DOWN,近接格子,1,11-29
+onishi,sweep100 band3 UP,近接格子,1,11-29
+onishi,静止,近接格子,1,11-29
+otsubo,マルチコサイン10成分(等速度),未記録,1,11-24
+otsubo,段階正弦 5 cm/s DOWN,廊下,2,12-08/12-10
+otsubo,段階正弦 5 cm/s UP,廊下,2,12-08/12-10
+otsubo,等速前後並進 10 cm/s,廊下,1,12-08
+otsubo,等速前後並進 100 cm/s,廊下,1,12-08
+otsubo,等速前後並進 5 cm/s,廊下,1,12-08
+otsubo,等速前後並進 50 cm/s,廊下,1,12-08
+otsubo,等速前後並進 500 cm/s,廊下,1,12-08
+otsubo,廊下ピッチ回転 10°/s,廊下,1,12-10
+otsubo,廊下ピッチ回転 50°/s,廊下,1,12-10
+otsubo,段階正弦 10 cm/s DOWN,廊下,1,12-10
+otsubo,段階正弦 10 cm/s UP,廊下,1,12-10
+otsubo,静止,廊下,1,12-10
+otsubo,スイープUP 0.2→0.4 Hz (20 cm/s),点群室,5,12-20
+otsubo,単一正弦 0.2 Hz ×15周期 (20 cm/s),点群室,5,12-20
+otsubo,単一正弦 0.4 Hz ×15周期 (20 cm/s),点群室,5,12-20
+otsubo,スイープUP 0.1→0.5 Hz (20 cm/s),点群室,8,12-22
+sakamoto,マルチコサイン10成分,電車,1,11-24
+sakamoto,等速前後並進 10 cm/s,廊下,1,12-07
+sakamoto,等速前後並進 100 cm/s,廊下,1,12-07
+sakamoto,等速前後並進 5 cm/s,廊下,1,12-07
+sakamoto,等速前後並進 50 cm/s,廊下,1,12-07
+sakamoto,等速前後並進 500 cm/s,廊下,1,12-07
+suzuki_ta,スイープUP 0.1→0.5 Hz (20 cm/s),点群室,10,12-21
+takato,マルチコサイン10成分(等速度),未記録,1,11-24
+takato,等速前後並進 10 cm/s,廊下,1,12-07
+takato,等速前後並進 100 cm/s,廊下,1,12-07
+takato,等速前後並進 5 cm/s,廊下,1,12-07
+takato,等速前後並進 50 cm/s,廊下,1,12-07
+takato,等速前後並進 500 cm/s,廊下,1,12-07
+takato,廊下ピッチ回転 10°/s,廊下,1,12-10
+takato,段階正弦 10 cm/s DOWN,廊下,1,12-10
+takato,段階正弦 10 cm/s UP,廊下,1,12-10
+takato,段階正弦 5 cm/s DOWN,廊下,1,12-10
+takato,段階正弦 5 cm/s UP,廊下,1,12-10
+takato,静止,廊下,1,12-10
+tao,等速前後並進 10 cm/s,廊下,1,12-07
+tao,等速前後並進 100 cm/s,廊下,1,12-07
+tao,等速前後並進 5 cm/s,廊下,1,12-07
+tao,等速前後並進 50 cm/s,廊下,1,12-07
+tao,等速前後並進 500 cm/s,廊下,1,12-07
+test,five_x4,未記録,1,11-24
+seguchi,静止,未記録,3,11-23
+seguchi,single_x2,未記録,1,11-24
+seguchi,single_x3,未記録,2,11-24
+seguchi,sweep90 (中心),電車,1,11-24
+seguchi,マルチコサイン10成分,電車,1,11-24
+seguchi,マルチコサイン10成分(等速度),未記録,2,11-24
+seguchi,マルチコサイン5成分(低帯域),近接格子,2,11-25
+seguchi,マルチコサイン5成分(低帯域),電車,1,11-25
+seguchi,sweep100 band1 DOWN,近接格子,2,11-28
+seguchi,sweep100 band1 UP,近接格子,2,11-28
+seguchi,sweep100 band2 DOWN,近接格子,2,11-28
+seguchi,sweep100 band2 UP,近接格子,2,11-28
+seguchi,sweep100 band3 DOWN,近接格子,2,11-28
+seguchi,sweep100 band3 UP,近接格子,2,11-28
+seguchi,静止,近接格子,6,11-28/11-29
+seguchi,等速前後並進 10 cm/s,廊下,1,12-07
+seguchi,等速前後並進 100 cm/s,廊下,1,12-07
+seguchi,等速前後並進 50 cm/s,廊下,1,12-07
+seguchi,等速前後並進 500 cm/s,廊下,1,12-07
+seguchi,段階正弦 5 cm/s DOWN,廊下,1,12-08
+seguchi,段階正弦 5 cm/s UP,廊下,12,12-08/12-10/12-11
+seguchi,等速前後並進 5 cm/s,廊下,1,12-08
+seguchi,静止,廊下,1,12-08
+seguchi,廊下ピッチ回転 10°/s,廊下,2,12-10
+seguchi,廊下ロール回転 10°/s,廊下,1,12-10
+seguchi,段階正弦 5 cm/s UP,点群室,15,12-12
+seguchi,単一正弦 0.1 Hz ×10周期 (20 cm/s),点群室,3,12-15
+seguchi,単一正弦 0.1 Hz ×15周期 (20 cm/s),点群室,1,12-19
+seguchi,単一正弦 0.2 Hz ×15周期 (20 cm/s),点群室,8,12-19
+seguchi,スイープUP 0.1→0.5 Hz (20 cm/s),点群室,8,12-22

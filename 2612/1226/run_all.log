@@ -1,0 +1,28 @@
+sine0.2 {'mura': 5, 'kai': 5, 'otsubo': 5} {'mura': [], 'kai': [], 'otsubo': []}
+sine0.2 {'mura': 5, 'kai': 5, 'otsubo': 5} {'mura': [], 'kai': [], 'otsubo': []}
+sine0.4 {'mura': 5, 'kai': 5, 'otsubo': 5} {'mura': [], 'kai': [], 'otsubo': []}
+sine0.4 {'mura': 5, 'kai': 5, 'otsubo': 5} {'mura': [], 'kai': [], 'otsubo': []}
+sweep0.2-0.4 {'kai': 5, 'otsubo': 5} {'kai': [], 'otsubo': []}
+sweep0.2-0.4 {'kai': 5, 'otsubo': 5} {'kai': [], 'otsubo': []}
+sweep0.1-0.5 {'otsubo': 8, 'mori': 10, 'suzuki_ta': 10} {'otsubo': [], 'mori': [], 'suzuki_ta': []}
+sweep0.1-0.5 {'otsubo': 8, 'mori': 10, 'suzuki_ta': 10} {'otsubo': [], 'mori': [], 'suzuki_ta': []}
+const5 {'ALL': 7} {'ALL': []}
+const5 {'ALL': 7} {'ALL': []}
+const10 {'ALL': 7} {'ALL': []}
+const10 {'ALL': 7} {'ALL': []}
+const50 {'ALL': 7} {'ALL': []}
+const50 {'ALL': 7} {'ALL': []}
+const100 {'ALL': 7} {'ALL': []}
+const100 {'ALL': 7} {'ALL': []}
+const500 {'ALL': 7} {'ALL': []}
+const500 {'ALL': 7} {'ALL': []}
+band2_up {'ALL': 3} {'ALL': []}
+band2_up {'ALL': 3} {'ALL': []}
+band2_down {'ALL': 3} {'ALL': []}
+band2_down {'ALL': 3} {'ALL': []}
+band3_up {'ALL': 3} {'ALL': []}
+band3_up {'ALL': 3} {'ALL': []}
+band3_down {'ALL': 3} {'ALL': []}
+band3_down {'ALL': 3} {'ALL': []}
+rest {'ALL': 3} {'ALL': []}
+rest {'ALL': 3} {'ALL': []}

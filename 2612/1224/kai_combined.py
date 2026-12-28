@@ -20,7 +20,7 @@ SOURCE, RATE, source_file = sweep.SOURCE, sweep.RATE, sweep.source_file
 VIS, TGT = "#626d78", "#176a78"
 
 
-def draw(ax, t, vel, tgt, limit, xmax, shade=(), xticks=None):
+def draw(ax, t, vel, tgt, limit, xmax, shade=(), hide_left=False):
     right = ax.twinx()
     stim, = ax.plot(t, 100 * vel.mean(axis=0), color=VIS, linestyle="--", linewidth=1.2)
     trials = right.plot(t, 1000 * tgt.T, color=TGT, alpha=.22, linewidth=.8, zorder=1)
@@ -33,6 +33,9 @@ def draw(ax, t, vel, tgt, limit, xmax, shade=(), xticks=None):
         a.yaxis.label.set_color(c)
         a.tick_params(axis="y", colors=c)
         a.spines["top"].set_visible(False)
+    if hide_left:
+        ax.set_ylabel("")
+        ax.tick_params(axis="y", labelleft=False)
     ax.axhline(0, color="#dce3eb", linewidth=.65, zorder=0)
     ax.grid(axis="x", color="#dce3eb", linewidth=.65)
     ax.set_axisbelow(True)
@@ -41,8 +44,8 @@ def draw(ax, t, vel, tgt, limit, xmax, shade=(), xticks=None):
 
 def main():
     fig = plt.figure(figsize=(14, 7.6))
-    W, L, B = .88, .06, .08
-    scale = W / 46  # figure-fraction per second, identical in all panels
+    W, L, B = .84, .06, .08
+    scale = W / 41  # figure-fraction per second, identical in all panels
     h = .36
     rows = (.57, B)
     # sweep
@@ -62,11 +65,10 @@ def main():
 
     handles = draw(fig.add_axes([L, rows[1], scale * dur, h]), time, sv, st, limit, dur,
                    shade=meta["transition_intervals_s"])
-    x = L
-    for f in (.2, .4):
+    # top panels sit above the matching part of the sweep: 0.2 Hz over 0-25 s, 0.4 Hz over the last 12.5 s
+    for f, start, hide in ((.2, 0, False), (.4, dur - 5 / .4, True)):
         t, v, y = sine[f]
-        draw(fig.add_axes([x, rows[0], scale * 5 / f, h]), t, v, y, limit, 5 / f)
-        x += scale * 5 / f + scale * 7.5
+        draw(fig.add_axes([L + scale * start, rows[0], scale * 5 / f, h]), t, v, y, limit, 5 / f, hide_left=hide)
     fig.legend(handles, ["刺激速度", "目標重心変位（5試行平均）", "各試行（5試行）"], loc="upper center",
                ncols=3, frameon=False, bbox_to_anchor=(.5, .985))
     for ext in ("png", "svg"):

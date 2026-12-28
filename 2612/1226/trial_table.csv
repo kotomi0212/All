@@ -1,0 +1,16 @@
+﻿被験者,刺激条件,映像条件,計測日,試行数,試行番号,刺激時間_s
+seguchi,ap_single_sine_20cm_s_0.1hz_10cycles,dot_room,20261215,3,026-028,100.0
+seguchi,ap_single_sine_20cm_s_0.1hz_15cycles,dot_room,20261219,1,029-029,150.0
+seguchi,ap_single_sine_20cm_s_0.2hz_15cycles,dot_room,20261219,8,030-037,75.0
+kai,ap_single_sine_20cm_s_0.2hz_15cycles,dot_room,20261220,5,001-005,75.0
+kai,ap_single_sine_20cm_s_0.4hz_15cycles,dot_room,20261220,5,006-010,37.5
+mura,ap_single_sine_20cm_s_0.2hz_15cycles,dot_room,20261220,5,001-005,75.0
+mura,ap_single_sine_20cm_s_0.4hz_15cycles,dot_room,20261220,5,006-010,37.5
+otsubo,ap_0.2_0.4hz_sweep_20cm_s_5cycles_up,dot_room,20261220,5,016-020,40.8
+otsubo,ap_single_sine_20cm_s_0.2hz_15cycles,dot_room,20261220,5,010-014,75.0
+otsubo,ap_single_sine_20cm_s_0.4hz_15cycles,dot_room,20261220,5,011-015,37.5
+suzuki_ta,ap_0.1_0.5hz_sweep_20cm_s_5cycles_up,dot_room,20261221,10,001-010,129.9
+kai,ap_0.2_0.4hz_sweep_20cm_s_5cycles_up,dot_room,20261222,5,006-010,40.8
+mori,ap_0.1_0.5hz_sweep_20cm_s_5cycles_up,dot_room,20261222,10,001-010,129.9
+otsubo,ap_0.1_0.5hz_sweep_20cm_s_5cycles_up,dot_room,20261222,8,011-018,129.9
+seguchi,ap_0.1_0.5hz_sweep_20cm_s_5cycles_up,dot_room,20261222,8,101-108,129.9
