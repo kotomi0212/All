@@ -1,0 +1,314 @@
+{
+  "trial_id": "34b4c17c-e898-4e23-adb3-ecfc18bf098e",
+  "termination": "pc-stop",
+  "quest_frames": 969,
+  "quest_clock": {
+    "quest_origin_s": 15.499154385964271,
+    "pc_origin_s": 278829.96251680696,
+    "slope": 0.9999519150811854,
+    "drift_ppm": -48.084918814583766,
+    "probe_span_s": 28.000400000000372,
+    "probes": 117,
+    "selected": 57,
+    "rtt_min_s": 0.002164699963294936,
+    "rtt_median_s": 0.003758300030604289,
+    "rtt_p95_s": 0.013722099991702838,
+    "residual_rms_s": 0.02171332250598319,
+    "selected_residual_rms_s": 0.00018192396881601728,
+    "selected_residual_p95_abs_s": 0.00034351219655945895,
+    "uncertainty_note": "RTT/2 is an asymmetry allowance, not measured absolute accuracy. Optical and sensor latency excluded.",
+    "asymmetry_allowance_max_s": 0.2558432500073682,
+    "extrapolation_warning": "Do not extrapolate outside probe range without additional validation",
+    "quest_range_s": [
+      1.1360999999996273,
+      29.96024999999907
+    ]
+  },
+  "pc_time_basis": "Windows QPC / Python perf_counter seconds",
+  "scene": {
+    "roomHeightM": 3,
+    "roomSizeM": 6,
+    "frontWallDistanceM": 3,
+    "gridSpacingM": 0.5,
+    "gridLineWidthM": 0.005859375,
+    "dotRoom": {
+      "widthM": 6,
+      "heightM": 3,
+      "depthM": 7,
+      "frontWallDistanceM": 1,
+      "pointsPerSquareM": 400,
+      "pointDiameterM": 0.007,
+      "seed": 28719,
+      "apertureDiameterDeg": 20,
+      "pointColor": "#d3e6ef",
+      "frontColor": "#0e1522",
+      "sideColor": "#172233",
+      "backColor": "#0b111c",
+      "ceilingColor": "#1c2739",
+      "floorColor": "#121a28"
+    },
+    "corridor": {
+      "widthM": 4,
+      "heightM": 3,
+      "tileLengthM": 120,
+      "fadeStartM": 8,
+      "fadeEndM": 20,
+      "pairsPerSurface": 1400,
+      "pointDiameterM": 0.025,
+      "seed": 28719,
+      "pointColor": "#d3e6ef",
+      "backgroundColor": "#0e1522"
+    },
+    "whiteWall": {
+      "depthM": 6,
+      "ceilingColor": "#e8e9eb",
+      "floorColor": "#c6c5c2",
+      "sideColor": "#f5f5f5",
+      "widthM": 6,
+      "heightM": 3,
+      "frontWallDistanceM": 1,
+      "dotDiameterM": 0.02,
+      "defaultEyeHeightM": 1.5,
+      "wallColor": "#ffffff",
+      "dotColor": "#ff0000",
+      "backgroundColor": "#808080",
+      "lock": "world_locked"
+    },
+    "environment": "white_wall"
+  },
+  "processing": "Acquisition CSV export only; no filters, COM or FRF",
+  "events_file": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261228-130035-5a40e4\\events.jsonl",
+  "combalance_samples": 0,
+  "timing_validation": "Quest clock mapped to PC. Force samples retain PC receipt times; acquisition latency not independently calibrated.",
+  "pc_commands": [
+    {
+      "kind": "command_start",
+      "pc_monotonic_s": 278823.6381736,
+      "pc_epoch_s": 1798430461.1808298,
+      "trial_id": "34b4c17c-e898-4e23-adb3-ecfc18bf098e",
+      "scheduled_pc_s": 278833.6381698,
+      "initiator": "operator",
+      "start_delay_s": 10.0,
+      "stimulus": {
+        "schema": 4,
+        "waveform": "pilot_acceleration_multicosine",
+        "condition": "white_world_locked",
+        "duration_s": 100,
+        "ramp_s": 5,
+        "analysis_interval_s": [
+          0,
+          100
+        ],
+        "frequencies_hz": [
+          0.2
+        ],
+        "phases_rad": [
+          0.0
+        ],
+        "acceleration_component_m_s2": 0.0,
+        "amplitude_multiple": 0,
+        "reference_component_m_s2": 0.01666464946520325,
+        "fixation": null,
+        "engineering_limits": {
+          "displacement_m": 0.3,
+          "velocity_m_s": 0.1,
+          "acceleration_m_s2": 0.2
+        },
+        "normalization": "None: exact requested per-component acceleration",
+        "sign_convention": "AP positive is world -Z; translate whole room, never camera",
+        "caution": "Engineering limits are not validated human safety limits; no sensor or photon delay calibration",
+        "maxima": {
+          "displacement_m": {
+            "value": 0.0,
+            "time_s": 0.0
+          },
+          "velocity_m_s": {
+            "value": 0.0,
+            "time_s": 0.0
+          },
+          "acceleration_m_s2": {
+            "value": 0.0,
+            "time_s": 0.0
+          }
+        },
+        "limit_violations": [],
+        "enabled": true,
+        "post_recording_s": 10,
+        "eye_height_m": null,
+        "eye_height_q_s": null,
+        "scene": {
+          "roomHeightM": 3,
+          "roomSizeM": 6,
+          "frontWallDistanceM": 3,
+          "gridSpacingM": 0.5,
+          "gridLineWidthM": 0.005859375,
+          "dotRoom": {
+            "widthM": 6,
+            "heightM": 3,
+            "depthM": 7,
+            "frontWallDistanceM": 1,
+            "pointsPerSquareM": 400,
+            "pointDiameterM": 0.007,
+            "seed": 28719,
+            "apertureDiameterDeg": 20,
+            "pointColor": "#d3e6ef",
+            "frontColor": "#0e1522",
+            "sideColor": "#172233",
+            "backColor": "#0b111c",
+            "ceilingColor": "#1c2739",
+            "floorColor": "#121a28"
+          },
+          "corridor": {
+            "widthM": 4,
+            "heightM": 3,
+            "tileLengthM": 120,
+            "fadeStartM": 8,
+            "fadeEndM": 20,
+            "pairsPerSurface": 1400,
+            "pointDiameterM": 0.025,
+            "seed": 28719,
+            "pointColor": "#d3e6ef",
+            "backgroundColor": "#0e1522"
+          },
+          "whiteWall": {
+            "depthM": 6,
+            "ceilingColor": "#e8e9eb",
+            "floorColor": "#c6c5c2",
+            "sideColor": "#f5f5f5",
+            "widthM": 6,
+            "heightM": 3,
+            "frontWallDistanceM": 1,
+            "dotDiameterM": 0.02,
+            "defaultEyeHeightM": 1.5,
+            "wallColor": "#ffffff",
+            "dotColor": "#ff0000",
+            "backgroundColor": "#808080",
+            "lock": "world_locked"
+          },
+          "environment": "white_wall"
+        },
+        "red_x_cm": 0,
+        "red_y_cm": 0
+      },
+      "participant": null
+    },
+    {
+      "kind": "command_stop",
+      "pc_monotonic_s": 278844.3991208,
+      "pc_epoch_s": 1798430481.941778,
+      "trial_id": "34b4c17c-e898-4e23-adb3-ecfc18bf098e"
+    }
+  ],
+  "stimulus": {
+    "schema": 4,
+    "waveform": "pilot_acceleration_multicosine",
+    "condition": "white_world_locked",
+    "duration_s": 100,
+    "ramp_s": 5,
+    "analysis_interval_s": [
+      0,
+      100
+    ],
+    "frequencies_hz": [
+      0.2
+    ],
+    "phases_rad": [
+      0.0
+    ],
+    "acceleration_component_m_s2": 0.0,
+    "amplitude_multiple": 0,
+    "reference_component_m_s2": 0.01666464946520325,
+    "fixation": null,
+    "engineering_limits": {
+      "displacement_m": 0.3,
+      "velocity_m_s": 0.1,
+      "acceleration_m_s2": 0.2
+    },
+    "normalization": "None: exact requested per-component acceleration",
+    "sign_convention": "AP positive is world -Z; translate whole room, never camera",
+    "caution": "Engineering limits are not validated human safety limits; no sensor or photon delay calibration",
+    "maxima": {
+      "displacement_m": {
+        "value": 0.0,
+        "time_s": 0.0
+      },
+      "velocity_m_s": {
+        "value": 0.0,
+        "time_s": 0.0
+      },
+      "acceleration_m_s2": {
+        "value": 0.0,
+        "time_s": 0.0
+      }
+    },
+    "limit_violations": [],
+    "enabled": true,
+    "post_recording_s": 10,
+    "eye_height_m": 1.0134342908859253,
+    "eye_height_q_s": 19.17989999999851,
+    "scene": {
+      "roomHeightM": 3,
+      "roomSizeM": 6,
+      "frontWallDistanceM": 3,
+      "gridSpacingM": 0.5,
+      "gridLineWidthM": 0.005859375,
+      "dotRoom": {
+        "widthM": 6,
+        "heightM": 3,
+        "depthM": 7,
+        "frontWallDistanceM": 1,
+        "pointsPerSquareM": 400,
+        "pointDiameterM": 0.007,
+        "seed": 28719,
+        "apertureDiameterDeg": 20,
+        "pointColor": "#d3e6ef",
+        "frontColor": "#0e1522",
+        "sideColor": "#172233",
+        "backColor": "#0b111c",
+        "ceilingColor": "#1c2739",
+        "floorColor": "#121a28"
+      },
+      "corridor": {
+        "widthM": 4,
+        "heightM": 3,
+        "tileLengthM": 120,
+        "fadeStartM": 8,
+        "fadeEndM": 20,
+        "pairsPerSurface": 1400,
+        "pointDiameterM": 0.025,
+        "seed": 28719,
+        "pointColor": "#d3e6ef",
+        "backgroundColor": "#0e1522"
+      },
+      "whiteWall": {
+        "depthM": 6,
+        "ceilingColor": "#e8e9eb",
+        "floorColor": "#c6c5c2",
+        "sideColor": "#f5f5f5",
+        "widthM": 6,
+        "heightM": 3,
+        "frontWallDistanceM": 1,
+        "dotDiameterM": 0.02,
+        "defaultEyeHeightM": 1.5,
+        "wallColor": "#ffffff",
+        "dotColor": "#ff0000",
+        "backgroundColor": "#808080",
+        "lock": "world_locked"
+      },
+      "environment": "white_wall"
+    },
+    "red_x_cm": 0,
+    "red_y_cm": 0
+  },
+  "participant": null,
+  "external_imu_quality": {
+    "status": "not_recorded",
+    "samples": 0,
+    "warning": "頭部IMUデータなし"
+  },
+  "weight_estimate": {
+    "body_mass_kg": null,
+    "status": "no_prestimulus_data",
+    "method": "abs(median(prestimulus sensor_Fz_N))/9.80665; provisional, includes worn equipment"
+  }
+}
