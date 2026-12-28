@@ -1,4 +1,4 @@
-"""ito 100秒計測のCOP前後方向の時系列とFFT(111:パススルー, 109:head-locked, 110:world-locked)"""
+"""ito 100秒計測のCOP前後方向の時系列とFFT(111:静止立位, 109:head-locked, 110:world-locked)"""
 import glob
 import numpy as np, pandas as pd
 import matplotlib
@@ -10,7 +10,7 @@ plt.rcParams["font.family"] = ["Yu Gothic", "Meiryo", "MS Gothic"]
 OUT = Path(__file__).parent
 SAVED = Path(__file__).resolve().parents[2] / "research_sync/recordings/saved"
 FS = 100.0
-CASES = [("111", "force_only_111", "パススルー", "#555555"),
+CASES = [("111", "force_only_111", "静止立位", "#555555"),
          ("109", "white_head_locked_109", "白壁 head-locked", "#d9650b"),
          ("110", "white_world_locked_110", "白壁 world-locked", "#1f5fa8")]
 
