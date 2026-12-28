@@ -23998,3 +23998,8 @@
 {"kind": "imu_signal_status", "pc_monotonic_s": 282405.9054116, "pc_epoch_s": 1798434043.4444609, "trial_id": "ec207f87-dd27-4791-aa48-b75fb2347ce3", "status": "receiving"}
 {"kind": "command_start", "pc_monotonic_s": 282405.9055283, "pc_epoch_s": 1798434043.4445765, "trial_id": "ec207f87-dd27-4791-aa48-b75fb2347ce3", "scheduled_pc_s": 282408.905519, "initiator": "operator", "start_delay_s": 3.0, "stimulus": {"condition": "force_only", "duration_s": 100, "post_recording_s": 0, "scene": {"environment": "none"}, "timing_source": "pc"}, "participant": {"subject": "ito", "height_cm": 170.0, "trial_number": 111}}
 {"kind": "vendor_capture_stopped", "pc_monotonic_s": 282510.4392612, "pc_epoch_s": 1798434147.975311, "directory": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261228-134222-59601b\\trials\\ec207f87-dd27-4791-aa48-b75fb2347ce3\\combalance_raw"}
+{"kind": "csv_saved", "pc_monotonic_s": 282513.5368524, "pc_epoch_s": 1798434151.072814, "trial_id": "ec207f87-dd27-4791-aa48-b75fb2347ce3", "directory": "C:\\Users\\atvma\\gitseguchi\\All\\research_sync\\recordings\\session-20261228-134222-59601b\\trials\\ec207f87-dd27-4791-aa48-b75fb2347ce3", "quest_frames": 0, "combalance_samples": 10316}
+{"kind": "connected", "pc_monotonic_s": 282921.5892371, "pc_epoch_s": 1798434559.1134865, "role": "operator"}
+{"kind": "command_stop", "pc_monotonic_s": 282921.5913314, "pc_epoch_s": 1798434559.1155825, "trial_id": null}
+{"kind": "disconnected", "pc_monotonic_s": 282921.5958578, "pc_epoch_s": 1798434559.1201081, "role": "operator"}
+{"kind": "disconnected", "pc_monotonic_s": 282921.5966709, "pc_epoch_s": 1798434559.1209197, "role": "operator"}
