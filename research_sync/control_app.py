@@ -16,6 +16,7 @@ import urllib.request
 from uuid import uuid4
 from websockets.asyncio.client import connect
 
+from . import SERVICE_VERSION, PC_TIMED_SCENES
 from .trial_stimuli import WHITE_TRIALS
 
 ROOT=Path(__file__).resolve().parent
@@ -31,7 +32,6 @@ ENVIRONMENTS={
     '電車の車窓（景色の自動スクロールなし）':'train',
     '点群の無限廊下':'corridor',
 }
-SERVICE_VERSION='pc-acquisition-v17'
 
 class ControlApp:
     def __init__(self,root):
@@ -105,9 +105,10 @@ class ControlApp:
             button.pack(side='left',padx=8)
             return button
         self.vr_box=mode_button('vr','VR映像＋床反力')
-        self.static_box=mode_button('static','静止立位＋VR（100秒・床反力）')
-        self.force_box=mode_button('force','床反力のみ（100秒・Quest不要）')
-        self.preview_box=mode_button('preview','VR映像のみ（床反力なし）')
+        self.static_box=mode_button('static','静止立位＋VR（100秒）')
+        self.passthrough_box=mode_button('passthrough','パススルー＋床反力（100秒）')
+        self.force_box=mode_button('force_only','床反力のみ（100秒）')
+        self.preview_box=mode_button('preview','VR映像のみ')
         self.mirror=None
         ttk.Button(header,text='Quest画面を開く',command=self.open_mirror).pack(side='right')
         row=ttk.Frame(frame);row.pack(fill='x',pady=8)
@@ -219,14 +220,14 @@ class ControlApp:
             await asyncio.to_thread(subprocess.run,[str(compiler),'/nologo','/target:exe','/reference:System.Web.Extensions.dll','/out:'+str(helper),str(source)],check=True,capture_output=True,creationflags=HIDDEN)
 
     def set_modes_enabled(self,enabled):
-        for button in (self.preview_box,self.static_box,self.vr_box,self.force_box):
+        for button in (self.preview_box,self.static_box,self.vr_box,self.force_box,self.passthrough_box):
             button['state']='normal' if enabled else 'disabled'
 
     def toggle_preview(self):
         if self.mode.get() in ('vr','preview'):self.select_scene()
         else:
             self.condition_box['state']='disabled'
-            self.environment_box['state']='disabled' if self.mode.get()=='force' else 'readonly'
+            self.environment_box['state']='disabled' if self.mode.get() in PC_TIMED_SCENES else 'readonly'
         if self.mode.get() in ('vr','preview'):self.condition_box['state']='readonly'
         target=self.mode.get()=='preview'
         self.preview_requested.set(target)
@@ -246,7 +247,7 @@ class ControlApp:
         if self.connecting or self.closing:return
         self.connecting=True;self.connect_button['state']='disabled';self.phase.set('USBと計測サーバーを準備しています…')
         self.set_modes_enabled(False)
-        self.submit(self.prepare_async(Path(self.save_root.get()),self.preview_requested.get(),self.mode.get()=='force'))
+        self.submit(self.prepare_async(Path(self.save_root.get()),self.preview_requested.get(),self.mode.get() in PC_TIMED_SCENES))
     async def prepare_async(self,save_root,preview,force_only=False):
         try:
             def usb():
@@ -315,8 +316,8 @@ class ControlApp:
             if not 3<=delay<=30:raise ValueError('待ち時間は3～30秒にしてください')
             request=dict(type='start',preview=self.preview_mode,start_delay_s=delay,condition=self.conditions[self.condition.get()],
                          environment=ENVIRONMENTS[self.environment.get()])
-            if self.mode.get()=='force':
-                request.update(condition='force_only',environment='none')
+            if self.mode.get() in PC_TIMED_SCENES:
+                request.update(condition=self.mode.get(),environment=PC_TIMED_SCENES[self.mode.get()])
             elif self.mode.get()=='static':
                 request.update(condition='static_vr')
             if not self.preview_mode:
@@ -333,12 +334,16 @@ class ControlApp:
         if not self.switching:
             if preview:self.mode.set('preview')
             elif self.mode.get()=='preview':self.mode.set('vr')
-        force=self.mode.get()=='force'
+        force=self.mode.get() in PC_TIMED_SCENES
         locked=self.switching or self.connecting or self.closing or s['busy'] or self.review_busy
         self.set_modes_enabled(not locked and not s.get('height_pending'))
         static=self.mode.get()=='static'
         self.cards['quest'].set('接続済み' if s['quest_connected'] else '未接続')
         self.cards['vr'].set('表示の更新待ち' if s['quest_connected'] and not s['quest_software_current'] else '描画中' if s['quest_rendering'] and s['quest_xr'] else '装着・VR待ち')
+        passthrough=self.mode.get()=='passthrough'
+        if force:
+            self.cards['quest'].set('PC接続不要')
+            self.cards['vr'].set('本体で切替' if passthrough else '使用しません')
         force_text=s['combalance_state'] if s['vendor_available'] is not False else 'USB未接続'
         self.cards['force'].set(force_text)
         imu_status=s.get('imu_status','unchecked')
@@ -354,9 +359,15 @@ class ControlApp:
                           running=f'映像再生中 {s["elapsed_s"]:.1f} / {s["duration_s"]:g}秒')
         if phase=='running' and s['elapsed_s']>=s['duration_s']:
             labels['running']=f'刺激終了・記録中 {s["elapsed_s"]-s["duration_s"]:.1f} / 10秒'
-        if phase=='countdown' and s.get('condition')=='force_only':
+        if phase=='countdown' and s.get('condition') in PC_TIMED_SCENES:
             text=f'約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒後に床反力計測を開始します（100秒）'
-        elif phase=='countdown':text=f'約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒後に開始します。Questを装着して正面を向いてください。'
+        elif phase=='countdown':
+            guide=('QuestブラウザのVRボタンを押してください。' if not s['quest_xr'] else
+                   'Questを装着し、VR画面に戻ってください。' if not s['quest_rendering'] or not s.get('quest_visible',True) else
+                   '正面を向いてください。')
+            text=f'開始まで約{max(0,s["scheduled_pc_s"]-time.perf_counter()):.0f}秒。{guide}'
+        elif phase=='stopped' and s.get('last_error') and not s['elapsed_s']:
+            text='開始できませんでした。'+s['last_error']
         else:text=labels.get(phase,phase)
         self.phase.set(text);self.progress['maximum']=s['duration_s'];self.progress['value']=min(s['duration_s'],s['elapsed_s']);self.trial.set('試行: '+(s['trial_id'] or '—'))
         enabled=self.connected and not locked and (force or (s['quest_connected'] and s['quest_software_current'])) and not s['busy'] and s['phase']!='error' and s['vendor_available'] is not False
@@ -386,7 +397,7 @@ class ControlApp:
         self.environment_box['state']='disabled' if force or s['busy'] or (not static and self.conditions[self.condition.get()] in WHITE_TRIALS.values()) else 'readonly'
         self.folder_button['state']='disabled' if self.connected else 'normal'
         self.connect_button['state']='disabled' if locked else 'normal'
-        self.start_button.configure(text='映像再生を予約' if preview else '床反力100秒を予約' if force else '静止立位100秒を予約' if static else 'VR＋床反力を予約',
+        self.start_button.configure(text='映像再生を予約' if preview else 'パススルー100秒を予約' if passthrough else '床反力100秒を予約' if force else '静止立位100秒を予約' if static else 'VR＋床反力を予約',
             state='normal' if enabled and not pending and not self.review_busy else 'disabled')
         self.stop_button['state']='normal' if self.connected else 'disabled'
         if s.get('imu_checking'):self.message.set('頭部IMUを手で少し動かし、信号が変化するか確認します。')
@@ -394,6 +405,7 @@ class ControlApp:
         elif s.get('imu_live') and phase=='running' and imu_status=='no_data':self.message.set('ComBalanceの受信が途切れています。床反力と頭部IMUのデータを確認してください。')
         elif s.get('imu_live') and phase=='running' and imu_status!='receiving':self.message.set('頭部IMUの信号を確認できません。床反力の記録は継続しています。')
         elif s.get('imu_warning'):self.message.set(s['imu_warning'])
+        elif passthrough:self.message.set('Quest本体でパススルーに切り替え、実際の部屋が見えることを確認してください。映像は録画しません。')
         elif force:self.message.set('Quest不要。開始前の待ち時間を除いた100秒分を別CSVにも保存します。')
         elif not s['quest_connected']:self.message.set('Questを接続し「USB接続を再確認」を押してください。')
         elif s['quest_connected'] and not s['quest_software_current']:self.message.set('Questで http://localhost:8443 を一度再読み込みしてください。PC操作用の表示に更新されます。')
@@ -448,6 +460,7 @@ class ControlApp:
                     self.mode.set('preview' if self.preview_mode else 'vr')
                     messagebox.showerror('切替できません',value,parent=self.root)
                 if self.connection_task is None:
+                    self.phase.set('準備できませんでした。'+value)
                     self.set_modes_enabled(True)
             elif kind=='named_saved':
                 self.review_busy=False;self.named_directory=value['directory'];self.trial_number.set(str(value['next_trial_number']))

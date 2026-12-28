@@ -68,7 +68,12 @@ function checkReservation(activate){
   const offset=model(),q=now(),late=offset===null?q-reservation.fallbackExpiry:q+offset-reservation.scheduled_pc_s;
   if(late>.15||(late>=0&&!ready())){
     const id=reservation.trial_id;reservation=null;pendingStart=false;
-    send({type:'blocked',trial_id:id,message:'予約時刻にQuestのVR描画・時計同期が未準備です。装着して再予約してください。'});ui(true);return;
+    const reason = !immersed() ? 'VRモードに入っていません。QuestブラウザのVRボタンを押してください。'
+      : !visible() ? 'VR画面が非表示です。Questを装着して計測画面に戻ってください。'
+      : lastFrame===null || q-lastFrame>=.25 ? 'VR描画が停止しています。Questのページを再読み込みし、VRに入り直してください。'
+      : offset===null || q-lastPong>=2 ? '時計同期が未完了です。VRに入って数秒待ってください。'
+      : returning ? '映像を初期位置に戻しています。' : '開始時刻を過ぎました。';
+    send({type:'blocked',trial_id:id,message:reason+' 準備後に再予約してください。'});ui(true);return;
   }
   if(activate&&late>=0&&ready()){
     if(['dot_room','white_wall'].includes(config.scene?.environment)){

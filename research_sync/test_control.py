@@ -10,7 +10,7 @@ from queue import Queue
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 import numpy as np
-from .control_app import ControlApp
+from .control_app import ControlApp, SERVICE_VERSION
 from .recording import export_recording
 
 class ControlTests(unittest.TestCase):
@@ -92,6 +92,10 @@ class ControlTests(unittest.TestCase):
             app.force_box.invoke()
             app.show_status(dict(s,quest_connected=False))
             self.assertEqual(str(app.start_button['state']),'normal')
+            app.passthrough_box.invoke()
+            app.show_status(dict(s,quest_connected=False))
+            self.assertEqual(str(app.start_button['state']),'normal')
+            self.assertIn('パススルー',app.start_button['text'])
             app.vr_box.invoke()
             s.update(vendor_enabled=False,vendor_available=None,quest_software_current=True)
             app.preview_mode=True;app.show_status(s)
@@ -112,7 +116,7 @@ class ControlTests(unittest.TestCase):
         app=ControlApp.__new__(ControlApp)
         app.connecting=True;app.connection_task=None;app.events=Queue()
         app.connection_loop=AsyncMock()
-        app.api=Mock(side_effect=[ConnectionError(),dict(status=dict(service_version='pc-acquisition-v17',vendor_enabled=False))])
+        app.api=Mock(side_effect=[ConnectionError(),dict(status=dict(service_version=SERVICE_VERSION,vendor_enabled=False))])
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp);adb=root/'adb.exe';adb.touch()
             with patch('research_sync.control_app.ROOT',root), patch('research_sync.control_app.ADB',adb), \

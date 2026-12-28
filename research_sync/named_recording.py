@@ -10,7 +10,7 @@ import tempfile
 from .band_sweeps import FILENAMES as BAND_FILENAMES
 from .experiment_stimuli import FILENAMES as EXPERIMENT_FILENAMES
 
-STIMULI={'static_vr':'100s_static_vr','force_only':'100s_force_only','multicosine':'90s_multicosine','none':'30s_no_fixation','dot':'30s_red_dot','spinner':'30s_loading'}
+STIMULI={'passthrough':'100s_passthrough','static_vr':'100s_static_vr','force_only':'100s_force_only','multicosine':'90s_multicosine','none':'30s_no_fixation','dot':'30s_red_dot','spinner':'30s_loading'}
 STIMULI.update({'study_sweep90':'90s_sweep_centered','study_multicosine10':'100s_multicosine10'})
 STIMULI['study_sweep300'] = '300s_ap_log_downsweep'
 STIMULI.update(white_world_locked='100s_white_world_locked', white_head_locked='100s_white_head_locked')

@@ -45,6 +45,8 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         self.assertIn(b'window.DotRoomScene',response.read())
                     async with connect(f'ws://127.0.0.1:{ws}') as operator:
                         await operator.send(json.dumps(dict(role='operator',token='test',subscribe_status=True)));await receive(operator,'config')
+                        from .control_app import ControlApp
+                        ControlApp.check_server(await receive(operator,'system_status'),True)
                         # Fixed-point trials must not start before an explicit height capture.
                         await operator.send(json.dumps(dict(type='start',condition='dot',start_delay_s=3)))
                         self.assertIn('目線高さ', (await receive(operator,'error'))['message'])

@@ -52,6 +52,10 @@ pc.deliver({type:'start',trial_id:'pc-donning',scheduled_pc_s:pc.clock+110,pc_se
 pc.advance(2);pc.scene.renderer.xr.isPresenting=true;pc.ctx.document.hidden=false;pc.docEvents.visibilitychange();
 pc.sync();drive(pc,61);assert(pc.messages.some(m=>m.type==='frame'&&m.trial_id==='pc-donning'));
 assert.equal(pc.elements['#scene-front'].attributes.material[1],'12 6');assert.equal(pc.elements['#scene-floor'].attributes.material[1],'12 12');
+const flat=harness();flat.open();flat.sync();flat.scene.renderer.xr.isPresenting=false;
+flat.deliver({type:'start',trial_id:'flat',scheduled_pc_s:flat.clock+103});
+flat.advance(4);flat.intervals[0]();
+assert(flat.messages.some(m=>m.type==='blocked' && m.message.includes('VRボタン')));
 const late=harness();late.open();late.sync();late.deliver({type:'start',trial_id:'late',scheduled_pc_s:late.clock+103});late.advance(5);late.intervals[0]();
 assert(late.messages.some(m=>m.type==='blocked'&&m.trial_id==='late'));assert(!late.messages.some(m=>m.type==='frame'));
 console.log('PASS: PC reservation survives headset donning, starts on time, rejects expired reservation; 50 cm grid verified');

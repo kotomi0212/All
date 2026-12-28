@@ -13,6 +13,7 @@ import threading
 import time
 import uuid
 from pathlib import Path
+from . import SERVICE_VERSION, PC_TIMED_SCENES
 from .event_log import EventLog
 from .trial_stimuli import WHITE_TRIALS
 from .acquisition import VendorCapture
@@ -57,7 +58,7 @@ async def run(args):
     def record(kind,**data):
         log.write(json.dumps(dict(kind=kind,pc_monotonic_s=time.perf_counter(),pc_epoch_s=time.time(),**data),ensure_ascii=False)+'\n')
     def snapshot():
-        return dict(type='system_status',service_version='pc-acquisition-v16',**state,
+        return dict(type='system_status',service_version=SERVICE_VERSION,**state,
             pc_now_s=time.perf_counter(),quest_connected='quest' in list(peers.values()),
             vendor_enabled=bool(args.vendor_directory),scene=config['scene'],
             busy=trial is not None or capture is not None or bool(finishing) or state['imu_checking'])
@@ -191,7 +192,12 @@ async def run(args):
             await broadcast(dict(type='stop',trial_id=identifier))
             await finish(identifier,'acquisition-ended-unexpectedly')
     async def prepare(identifier,initiator,delay,force_only=False):
-        stimulus=dict(condition='force_only',duration_s=100,post_recording_s=0,scene=dict(environment='none')) if force_only else config
+        stimulus=config
+        if force_only:
+            stimulus=dict(condition=state['condition'],duration_s=100,post_recording_s=0,
+                          scene=dict(environment=state['environment']),timing_source='pc')
+            if state['condition']=='passthrough':
+                stimulus['passthrough_verification']='manual_unverified'
         current=None
         try:
             if trial!=identifier:return
@@ -243,7 +249,7 @@ async def run(args):
             await ws.send(json.dumps(dict(type='config',stimulus=config,start_delay_s=args.start_delay,vendor_enabled=bool(args.vendor_directory))))
             async for raw in ws:
                 p2=time.perf_counter();msg=json.loads(raw);kind=msg.get('type')
-                if role=='quest' and trial and state.get('condition')=='force_only' and kind!='ping':continue
+                if role=='quest' and trial and state.get('condition') in PC_TIMED_SCENES and kind!='ping':continue
                 if kind=='ping' and role=='quest':
                     state.update(quest_last_seen_s=p2,quest_xr=bool(msg.get('xr_presenting')),quest_visible=bool(msg.get('visible')),quest_rendering=bool(msg.get('rendering')))
                     await ws.send(json.dumps(dict(type='pong',q1=msg['q1'],p2=p2,p3=time.perf_counter())))
@@ -320,9 +326,9 @@ async def run(args):
                     delay=float(msg.get('start_delay_s',args.start_delay))
                     if not 3<=delay<=30:await ws.send(json.dumps(dict(type='error',message='開始待ち時間は3～30秒です')));continue
                     condition=msg.get('condition','multicosine')
-                    if condition in ('force_only','static_vr') and (role!='operator' or not args.vendor_directory):
+                    if (condition in PC_TIMED_SCENES or condition=='static_vr') and (role!='operator' or not args.vendor_directory):
                         await ws.send(json.dumps(dict(type='error',message='床反力計測モードで準備してください')));continue
-                    if condition=='force_only':
+                    if condition in PC_TIMED_SCENES:
                         if snapshot()['busy'] or state['height_pending']:
                             await ws.send(json.dumps(dict(type='error',message='前の操作の完了を待ってください')));continue
                         from .named_recording import participant_info
@@ -330,7 +336,7 @@ async def run(args):
                         except (ValueError,KeyError,TypeError) as error:
                             await ws.send(json.dumps(dict(type='error',message=str(error))));continue
                         trial=str(uuid.uuid4())
-                        state.update(trial_id=trial,condition=condition,environment='none',duration_s=100,participant=participant,
+                        state.update(trial_id=trial,condition=condition,environment=PC_TIMED_SCENES[condition],duration_s=100,participant=participant,
                                      elapsed_s=0.,scheduled_pc_s=None,last_error=None,imu_warning=None,phase='preparing')
                         launch(prepare(trial,role,delay,force_only=True))
                         continue
@@ -437,7 +443,7 @@ async def run(args):
             if role=='quest':
                 height_request=None
                 state.update(eye_height_m=None,eye_height_q_s=None,height_pending=False,quest_xr=False,quest_rendering=False,quest_visible=False,quest_software_current=False)
-                if trial and state.get('condition')!='force_only':
+                if trial and state.get('condition') not in PC_TIMED_SCENES:
                     identifier=trial;await broadcast(dict(type='stop',trial_id=identifier));await finish(identifier,'quest-disconnect')
     async def publish():
         while not stop_event.is_set():

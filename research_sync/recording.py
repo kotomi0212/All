@@ -5,6 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 import numpy as np
+from . import PC_TIMED_SCENES
 from .event_log import read_events
 from .clocks import fit_clock,to_pc
 from .raw_decode import decode_payload,force_engineering
@@ -81,8 +82,8 @@ def export_recording(events,trial_id,output,raw_directory=None,reason='unknown')
                 summary['combalance_samples']=index
             summary['capture_end']=next((b for b in reversed(blocks) if b['kind']=='capture_stop'),None)
             summary['force_coordinates']='Native manufacturer sensor axes, before AP remapping. Device coefficients applied; no software filter.'
-    if stimulus.get('condition') in ('static_vr','force_only'):
-        if stimulus['condition']=='force_only':
+    if stimulus.get('condition') in ('static_vr',*PC_TIMED_SCENES):
+        if stimulus['condition'] in PC_TIMED_SCENES:
             summary['timing_validation']='PC scheduled start. Force sample times estimated from receipt timestamps; acquisition latency uncalibrated.'
         if reason=='complete' and summary['combalance_samples']:
             start=next(c['scheduled_pc_s'] for c in commands if c['kind']=='command_start')
