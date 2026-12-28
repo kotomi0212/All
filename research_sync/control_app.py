@@ -27,6 +27,7 @@ ENVIRONMENTS={
     '従来の格子室':'grid',
     NEAR_GRID_LABEL:'grid_near',
     '点群室（正面1 m・左右各3 m・中央20°）':'dot_room',
+    '白壁＋赤点（正面1 m・直径2 cm・目線高さ）':'white_wall',
     '電車の車窓（景色の自動スクロールなし）':'train',
     '点群の無限廊下':'corridor',
 }

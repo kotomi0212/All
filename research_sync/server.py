@@ -19,7 +19,7 @@ from .recording import export_recording
 from .study_stimuli import LABELS, available_conditions, supported_conditions
 from websockets.asyncio.server import serve
 
-STATIC={'/train-scene.js','/corridor-scene.js','/dot-room-scene.js','/operator.html','/quest.html','/quest.js','/waveform.js','/fixation.js','/fixation_target.js','/operator.js','/grid.svg','/grid-thick.svg','/vendor/aframe.min.js'}
+STATIC={'/train-scene.js','/corridor-scene.js','/dot-room-scene.js','/white-wall-scene.js','/operator.html','/quest.html','/quest.js','/waveform.js','/fixation.js','/fixation_target.js','/operator.js','/grid.svg','/grid-thick.svg','/vendor/aframe.min.js'}
 
 def vendor_present():
     try:
@@ -81,7 +81,7 @@ async def run(args):
                     html=html.replace('<!--STIMULUS_OPTIONS-->',''.join(f'<option value="{escape(key)}" style="color: {"#888" if key == "corridor_roll_10deg_s" else "inherit"}">{escape(label)}</option>' for label,key in available_conditions().items()))
                 bootstrap='<script>history.replaceState(null,"",location.pathname+"#token="+'+json.dumps(token)+');window.controlWsPort='+str(args.ws_port)+';</script>'
                 html=html.replace('<script',bootstrap+'<script',1)
-                for name in ('quest.js','waveform.js','operator.js','fixation.js','fixation_target.js','train-scene.js','corridor-scene.js','dot-room-scene.js'):
+                for name in ('quest.js','waveform.js','operator.js','fixation.js','fixation_target.js','train-scene.js','corridor-scene.js','dot-room-scene.js','white-wall-scene.js'):
                     html=html.replace('src="'+name+'"','src="'+name+'?v='+str((root/name).stat().st_mtime_ns)+'"')
                 body=html.encode('utf-8');self.send_response(200);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Content-Length',str(len(body)));self.end_headers();self.wfile.write(body);return
             if path not in STATIC:self.send_error(404);return
@@ -222,7 +222,7 @@ async def run(args):
             if role=='quest' and 'quest' in peers.values():await ws.close(1008,'one Quest per session');return
             peers[ws]=role
             if hello.get('subscribe_status'):subscribers.add(ws)
-            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v16' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True)
+            if role=='quest':rtts.clear();state.update(sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v16' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True,quest_white_wall=hello.get('white_wall') is True)
             record('connected',role=role)
             await ws.send(json.dumps(dict(type='config',stimulus=config,start_delay_s=args.start_delay,vendor_enabled=bool(args.vendor_directory))))
             async for raw in ws:
@@ -280,7 +280,7 @@ async def run(args):
                     if snapshot()['busy'] or 'quest' not in peers.values():
                         await ws.send(json.dumps(dict(type='error',message='Questの接続と、前の試行の保存完了を確認してください')));continue
                     environment=msg.get('environment','dot_room')
-                    if environment not in ('grid','grid_near','dot_room','train','corridor'):
+                    if environment not in ('grid','grid_near','dot_room','white_wall','train','corridor'):
                         await ws.send(json.dumps(dict(type='error',message='Unknown environment')));continue
                     condition=msg.get('condition','multicosine')
                     if condition not in supported_conditions().values() and condition not in LABELS.values() and condition not in ('multicosine','none','dot','spinner','pilot_five_x1p4',*[f'pilot_{kind}_x{n}' for kind in ('single','five') for n in (1,2,3)]):
@@ -300,6 +300,8 @@ async def run(args):
                     except (ValueError,FileNotFoundError) as error:
                         await ws.send(json.dumps(dict(type='error',message=str(error))));continue
                     scene_config=json.loads((root/'scene.json').read_text(encoding='utf-8'))
+                    if environment=='white_wall' and not state.get('quest_white_wall'):
+                        await ws.send(json.dumps(dict(type='error',message='白壁条件を使用するにはQuest Browserのページを再読み込みしてください')));continue
                     if environment=='dot_room' and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):
                         room=scene_config['dotRoom']
                         if not state.get('quest_dot_room'):
@@ -316,7 +318,7 @@ async def run(args):
                     config=next_config
                     state['participant']=participant
                     config['post_recording_s']=10
-                    if environment=='dot_room' and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):
+                    if environment in ('dot_room','white_wall') and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):
                         state.update(eye_height_m=None,eye_height_q_s=None)
                     config['eye_height_m']=state['eye_height_m'];config['eye_height_q_s']=state['eye_height_q_s']
                     config['scene']=scene_config
@@ -344,7 +346,7 @@ async def run(args):
                     launch(prepare(identifier,role,delay))
                 elif kind=='trial_height' and role=='quest' and trial and msg.get('trial_id')==trial:
                     height=msg.get('height_m');q=msg.get('q_s')
-                    if config['scene']['environment']!='dot_room':continue
+                    if config['scene']['environment'] not in ('dot_room','white_wall'):continue
                     if not all(type(v) in (float,int) and math.isfinite(v) for v in (height,q)) or not .3<height<=3:continue
                     state.update(eye_height_m=height,eye_height_q_s=q)
                     record('trial_height',trial_id=trial,height_m=height,q_s=q)

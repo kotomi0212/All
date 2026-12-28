@@ -31,5 +31,15 @@
     "seed": 28719,
     "pointColor": "#d3e6ef",
     "backgroundColor": "#0e1522"
+  },
+  "whiteWall": {
+    "widthM": 6,
+    "heightM": 3,
+    "frontWallDistanceM": 1,
+    "dotDiameterM": 0.02,
+    "defaultEyeHeightM": 1.5,
+    "wallColor": "#ffffff",
+    "dotColor": "#ff0000",
+    "backgroundColor": "#808080"
   }
 }

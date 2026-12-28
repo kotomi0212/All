@@ -20,6 +20,7 @@ function ready(){return !!config&&ws?.readyState===1&&now()-lastPong<2&&model()!
 function applyScene(s={roomHeightM:3,roomSizeM:6,frontWallDistanceM:3,gridSpacingM:.5}){
   window.TrainScene?.select(s.environment||'grid');
   window.CorridorScene?.select(s.environment,s.corridor);
+  window.WhiteWallScene?.select(s.environment,s.whiteWall,config.eye_height_m);
   window.DotRoomScene?.select(s.environment,s.dotRoom,config.eye_height_m);
   const w=s.roomSizeM,h=s.roomHeightM,d=s.frontWallDistanceM,g=s.gridSpacingM,z=w/2-d;
   const texture=s.gridLineWidthM===.05?'#grid-thick':'#grid-standard';
@@ -70,14 +71,15 @@ function checkReservation(activate){
     send({type:'blocked',trial_id:id,message:'予約時刻にQuestのVR描画・時計同期が未準備です。装着して再予約してください。'});ui(true);return;
   }
   if(activate&&late>=0&&ready()){
-    if(config.scene?.environment==='dot_room'){
+    if(['dot_room','white_wall'].includes(config.scene?.environment)){
       const id=reservation.trial_id;
       try{
         const xr=scene().renderer.xr;
         const pose=xr.getFrame().getViewerPose(xr.getReferenceSpace());
         const height=pose?.transform.position.y;
         if(!Number.isFinite(height)||height<=.3||height>3||pose.emulatedPosition)throw new Error('Invalid XR pose');
-        window.DotRoomScene.setEyeHeight(height+(config.aperture_offset_cm??0)/100,(config.aperture_x_cm??0)/100);
+        if(config.scene.environment==='white_wall')window.WhiteWallScene.setEyeHeight(height);
+        else window.DotRoomScene.setEyeHeight(height+(config.aperture_offset_cm??0)/100,(config.aperture_x_cm??0)/100);
         send({type:'trial_height',trial_id:id,height_m:height,q_s:q});
       }catch(error){
         reservation=null;pendingStart=false;
@@ -97,7 +99,7 @@ function onMessage(event){
   const m=JSON.parse(event.data);
   if(m.type==='config'){
     config=m.stimulus;
-    if(config.scene?.environment==='dot_room'&&!active){
+    if(['dot_room','white_wall'].includes(config.scene?.environment)&&!active){
       document.querySelector('#world').object3D.position.z=0;
       returning=null;
     }
@@ -107,7 +109,7 @@ function onMessage(event){
     const s=config.scene,corridor=s?.environment==='corridor'?s.corridor:null;
     const dotRoom=s?.environment==='dot_room'?s.dotRoom:null;
     send({type:'setup',q_s:now(),reference:'fixed local-floor origin',ap_positive:'world -Z',
-      environment:s?.environment??'grid',wall_distance_m:corridor?null:dotRoom?.frontWallDistanceM??s?.frontWallDistanceM??3,
+      environment:s?.environment??'grid',wall_distance_m:corridor?null:dotRoom?.frontWallDistanceM??(s?.environment==='white_wall'?s.whiteWall.frontWallDistanceM:null)??s?.frontWallDistanceM??3,
       wall_width_m:dotRoom?.widthM??corridor?.widthM??s?.roomSizeM??6,wall_height_m:dotRoom?.heightM??corridor?.heightM??s?.roomHeightM??3,
       grid_spacing_m:corridor||dotRoom?null:s?.gridSpacingM??.5,
       grid_line_width_m:corridor||dotRoom?null:s?.gridLineWidthM??.005859375,
@@ -150,7 +152,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v16',dot_room:!!window.DotRoomScene});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v16',dot_room:!!window.DotRoomScene,white_wall:!!window.WhiteWallScene});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};
