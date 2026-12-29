@@ -17,13 +17,13 @@ class ControlTests(unittest.TestCase):
     def test_pilot_menu_and_dot_room_default(self):
         root=tk.Tk();root.withdraw();app=ControlApp(root)
         try:
-            self.assertEqual(len(app.conditions), 10)
+            self.assertEqual(len(app.conditions), 12)
             self.assertEqual(sum(k.startswith('study_pilot_') for k in app.conditions.values()),8)
             original=app.condition.get()
             for label,key in app.conditions.items():
-                if key.startswith('white_'):
+                if key.startswith(('white_','dots_')):
                     app.condition.set(label);app.select_scene()
-                    self.assertTrue(app.environment.get().startswith('白壁'))
+                    self.assertTrue(app.environment.get().startswith('点群壁' if key.startswith('dots_') else '白壁'))
                     self.assertTrue(app.environment_box.instate(['disabled']))
             app.condition.set(original);app.select_scene()
             self.assertEqual(app.conditions[app.condition.get()], 'study_pilot_ap_single_sine_20cm_s_0.1hz_15cycles')

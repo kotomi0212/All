@@ -3,10 +3,20 @@ import copy
 import json
 from pathlib import Path
 
+# Trials shown in the 'white_wall' environment: 白壁 (white_*) or 点群壁 (dots_*, same room with dot-cloud surfaces and a blank 20° fixation aperture, no red dot).
 WHITE_TRIALS = {
     '白壁＋赤点 ｜ 空間固定（静止100秒）': 'white_world_locked',
     '白壁＋赤点 ｜ 映像固定（頭部追従・100秒）': 'white_head_locked',
+    '点群壁（無点領域を注視） ｜ 空間固定（静止100秒）': 'dots_world_locked',
+    '点群壁（無点領域を注視） ｜ 映像固定（頭部追従・100秒）': 'dots_head_locked',
 }
+
+def wall_scene(scene, condition):
+    """Set lock mode (and dot-cloud surfaces for dots_*) on a freshly loaded scene.json dict."""
+    scene['whiteWall']['lock'] = 'head_locked' if str(condition).endswith('head_locked') else 'world_locked'
+    if str(condition).startswith('dots_'):
+        scene['whiteWall'].update(scene['dotWall'])
+    return scene
 
 def select_stimulus(default,condition):
     if condition in WHITE_TRIALS.values() or condition=='static_vr':

@@ -24,11 +24,13 @@ VENDOR=Path(r'C:\Program Files (x86)\テック技販\コムバランス制御ソ
 ADB=Path(r'C:\Program Files\Meta Quest Developer Hub\resources\bin\adb.exe')
 HIDDEN=getattr(subprocess,'CREATE_NO_WINDOW',0)
 NEAR_GRID_LABEL='格子室（正面壁まで1.5 m・線幅5 cm）'
+DOT_WALL_LABEL='点群壁（正面1.5 m・中央20°無点領域・目線高さ）'
 ENVIRONMENTS={
     '従来の格子室':'grid',
     NEAR_GRID_LABEL:'grid_near',
     '点群室（正面1 m・左右各3 m・中央20°）':'dot_room',
     '白壁＋赤点（正面1.5 m・直径2 cm・目線高さ）':'white_wall',
+    DOT_WALL_LABEL:'white_wall',
     '電車の車窓（景色の自動スクロールなし）':'train',
     '点群の無限廊下':'corridor',
 }
@@ -70,7 +72,7 @@ class ControlApp:
         self.condition_box.pack(anchor='w')
         self.environment=tk.StringVar(value=next(label for label,key in ENVIRONMENTS.items() if key=='dot_room'))
         ttk.Label(frame,text='情景').pack(anchor='w')
-        self.environment_box=ttk.Combobox(frame,textvariable=self.environment,values=list(ENVIRONMENTS),state='readonly',width=56)
+        self.environment_box=ttk.Combobox(frame,textvariable=self.environment,values=[k for k in ENVIRONMENTS if k!=DOT_WALL_LABEL],state='readonly',width=56)
         self.environment_box.pack(anchor='w')
         self.condition_box.bind('<<ComboboxSelected>>',self.select_scene,add='+')
         height_row=ttk.Frame(frame);height_row.pack(fill='x',pady=5)
@@ -152,7 +154,8 @@ class ControlApp:
         locked=self.conditions[self.condition.get()] in WHITE_TRIALS.values()
         if locked:
             if not hasattr(self,'previous_scene'):self.previous_scene=self.environment.get()
-            self.environment.set(next(k for k,v in ENVIRONMENTS.items() if v=='white_wall'))
+            dots=self.conditions[self.condition.get()].startswith('dots_')
+            self.environment.set(DOT_WALL_LABEL if dots else next(k for k,v in ENVIRONMENTS.items() if v=='white_wall'))
         elif hasattr(self,'previous_scene'):
             self.environment.set(self.previous_scene)
             del self.previous_scene
@@ -392,7 +395,7 @@ class ControlApp:
         self.height_button['state']='normal' if not force and not passthrough and not s.get('quest_ar') and self.connected and s['quest_software_current'] and s['quest_connected'] and not s['busy'] and not pending else 'disabled'
         env=ENVIRONMENTS.get(self.environment.get())
         white=env=='white_wall'
-        label='赤点' if white else '円形'
+        label='無点領域' if self.environment.get()==DOT_WALL_LABEL else '赤点' if white else '円形'
         offset=s.get('red_y_cm' if white else 'aperture_offset_cm',0)
         x=s.get('red_x_cm' if white else 'aperture_x_cm',0)
         self.offset_label.set(f'{label}  左右 {x:+d} cm  上下 {offset:+d} cm')

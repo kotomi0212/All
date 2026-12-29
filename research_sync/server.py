@@ -15,7 +15,7 @@ import uuid
 from pathlib import Path
 from . import SERVICE_VERSION, PC_TIMED_SCENES
 from .event_log import EventLog
-from .trial_stimuli import WHITE_TRIALS
+from .trial_stimuli import WHITE_TRIALS,wall_scene
 from .acquisition import VendorCapture
 from .recording import export_recording
 from .study_stimuli import LABELS, available_conditions, supported_conditions
@@ -313,7 +313,7 @@ async def run(args):
                     if env=='white_wall' or (env=='dot_room' and config['scene']['environment']=='white_wall'):
                         scene=json.loads((root/'scene.json').read_text(encoding='utf-8'))
                         scene['environment']=env
-                        scene['whiteWall']['lock']='head_locked' if msg.get('condition')=='white_head_locked' else 'world_locked'
+                        wall_scene(scene,msg.get('condition'))
                         config=dict(default_config,scene=scene,fixation=None,eye_height_m=state['eye_height_m'],
                                     red_x_cm=state['red_x_cm'],red_y_cm=state['red_y_cm'],
                                     aperture_x_cm=state['aperture_x_cm'],aperture_offset_cm=state['aperture_offset_cm'])
@@ -397,9 +397,9 @@ async def run(args):
                         await ws.send(json.dumps(dict(type='error',message=str(error))));continue
                     scene_config=json.loads((root/'scene.json').read_text(encoding='utf-8'))
                     if condition in WHITE_TRIALS.values():
-                        scene_config['whiteWall']['lock']=condition.removeprefix('white_')
+                        wall_scene(scene_config,condition)
                     elif condition=='static_vr' and environment=='white_wall':
-                        scene_config['whiteWall']['lock']='world_locked'
+                        wall_scene(scene_config,condition)
                     if environment=='white_wall' and not state.get('quest_white_wall'):
                         await ws.send(json.dumps(dict(type='error',message='白壁条件を使用するにはQuest Browserのページを再読み込みしてください')));continue
                     if environment=='dot_room' and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):

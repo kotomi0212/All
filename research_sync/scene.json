@@ -45,5 +45,19 @@
     "wallColor": "#ffffff",
     "dotColor": "#ff0000",
     "backgroundColor": "#808080"
+  },
+  "dotWall": {
+    "surface": "dots",
+    "apertureDiameterDeg": 20,
+    "pointsPerSquareM": 400,
+    "pointDiameterM": 0.007,
+    "seed": 28719,
+    "pointColor": "#d3e6ef",
+    "wallColor": "#0e1522",
+    "sideColor": "#172233",
+    "backWallColor": "#0b111c",
+    "ceilingColor": "#1c2739",
+    "floorColor": "#121a28",
+    "backgroundColor": "#0e1522"
   }
 }

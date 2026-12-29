@@ -13,8 +13,13 @@ class Plane {
   setAttribute(key,value){this.attributes[key]=value}
 }
 class Stub {constructor(array){this.array=array}dispose(){}}
+class Buffer extends Stub {
+  constructor(){super();this.attributes={}}
+  setAttribute(key,value){this.attributes[key]=value}
+  setIndex(value){this.index=value}
+}
 global.AFRAME={THREE:process.env.TEST_THREE ? require(process.env.TEST_THREE) : {
-  Group,Mesh:Group,MeshBasicMaterial:Stub,CircleGeometry:Stub,PlaneGeometry:Plane,Vector3:Stub,BufferAttribute:Stub
+  Group,Mesh:Group,MeshBasicMaterial:Stub,CircleGeometry:Stub,PlaneGeometry:Plane,Vector3:class{constructor(x=0,y=0,z=0){this.set(x,y,z)}set(x,y,z){Object.assign(this,{x,y,z})}},BufferAttribute:Stub,BufferGeometry:Buffer,Float32BufferAttribute:Stub
 }};
 let group;
 global.document={querySelector:()=>({setObject3D(_,g){group=g},setAttribute(){},getAttribute(){return '#888'}})};
@@ -24,16 +29,29 @@ const wall=window.WhiteWallScene;
 const pose=x=>({position:{x,y:1.6+x,z:-x},orientation:{x:0,y:x,z:0,w:Math.sqrt(1-x*x)}});
 let offset;
 const xr={getReferenceSpace(){},getFrame:()=>({getViewerPose:()=>({transform:pose(offset)})})};
-for(const lock of ['world_locked','head_locked','world_locked']){
-  const head=lock==='head_locked';
-  wall.select('white_wall',{...require('./scene.json').whiteWall,lock});
+for(const [surface,lock] of [['white','world_locked'],['white','head_locked'],['white','world_locked'],
+                             ['dots','world_locked'],['dots','head_locked'],['dots','world_locked']]){
+  const head=lock==='head_locked',dots=surface==='dots';
+  const scene=require('./scene.json');
+  wall.select('white_wall',{...scene.whiteWall,...(dots?scene.dotWall:{}),lock});
   const [room,dot]=group.children;
-  assert.equal(room.children.length,6);
+  assert.equal(room.children.length,dots?7:6);
+  if(dots){
+    const cloud=room.children.find(m=>m.name==='dot-cloud');
+    const quads=cloud.geometry.attributes.position.array.length/12;
+    assert.ok(quads>40000&&quads<45000,'front/back/side/ceiling points at 400/m2');
+    assert.equal(cloud.geometry.attributes.uv.array.length/8,quads);
+    assert.equal(cloud.geometry.index.length/6,quads);
+    assert.equal(room.children.find(m=>m.name==='front').geometry.attributes.color,undefined,'flat dark panels');
+    assert.equal(group.children[1].visible,false,'no red dot: the blank aperture is the fixation place');
+  } else assert.equal(room.children.find(m=>m.name==='dot-cloud'),undefined);
   const panel=name=>room.children.find(m=>m.name===name);
   assert.equal(panel('ceiling').position.y,3);
   assert.equal(panel('floor').position.y,0);
-  const colors=panel('front').geometry.attributes.color.array;
-  assert.ok(Math.max(...colors)>Math.min(...colors));
+  if(!dots){
+    const colors=panel('front').geometry.attributes.color.array;
+    assert.ok(Math.max(...colors)>Math.min(...colors));
+  }
   for(offset of [.1,-.1]){
     wall.updatePose(xr);
     assert.equal(group.position.x,head?offset:0,'countdown');
@@ -64,4 +82,4 @@ for(const lock of ['world_locked','head_locked','world_locked']){
   assert.equal(group.visible,false);
   assert.equal(wall.position(),null);
 }
-console.log('PASS: world/head lock before and after START, room height, shadows and reset');
+console.log('PASS: white and dot-cloud walls: world/head lock before and after START, room height, shadows and reset');

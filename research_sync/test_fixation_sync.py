@@ -66,20 +66,21 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                         self.assertIn('後壁', (await receive(operator,'error'))['message'])
                         from .band_sweeps import PROFILES as BAND_PROFILES
                         from .experiment_stimuli import PROFILES as EXPERIMENT_PROFILES
-                        for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10','corridor_pitch_10deg_s','corridor_pitch_50deg_s','corridor_roll_10deg_s',*BAND_PROFILES,*EXPERIMENT_PROFILES,'white_world_locked','white_head_locked'):
+                        for condition in ('dot','none','spinner','multicosine','pilot_single_x1','pilot_single_x3','pilot_five_x1','pilot_five_x1p4','pilot_rest','study_multicosine10','corridor_pitch_10deg_s','corridor_pitch_50deg_s','corridor_roll_10deg_s',*BAND_PROFILES,*EXPERIMENT_PROFILES,'white_world_locked','white_head_locked','dots_world_locked','dots_head_locked'):
                             environment=(
-                                'white_wall' if condition.startswith('white_') else
+                                'white_wall' if condition.startswith(('white_','dots_')) else
                                 'grid_near' if condition=='pilot_rest' else
                                 'dot_room' if condition.startswith('study_pilot_') or condition=='study_ap_stepped_sine_10cm_s_up' else
                                 'corridor' if condition.endswith('_rest30s') else 'grid')
-                            if condition=='white_world_locked':
+                            if condition in ('white_world_locked','dots_world_locked'):
                                 await operator.send(json.dumps(dict(type='capture_height',environment=environment,condition=condition)))
                                 preview=(await receive(quest,'config'))['stimulus']
                                 self.assertEqual(preview['scene']['environment'],'white_wall')
+                                self.assertEqual(preview['scene']['whiteWall'].get('surface'),'dots' if condition.startswith('dots_') else None)
                                 request=await receive(quest,'capture_height')
                                 await quest.send(json.dumps(dict(type='height_result',request_id=request['request_id'],ok=True,height_m=1.55,q_s=1)))
                                 await asyncio.sleep(.15)
-                                for axis in ('x','y'):
+                                for axis in (('x','y') if condition=='white_world_locked' else ()):
                                     await operator.send(json.dumps(dict(type='adjust_aperture',axis=axis,step_cm=-1)))
                                     update=await receive(quest,'red_offset')
                                     self.assertEqual(update['x_cm'],-1)
@@ -100,7 +101,8 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                                 self.assertEqual(config['eye_height_m'],1.55)
                             self.assertEqual(config['scene']['frontWallDistanceM'],{'grid_near':1.5,'dot_room':1}.get(environment,3))
                             if environment=='white_wall':
-                                self.assertEqual(config['scene']['whiteWall']['lock'],condition[6:])
+                                self.assertEqual(config['scene']['whiteWall']['lock'],condition.split('_',1)[1])
+                                self.assertEqual(config['scene']['whiteWall'].get('surface'),'dots' if condition.startswith('dots_') else None)
                             if environment in ('white_wall','dot_room'):
                                 room=config['scene']['dotRoom']
                                 self.assertEqual((room['widthM'],room['heightM'],room['depthM'],room['apertureDiameterDeg']),(6,3,7,20))
@@ -112,7 +114,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                             expected_duration = 300 if condition == 'study_sweep300' else (
                                 90 if condition in ('multicosine','study_sweep90') else
                                 40 if condition.startswith('pilot_single') else
-                                100 if condition.startswith(('white_','pilot_five')) or condition in ('pilot_rest','study_multicosine10') or condition in BAND_PROFILES else 30)
+                                100 if condition.startswith(('white_','dots_','pilot_five')) or condition in ('pilot_rest','study_multicosine10') or condition in BAND_PROFILES else 30)
                             if condition in EXPERIMENT_PROFILES:
                                 expected_duration = EXPERIMENT_PROFILES[condition]['duration_s']
                             if condition.startswith('corridor_roll'):
