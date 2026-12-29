@@ -22,6 +22,9 @@ function applyScene(s={roomHeightM:3,roomSizeM:6,frontWallDistanceM:3,gridSpacin
   window.CorridorScene?.select(s.environment,s.corridor);
   window.WhiteWallScene?.select(s.environment,s.whiteWall,config.eye_height_m,config.red_x_cm,config.red_y_cm);
   window.DotRoomScene?.select(s.environment,s.dotRoom,config.eye_height_m);
+  if(s.environment==='dot_room'&&Number.isFinite(config.eye_height_m)){
+    window.DotRoomScene?.setEyeHeight(config.eye_height_m+(config.aperture_offset_cm??0)/100,(config.aperture_x_cm??0)/100);
+  }
   const w=s.roomSizeM,h=s.roomHeightM,d=s.frontWallDistanceM,g=s.gridSpacingM,z=w/2-d;
   const texture=s.gridLineWidthM===.05?'#grid-thick':'#grid-standard';
   for(const [id,width,height,position,rotation] of [
@@ -76,15 +79,14 @@ function checkReservation(activate){
     send({type:'blocked',trial_id:id,message:reason+' 準備後に再予約してください。'});ui(true);return;
   }
   if(activate&&late>=0&&ready()){
-    if(['dot_room','white_wall'].includes(config.scene?.environment)){
+    if(config.scene?.environment==='white_wall'&&config.scene.whiteWall.surface!=='dots'){
       const id=reservation.trial_id;
       try{
         const xr=scene().renderer.xr;
         const pose=xr.getFrame().getViewerPose(xr.getReferenceSpace());
         const height=pose?.transform.position.y;
         if(!Number.isFinite(height)||height<=.3||height>3||pose.emulatedPosition)throw new Error('Invalid XR pose');
-        if(config.scene.environment==='white_wall')window.WhiteWallScene.setEyeHeight(height);
-        else window.DotRoomScene.setEyeHeight(height+(config.aperture_offset_cm??0)/100,(config.aperture_x_cm??0)/100);
+        window.WhiteWallScene.setEyeHeight(height);
         send({type:'trial_height',trial_id:id,height_m:height,q_s:q});
       }catch(error){
         reservation=null;pendingStart=false;
@@ -161,7 +163,7 @@ function connect(){
   const socket=new WebSocket(url);ws=socket;probes.length=0;lastPong=-Infinity;config=null;
   socket.onopen=()=>{
     if(ws!==socket)return;attempt=0;
-    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v19',dot_room:!!window.DotRoomScene,white_wall:!!window.WhiteWallScene});
+    send({role:'quest',token,user_agent:navigator.userAgent,client_version:'pc-control-v20',dot_room:!!window.DotRoomScene,white_wall:!!window.WhiteWallScene});
     send({type:'capabilities',secure_context:window.isSecureContext,xr_available:!!navigator.xr,user_agent:navigator.userAgent});ui(true);
   };
   socket.onmessage=e=>{if(ws===socket)onMessage(e);};

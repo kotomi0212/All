@@ -14,6 +14,17 @@ from .control_app import ControlApp, SERVICE_VERSION
 from .recording import export_recording
 
 class ControlTests(unittest.TestCase):
+    def test_missing_height_offers_capture_before_reservation(self):
+        root=tk.Tk();root.withdraw();app=ControlApp(root)
+        try:
+            app.last_status=dict(eye_height_m=None)
+            app.condition.set(next(k for k,v in app.conditions.items() if v=='dots_world_locked'))
+            app.select_scene()
+            with patch('research_sync.control_app.messagebox.askokcancel',return_value=True), patch.object(app,'capture_height') as capture:
+                app.start()
+                capture.assert_called_once_with()
+        finally:root.destroy()
+
     def test_pilot_menu_and_dot_room_default(self):
         root=tk.Tk();root.withdraw();app=ControlApp(root)
         try:

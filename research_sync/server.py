@@ -258,7 +258,7 @@ async def run(args):
             if role=='quest' and 'quest' in peers.values():await ws.close(1008,'one Quest per session');return
             peers[ws]=role
             if hello.get('subscribe_status'):subscribers.add(ws)
-            if role=='quest':rtts.clear();state.update(quest_ar=hello.get('ar_client') is True,ar_ready=False,sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v19' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True,quest_white_wall=hello.get('white_wall') is True)
+            if role=='quest':rtts.clear();state.update(quest_ar=hello.get('ar_client') is True,ar_ready=False,sync_probes=0,quest_last_seen_s=time.perf_counter(),quest_software_current=hello.get('client_version')=='pc-control-v20' or args.allow_desktop_simulation,quest_dot_room=hello.get('dot_room') is True,quest_white_wall=hello.get('white_wall') is True)
             record('connected',role=role)
             await ws.send(json.dumps(dict(type='config',stimulus=config,start_delay_s=args.start_delay,vendor_enabled=bool(args.vendor_directory))))
             async for raw in ws:
@@ -415,11 +415,11 @@ async def run(args):
                                 await ws.send(json.dumps(dict(type='error',message='この条件では点群室の後壁が基準頭位置を通過します。情景を変更してください')));continue
                         scene_config.update(frontWallDistanceM=room['frontWallDistanceM'],
                                             roomSizeM=room['widthM'],roomHeightM=room['heightM'])
+                    if (environment=='dot_room' or (environment=='white_wall' and scene_config['whiteWall'].get('surface')=='dots')) and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll') and state['eye_height_m'] is None:
+                        await ws.send(json.dumps(dict(type='error',message='計測前に「目線高さを取得し直す」を押してください')));continue
                     config=next_config
                     state['participant']=participant
                     config['post_recording_s']=0 if condition=='static_vr' else 10
-                    if environment in ('dot_room','white_wall') and next_config['waveform'] not in ('corridor_pitch_pair','corridor_roll'):
-                        state.update(eye_height_m=None,eye_height_q_s=None)
                     config['eye_height_m']=state['eye_height_m'];config['eye_height_q_s']=state['eye_height_q_s']
                     config['scene']=scene_config
                     if config['waveform']=='corridor_pitch_pair':
@@ -436,6 +436,8 @@ async def run(args):
                             config['roll_axis_height_m']=state['eye_height_m']
                     config['scene']['environment']=environment
                     if environment=='white_wall':
+                        if scene_config['whiteWall'].get('surface')!='dots':
+                            config.update(eye_height_m=None,eye_height_q_s=None)
                         config.update(red_x_cm=state['red_x_cm'],red_y_cm=state['red_y_cm'])
                     if environment=='dot_room':
                         config.update(aperture_x_cm=state['aperture_x_cm'],aperture_offset_cm=state['aperture_offset_cm'])
@@ -448,9 +450,8 @@ async def run(args):
                     launch(prepare(identifier,role,delay))
                 elif kind=='trial_height' and role=='quest' and trial and msg.get('trial_id')==trial:
                     height=msg.get('height_m');q=msg.get('q_s')
-                    if config['scene']['environment'] not in ('dot_room','white_wall'):continue
+                    if config['scene']['environment']!='white_wall' or config['scene']['whiteWall'].get('surface')=='dots':continue
                     if not all(type(v) in (float,int) and math.isfinite(v) for v in (height,q)) or not .3<height<=3:continue
-                    state.update(eye_height_m=height,eye_height_q_s=q)
                     record('trial_height',trial_id=trial,height_m=height,q_s=q)
                 elif kind in ('stop','shutdown'):
                     if state['imu_checking']:imu_check_stop.set()

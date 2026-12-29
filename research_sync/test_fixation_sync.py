@@ -30,7 +30,7 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                     except OSError:await asyncio.sleep(.1)
                 else:self.fail('Server did not start')
                 async with quest:
-                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v19',white_wall=True,dot_room=True)))
+                    await quest.send(json.dumps(dict(role='quest',token='test',client_version='pc-control-v20',white_wall=True,dot_room=True)))
                     self.assertFalse((await receive(quest,'config'))['vendor_enabled'])
                     from .study_stimuli import available_conditions
                     with urlopen(f'http://127.0.0.1:{http}/operator.html',timeout=5) as response:
@@ -93,11 +93,12 @@ class FixationSyncTests(unittest.IsolatedAsyncioTestCase):
                                 self.assertEqual(config['scene']['corridor']['widthM'],4)
                             if environment=='white_wall':
                                 self.assertEqual((config['red_x_cm'],config['red_y_cm']),(-1,-1))
-                            if environment in ('white_wall','dot_room'):
+                            if condition.startswith('white_'):
                                 self.assertIsNone(config['eye_height_m'])
                                 await quest.send(json.dumps(dict(type='trial_height',trial_id=identifier,height_m=1.49,q_s=1.9)))
                                 config.update(eye_height_m=1.49,eye_height_q_s=1.9)
-                            elif condition in ('dot','spinner'):
+                            elif environment in ('dot_room','white_wall') or condition in ('dot','spinner'):
+                                self.assertEqual(config['eye_height_q_s'],1)
                                 self.assertEqual(config['eye_height_m'],1.55)
                             self.assertEqual(config['scene']['frontWallDistanceM'],{'grid_near':1.5,'dot_room':1}.get(environment,3))
                             if environment=='white_wall':

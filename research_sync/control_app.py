@@ -77,7 +77,7 @@ class ControlApp:
         self.condition_box.bind('<<ComboboxSelected>>',self.select_scene,add='+')
         height_row=ttk.Frame(frame);height_row.pack(fill='x',pady=5)
         self.height_button=ttk.Button(height_row,text='目線高さを取得し直す',command=self.capture_height,state='disabled')
-        self.height_button.pack(side='left');self.eye_height=tk.StringVar(value='点群室では刺激開始時に毎回自動取得')
+        self.height_button.pack(side='left');self.eye_height=tk.StringVar(value='計測前に目線高さを取得してください')
         ttk.Label(height_row,textvariable=self.eye_height).pack(side='left',padx=12)
         self.imu_button=ttk.Button(height_row,text='頭部IMUの信号確認',command=lambda:self.submit(self.command(dict(type='check_imu'))),state='disabled')
         self.imu_button.pack(side='left')
@@ -305,7 +305,7 @@ class ControlApp:
                     async for raw in ws:
                         msg=json.loads(raw)
                         if msg['type']=='system_status':self.last_status=msg;self.events.put(('status',msg))
-                        elif msg['type']=='error':self.events.put(('error',msg['message']))
+                        elif msg['type']=='error':self.events.put(('server_error',msg['message']))
             except Exception as error:
                 if not self.closing:self.events.put(('disconnected',str(error)))
             finally:self.ws=None
@@ -325,6 +325,15 @@ class ControlApp:
                 request.update(condition='passthrough_ar',environment='quest_passthrough')
             elif self.mode.get()=='static':
                 request.update(condition='static_vr')
+            condition=request['condition']
+            needs_height=(condition.startswith('dots_') or condition in ('dot','spinner') or
+                          (request['environment']=='dot_room' and not condition.startswith('corridor_')))
+            if needs_height and (self.last_status or {}).get('eye_height_m') is None:
+                if messagebox.askokcancel('予約前に目線高さが必要です',
+                        'Questを装着してVRに入り、正面を向いてください。OKで目線高さを取得します。\n'
+                        '高さを確認後、もう一度予約ボタンを押してください。',parent=self.root):
+                    self.capture_height()
+                return
             if not self.preview_mode:
                 from .named_recording import participant_info
                 request['participant']=participant_info(dict(subject=self.subject.get(),height_cm=self.height_cm.get(),trial_number=self.trial_number.get()))
@@ -385,11 +394,11 @@ class ControlApp:
         elif not force and s.get('quest_ar'):enabled=False
         height=s.get('eye_height_m');pending=s.get('height_pending',False)
         self.eye_height.set('取得中…' if pending else f'取得済み: {height:.3f} m（床基準）' if height is not None else '未取得（Questを装着し、VRに入ってから取得）')
-        if ENVIRONMENTS.get(self.environment.get())=='white_wall' and not pending:
+        if ENVIRONMENTS.get(self.environment.get())=='white_wall' and self.environment.get()!=DOT_WALL_LABEL and not pending:
             self.eye_height.set('赤点調整は目線高さを取得後に可能（開始時に再取得）')
-        if ENVIRONMENTS.get(self.environment.get())=='dot_room' and not pending:
-            label='点群室では刺激開始時に毎回自動取得'
-            if height is not None:label+=f'（直近 {height:.3f} m）'
+        if (ENVIRONMENTS.get(self.environment.get())=='dot_room' or self.environment.get()==DOT_WALL_LABEL) and not pending:
+            label='計測前に目線高さを取得してください'
+            if height is not None:label=f'目線高さ {height:.3f} m で固定（床基準）'
             self.eye_height.set(label)
         if passthrough:self.eye_height.set('Questの床基準で頭部の位置と角度を自動記録')
         self.height_button['state']='normal' if not force and not passthrough and not s.get('quest_ar') and self.connected and s['quest_software_current'] and s['quest_connected'] and not s['busy'] and not pending else 'disabled'
@@ -470,6 +479,8 @@ class ControlApp:
                 self.switching=False;self.set_modes_enabled(False)
                 self.connected=False;self.start_button['state']='disabled';self.imu_button['state']='disabled'
                 self.cards['imu'].set('未確認');self.phase.set('自動再接続中…')
+            elif kind=='server_error':
+                if not self.closing:messagebox.showerror('計測サーバーからのお知らせ',value,parent=self.root)
             elif kind=='error':
                 self.message.set(value);self.connect_button['state']='normal'
                 if self.switching:

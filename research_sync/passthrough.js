@@ -52,7 +52,7 @@ function receive(m) {
 }
 function connect() {
   socket=new WebSocket(url);
-  socket.onopen=()=>send({role:'quest',client_version:'pc-control-v19',ar_client:true,token,user_agent:navigator.userAgent});
+  socket.onopen=()=>send({role:'quest',client_version:'pc-control-v20',ar_client:true,token,user_agent:navigator.userAgent});
   socket.onmessage=e=>receive(JSON.parse(e.data));
   socket.onclose=e=>{
     trial=null;connected=false;probes.length=0;enter.disabled=true;
