@@ -109,8 +109,10 @@ def profile(condition):
     return copy.deepcopy(c)
 
 def available_conditions():
-    return {label: key for label, key in EXPERIMENT_LABELS.items()
-            if key.startswith('study_pilot_')}
+    conditions = {label: key for label, key in EXPERIMENT_LABELS.items()
+                  if key.startswith('study_pilot_')}
+    conditions.update({label: key for label, key in LABELS.items() if key == BANDLIMITED_30CM})
+    return conditions
 
 
 def supported_conditions():
