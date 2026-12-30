@@ -1,0 +1,2 @@
+Saved raw blocks=506
+Restored batch=10
