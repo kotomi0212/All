@@ -8,10 +8,12 @@ from .experiment_stimuli import LABELS as EXPERIMENT_LABELS, PROFILES as EXPERIM
 
 ROOT=Path(__file__).resolve().parent/'study_profiles'
 LOW_BAND_EQUAL_VELOCITY = 'study_multicosine5_equal_velocity_low_band'
+BANDLIMITED_30CM = 'study_bandlimited_005_05hz_equal_velocity_30cm'
 LABELS={
     '100秒 マルチコサイン10周波数（20秒×4周期）':'study_multicosine10',
     '10周波数 100秒・速度成分一定【最大加速度2.09 m/s²】':'study_multicosine10_equal_velocity',
     '5周波数 100秒・各速度3.7 cm/s（0.05–0.45 Hz）':LOW_BAND_EQUAL_VELOCITY,
+    '46周波数 100秒・速度成分一定・変位p-p 30 cm（0.05–0.50 Hz, 0.01 Hz刻み）':BANDLIMITED_30CM,
 }
 LABELS.update(BAND_LABELS)
 
@@ -40,6 +42,30 @@ def profile(condition):
         c['maxima'], violations = check_limits(c)
         if violations:
             raise ValueError('Stimulus exceeds configured bounds: ' + ', '.join(violations))
+        return c
+    if condition == BANDLIMITED_30CM:
+        from .low_band import LIMITS, check_limits, evaluate as lb_evaluate
+
+        # 0.05-0.50 Hz in 0.01 Hz steps (46 components), equal velocity amplitude per
+        # component, random phases (seed 0), 5 s quintic ramps, scaled so the whole
+        # 100 s displacement trace has a peak-to-peak range of exactly 0.30 m.
+        frequencies = np.round(np.arange(5, 51) * .01, 2)
+        phases = np.random.default_rng(0).uniform(0, 2 * np.pi, len(frequencies))
+        omega = 2 * np.pi * frequencies
+        c = dict(schema=4, waveform='pilot_acceleration_multicosine', condition=condition,
+                 enabled=True, fixation=None, duration_s=100, ramp_s=5, analysis_interval_s=[5, 95],
+                 frequencies_hz=frequencies.tolist(), phases_rad=phases.tolist(),
+                 acceleration_components_m_s2=omega.tolist())
+        x = lb_evaluate(np.linspace(0, 100, 50001), c)[0]
+        speed = .30 / (x.max() - x.min())
+        c.update(acceleration_components_m_s2=(speed * omega).tolist(), velocity_component_m_s=speed,
+                 target_displacement_pp_m=.30, engineering_limits=LIMITS,
+                 normalization='Equal per-component velocity; displacement peak-to-peak (whole 100 s incl. ramps) = 0.30 m',
+                 status='runnable_user_authorized',
+                 limit_override='Requested 30 cm p-p design; calculated velocity/acceleration peaks may exceed provisional limits',
+                 caution='Provisional engineering limits may be exceeded; human safety not established',
+                 note='0.01 Hz components over a 100 s period; 5 s ramps add sidebands, analysis core 5-95 s.')
+        c['maxima'], c['limit_violations'] = check_limits(c)
         return c
     if condition=='study_multicosine10_equal_velocity':
         from .low_band import BASE_A, LIMITS, check_limits

@@ -20,6 +20,7 @@ STIMULI.update(EXPERIMENT_FILENAMES)
 STIMULI.update({'study_multicosine10_x4':'100s_multicosine10_x4','study_five_x4':'100s_five_x4'})
 STIMULI.update({'study_multicosine10_equal_velocity':'100s_multicosine10_equal_velocity'})
 STIMULI['study_multicosine5_equal_velocity_low_band'] = '100s_multicosine5_equal_velocity_low_band'
+STIMULI['study_bandlimited_005_05hz_equal_velocity_30cm'] = '100s_bandlimited_005_05hz_equal_velocity_30cm'
 
 STIMULI.update({'pilot_rest':'60s_rest','pilot_five_x1p4':'100s_five_x1p4'})
 STIMULI.update({'corridor_pitch_10deg_s':'106s_wheel_pitch_10deg_s_pair_rest30s',

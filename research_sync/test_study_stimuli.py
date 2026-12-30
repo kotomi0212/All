@@ -271,6 +271,15 @@ console.log(JSON.stringify(t.map(time => [time-h,time,time+h].map(
         np.testing.assert_allclose([[v[k] for k in ('x','v','a')] for v in modern], expected, atol=1e-12)
         np.testing.assert_allclose([old[1][k] for k in ('x','v','a')], 0, atol=1e-12)
 
+    def test_bandlimited_30cm_profile(self):
+        condition='study_bandlimited_005_05hz_equal_velocity_30cm'
+        c=profile(condition)
+        self.assertTrue(c['enabled']);self.assertIn(condition,STIMULI);self.assertIn(condition,LABELS.values())
+        self.assertEqual(len(c['frequencies_hz']),46);self.assertEqual(c['duration_s'],100)
+        np.testing.assert_allclose(np.array(c['acceleration_components_m_s2'])/(2*np.pi*np.array(c['frequencies_hz'])),c['velocity_component_m_s'])
+        x=evaluate(np.linspace(0,100,50001),c)[0]
+        self.assertAlmostEqual(x.max()-x.min(),.30,places=4)
+
     def test_equal_velocity_profile_and_blocked_conditions(self):
         from .low_band import BASE_A, profile as pilot_profile
         condition='study_multicosine10_equal_velocity'
