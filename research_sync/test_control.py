@@ -25,19 +25,19 @@ class ControlTests(unittest.TestCase):
                 capture.assert_called_once_with()
         finally:root.destroy()
 
-    def test_pilot_menu_and_dot_room_default(self):
+    def test_condition_menu_and_dot_room_default(self):
         root=tk.Tk();root.withdraw();app=ControlApp(root)
         try:
-            self.assertEqual(len(app.conditions), 12)
-            self.assertEqual(sum(k.startswith('study_pilot_') for k in app.conditions.values()),8)
+            self.assertEqual(list(app.conditions.values()), [
+                'study_bandlimited_005_05hz_equal_velocity_30cm','dots_head_locked','dots_world_locked'])
             original=app.condition.get()
             for label,key in app.conditions.items():
                 if key.startswith(('white_','dots_')):
                     app.condition.set(label);app.select_scene()
                     self.assertTrue(app.environment.get().startswith('点群壁' if key.startswith('dots_') else '白壁'))
-                    self.assertTrue(app.environment_box.instate(['disabled']))
+                    self.assertFalse(hasattr(app,'environment_box'))
             app.condition.set(original);app.select_scene()
-            self.assertEqual(app.conditions[app.condition.get()], 'study_pilot_ap_single_sine_20cm_s_0.1hz_15cycles')
+            self.assertEqual(app.conditions[app.condition.get()], 'study_bandlimited_005_05hz_equal_velocity_30cm')
             self.assertTrue(app.environment.get().startswith('点群室'))
         finally:
             root.after_cancel(root.tk.call('after','info')[0])
@@ -100,15 +100,6 @@ class ControlTests(unittest.TestCase):
             s.update(imu_status='receiving',imu_live=True);app.show_status(s)
             self.assertEqual(app.cards['imu'].get(),'受信中')
             s.update(busy=False,quest_software_current=False);app.show_status(s);self.assertEqual(str(app.start_button['state']),'disabled')
-            app.force_box.invoke()
-            app.show_status(dict(s,quest_connected=False))
-            self.assertEqual(str(app.start_button['state']),'normal')
-            app.passthrough_box.invoke()
-            app.show_status(dict(s,quest_connected=False))
-            self.assertEqual(str(app.start_button['state']),'disabled')
-            app.show_status(dict(s,quest_software_current=True,quest_ar=True,ar_ready=True))
-            self.assertEqual(str(app.start_button['state']),'normal')
-            self.assertIn('パススルー',app.start_button['text'])
             app.vr_box.invoke()
             s.update(vendor_enabled=False,vendor_available=None,quest_software_current=True)
             app.preview_mode=True;app.show_status(s)
@@ -116,12 +107,12 @@ class ControlTests(unittest.TestCase):
             self.assertEqual(app.start_button['text'],'映像再生を予約')
             self.assertEqual(str(app.imu_button['state']),'disabled')
             self.assertEqual(str(app.participant_fields[0]['state']),'disabled')
-            app.environment.set('点群の無限廊下')
+            app.last_status=s
             app.subject.set('');app.height_cm.set('')
             with patch.object(app,'command',new=Mock()) as command, patch.object(app,'submit'):
                 app.start()
             request=command.call_args.args[0]
-            self.assertEqual(request['environment'],'corridor')
+            self.assertEqual(request['environment'],'dot_room')
             self.assertNotIn('participant',request)
             root.update()
         finally:root.destroy();app.loop.call_soon_threadsafe(app.loop.stop)

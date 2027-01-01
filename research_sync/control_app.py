@@ -17,23 +17,14 @@ from uuid import uuid4
 from websockets.asyncio.client import connect
 
 from . import SERVICE_VERSION, PC_TIMED_SCENES
-from .trial_stimuli import WHITE_TRIALS
 
 ROOT=Path(__file__).resolve().parent
 VENDOR=Path(r'C:\Program Files (x86)\テック技販\コムバランス制御ソフトウェア')
 ADB=Path(r'C:\Program Files\Meta Quest Developer Hub\resources\bin\adb.exe')
 HIDDEN=getattr(subprocess,'CREATE_NO_WINDOW',0)
-NEAR_GRID_LABEL='格子室（正面壁まで1.5 m・線幅5 cm）'
+DOT_ROOM_LABEL='点群室（正面1 m・左右各3 m・中央20°）'
 DOT_WALL_LABEL='点群壁（正面1.5 m・中央20°無点領域・目線高さ）'
-ENVIRONMENTS={
-    '従来の格子室':'grid',
-    NEAR_GRID_LABEL:'grid_near',
-    '点群室（正面1 m・左右各3 m・中央20°）':'dot_room',
-    '白壁＋赤点（正面1.5 m・直径2 cm・目線高さ）':'white_wall',
-    DOT_WALL_LABEL:'white_wall',
-    '電車の車窓（景色の自動スクロールなし）':'train',
-    '点群の無限廊下':'corridor',
-}
+ENVIRONMENTS={DOT_ROOM_LABEL:'dot_room', DOT_WALL_LABEL:'white_wall'}
 
 class ControlApp:
     def __init__(self,root):
@@ -47,7 +38,7 @@ class ControlApp:
         frame=ttk.Frame(root,padding=24);frame.pack(fill='both',expand=True)
         header=ttk.Frame(frame);header.pack(fill='x')
         ttk.Label(header,text='VR × ComBalance 計測',style='Title.TLabel').pack(side='left')
-        ttk.Label(frame,text='予備① 単一正弦波／予備② 0.2↔0.4 Hz 2周波スイープ ｜ USB接続 ｜ CSV保存',padding=(0,7)).pack(anchor='w')
+        ttk.Label(frame,text='46周波数刺激／点群の映像固定・空間固定 ｜ USB接続 ｜ CSV保存',padding=(0,7)).pack(anchor='w')
         ttk.Label(frame,text='初回だけQuest Browserで http://localhost:8443 を開き、VRボタンで入ってください。\n以後の開始・停止はこのPCで操作できます。',padding=(0,8)).pack(anchor='w')
         self.preference_path=ROOT/'recordings/naming_preferences.json'
         try:prefs=json.loads(self.preference_path.read_text(encoding='utf-8'))
@@ -63,17 +54,12 @@ class ControlApp:
             box=ttk.LabelFrame(cards,text=title,padding=12);box.grid(row=0,column=i,sticky='nsew',padx=4);cards.columnconfigure(i,weight=1)
             var=tk.StringVar(value='未接続');self.cards[key]=var;ttk.Label(box,textvariable=var,style='Card.TLabel').pack(anchor='w')
         from .study_stimuli import available_conditions
-        self.conditions={**available_conditions(), **WHITE_TRIALS}
+        self.conditions=available_conditions()
         self.condition=tk.StringVar(value=next(iter(self.conditions)))
         self.condition_box=ttk.Combobox(frame,textvariable=self.condition,values=list(self.conditions),state='readonly',width=56)
-        self.condition_box.configure(postcommand=lambda:self.root.after_idle(self.style_conditions))
-        self.condition_box.bind('<<ComboboxSelected>>',lambda _:self.condition_box.configure(
-            foreground='#888' if self.conditions[self.condition.get()]=='corridor_roll_10deg_s' else '#000'))
         self.condition_box.pack(anchor='w')
-        self.environment=tk.StringVar(value=next(label for label,key in ENVIRONMENTS.items() if key=='dot_room'))
-        ttk.Label(frame,text='情景').pack(anchor='w')
-        self.environment_box=ttk.Combobox(frame,textvariable=self.environment,values=[k for k in ENVIRONMENTS if k!=DOT_WALL_LABEL],state='readonly',width=56)
-        self.environment_box.pack(anchor='w')
+        self.environment=tk.StringVar(value=DOT_ROOM_LABEL)
+        ttk.Label(frame,textvariable=self.environment).pack(anchor='w')
         self.condition_box.bind('<<ComboboxSelected>>',self.select_scene,add='+')
         height_row=ttk.Frame(frame);height_row.pack(fill='x',pady=5)
         self.height_button=ttk.Button(height_row,text='目線高さを取得し直す',command=self.capture_height,state='disabled')
@@ -107,9 +93,6 @@ class ControlApp:
             button.pack(side='left',padx=8)
             return button
         self.vr_box=mode_button('vr','VR映像＋床反力')
-        self.static_box=mode_button('static','静止立位＋VR（100秒）')
-        self.passthrough_box=mode_button('passthrough_ar','パススルー＋頭部・床反力（100秒）')
-        self.force_box=mode_button('force_only','床反力のみ（100秒）')
         self.preview_box=mode_button('preview','VR映像のみ')
         self.mirror=None
         ttk.Button(header,text='Quest画面を開く',command=self.open_mirror).pack(side='right')
@@ -151,23 +134,9 @@ class ControlApp:
         check()
 
     def select_scene(self,event=None):
-        locked=self.conditions[self.condition.get()] in WHITE_TRIALS.values()
-        if locked:
-            if not hasattr(self,'previous_scene'):self.previous_scene=self.environment.get()
-            dots=self.conditions[self.condition.get()].startswith('dots_')
-            self.environment.set(DOT_WALL_LABEL if dots else next(k for k,v in ENVIRONMENTS.items() if v=='white_wall'))
-        elif hasattr(self,'previous_scene'):
-            self.environment.set(self.previous_scene)
-            del self.previous_scene
-        self.environment_box['state']='disabled' if locked else 'readonly'
+        condition=self.conditions[self.condition.get()]
+        self.environment.set(DOT_WALL_LABEL if condition.startswith('dots_') else DOT_ROOM_LABEL)
 
-    def style_conditions(self):
-        popdown=self.root.tk.call('ttk::combobox::PopdownWindow',self.condition_box)
-        self.root.tk.call('ttk::combobox::ConfigureListbox',self.condition_box)
-        listing=str(popdown)+'.f.l'
-        for i,key in enumerate(self.conditions.values()):
-            if key=='corridor_roll_10deg_s':
-                self.root.tk.call(listing,'itemconfigure',i,'-foreground','#888','-selectforeground','#888')
     def choose_folder(self):
         if self.connection_task is not None and not self.connection_task.done():return
         name=filedialog.askdirectory()
@@ -223,15 +192,12 @@ class ControlApp:
             await asyncio.to_thread(subprocess.run,[str(compiler),'/nologo','/target:exe','/reference:System.Web.Extensions.dll','/out:'+str(helper),str(source)],check=True,capture_output=True,creationflags=HIDDEN)
 
     def set_modes_enabled(self,enabled):
-        for button in (self.preview_box,self.static_box,self.vr_box,self.force_box,self.passthrough_box):
+        for button in (self.preview_box,self.vr_box):
             button['state']='normal' if enabled else 'disabled'
 
     def toggle_preview(self):
-        if self.mode.get() in ('vr','preview'):self.select_scene()
-        else:
-            self.condition_box['state']='disabled'
-            self.environment_box['state']='disabled' if self.mode.get() in (*PC_TIMED_SCENES,'passthrough_ar') else 'readonly'
-        if self.mode.get() in ('vr','preview'):self.condition_box['state']='readonly'
+        self.select_scene()
+        self.condition_box['state']='readonly'
         target=self.mode.get()=='preview'
         self.preview_requested.set(target)
         if self.connected and target==self.preview_mode and self.last_status:
@@ -416,7 +382,6 @@ class ControlApp:
         for field in self.participant_fields:field['state']='disabled' if preview or s['busy'] or self.review_busy else 'normal'
         self.reset_number['state']='disabled' if preview or s['busy'] or self.review_busy else 'normal'
         self.condition_box['state']='disabled' if static or force or passthrough or s['busy'] else 'readonly'
-        self.environment_box['state']='disabled' if force or passthrough or s['busy'] or (not static and self.conditions[self.condition.get()] in WHITE_TRIALS.values()) else 'readonly'
         self.folder_button['state']='disabled' if self.connected else 'normal'
         self.connect_button['state']='disabled' if locked else 'normal'
         self.start_button.configure(text='映像再生を予約' if preview else 'パススルー100秒を予約' if passthrough else '床反力100秒を予約' if force else '静止立位100秒を予約' if static else 'VR＋床反力を予約',

@@ -109,9 +109,10 @@ def profile(condition):
     return copy.deepcopy(c)
 
 def available_conditions():
-    conditions = {label: key for label, key in EXPERIMENT_LABELS.items()
-                  if key.startswith('study_pilot_')}
-    conditions.update({label: key for label, key in LABELS.items() if key == BANDLIMITED_30CM})
+    from .trial_stimuli import WHITE_TRIALS
+    conditions = {label: key for label, key in LABELS.items() if key == BANDLIMITED_30CM}
+    conditions.update({label: key for key in ('dots_head_locked', 'dots_world_locked') for label, value in WHITE_TRIALS.items()
+                       if key == value})
     return conditions
 
 

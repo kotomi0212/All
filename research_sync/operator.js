@@ -2,6 +2,11 @@
 const $=id=>document.getElementById(id);
 const token=new URLSearchParams(location.hash.slice(1)).get('token')||sessionStorage.getItem('vr-sync-token');
 if(!token){location.replace('/p');return;}sessionStorage.setItem('vr-sync-token',token);
+function selectScene(){
+  $('environment').value=$('condition').value.startsWith('dots_')?'white_wall':'dot_room';
+}
+$('condition').addEventListener('change',selectScene);
+selectScene();
 let ws;
 function status(s){
  $('quest').textContent=s.quest_connected?'接続済み':'未接続';$('vr').textContent=s.quest_xr&&s.quest_rendering?'描画中':'装着・VR待ち';
