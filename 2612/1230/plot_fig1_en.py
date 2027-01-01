@@ -8,7 +8,7 @@ def bx(x,y,w,h,t,fc="#fff",ec="k",fs=9):
     ax.text(x+w/2,y+h/2,t,ha="center",va="center",fontsize=fs,linespacing=1.4)
 def ar(x0,y0,x1,y1): ax.add_patch(FancyArrowPatch((x0,y0),(x1,y1),arrowstyle="-|>",mutation_scale=11,lw=1.2,color="#444"))
 bx(1,26,18,8,"(1) Head-fixed vs\nspace-fixed experiment",fc="#eef3fa")
-bx(23,26,18,8,"(2) Sensitivity test with\nsinusoidal / sweep stimuli",fc="#eef3fa")
+bx(23,26,18,8,"(2) Sensitivity test with\n46-freq. visual stimulus",fc="#eef3fa")
 bx(45,26,18,8,"(3) Hypothesis test",fc="#eef3fa")
 ar(19.5,30,22.5,30);ar(41.5,30,44.5,30)
 bx(1,15.5,18,7.5,"Band $f_1$ where head-fixed\namplitude is larger",fc="#fdecea",ec="#c0392b")
