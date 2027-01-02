@@ -1,0 +1,123 @@
+% lualatex で2回コンパイル
+\documentclass[a4paper,9pt,twocolumn]{ltjsarticle}
+\usepackage[top=10mm,bottom=10mm,left=12mm,right=12mm,columnsep=6mm]{geometry}
+\usepackage[haranoaji]{luatexja-preset}
+\usepackage{amsmath,amssymb,graphicx,booktabs,caption,float}
+\captionsetup{font=footnotesize,labelsep=quad,justification=raggedright,singlelinecheck=false,skip=2pt}
+\setlength{\textfloatsep}{5pt plus 2pt minus 2pt}\setlength{\floatsep}{4pt plus 2pt minus 2pt}\setlength{\intextsep}{4pt}
+\renewcommand{\figurename}{Fig.}\renewcommand{\tablename}{Table}
+\usepackage{titlesec}
+\titleformat{\section}{\bfseries\normalsize}{\thesection.}{0.5em}{}\titlespacing*{\section}{0pt}{1.6ex}{0.4ex}
+\titleformat{\subsection}{\bfseries\small}{\thesubsection}{0.5em}{}\titlespacing*{\subsection}{0pt}{1.2ex}{0.3ex}
+\setlength{\parindent}{1em}
+\begin{document}
+\twocolumn[{%
+\begin{center}
+{\small 2027-01-02}\\[1mm]
+{\Large 視覚感度の周波数特性に基づく自然立位動揺のモデル化}\\[0.5mm]
+{\large ―プレ実験(被験者1名)の解析結果―}\\[1.5mm]
+{\normalsize 瀬口 ことみ}
+\end{center}
+\vspace{1mm}
+\noindent\fbox{\parbox{0.975\textwidth}{\small\textbf{要約．}被験者1名(kishi, 2026-12-30)のプレ実験を，研究の流れ(Fig.~\ref{fig:flow})の4つの問い RQ1〜RQ4 に沿って解析した．
+(RQ1) 周波数を自由に探索するクラスター並べ替え検定では，空間固定の振幅が映像固定より小さくなる($R<1$)有意な帯域は検出されなかった(最小 $p=0.18$)．ただし 0.2〜0.4 Hz の帯域では，探索的に，空間固定が映像固定の約0.7倍だった(片側 $p=0.016$，3帯域 Holm 補正後 $p=0.048$)．
+(RQ2) 46周波数刺激に対するゲインは 0.10〜0.25 Hz で有意に検出され，0.19 Hz で最大(86 mm/(m/s))だった．
+(RQ3) この帯域内では空間固定が映像固定の0.60倍(片側 $p=0.052$)，帯域外では0.86倍(内外の差 $p=0.079$)で，両帯域が一致する傾向がみられたが，有意水準には届かなかった．
+(RQ4) 視覚フィードバックモデル $G=1/(1+C\,H_{\mathrm{vis}})$ は帯域内の振幅比の谷を，$H_{\mathrm{vis}}$ を用いない定数比より小さい誤差で再現したが，帯域外への外挿は不十分だった．
+被験者1名・各5試行であるため確証には至らず，本実験(約20名)で検証する．}}
+}]
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.88\textwidth]{doc_fig1_system.png}
+\caption{研究の流れ．実験1(映像固定 vs 空間固定)から帯域 $\Omega_1$，実験2(46周波数の視覚刺激)から帯域 $\Omega_2$ を求め，両者の一致(RQ3)と伝達関数 $G$ の構成(RQ4)を検証する．}\label{fig:flow}
+\end{figure*}
+
+\section{目的}
+自然立位の動揺における視覚の寄与を，感覚器を入力から推定量を得る推定器として捉え，その周波数特性から同定することを目指す．そのために，映像が頭部に固定される条件(映像固定)と空間に固定される条件(空間固定)を比べ，周波数 $f$ ごとの振幅比を式(\ref{eq:R})で定義する．
+\begin{equation}R(f)=\frac{A_{\mathrm{space}}(f)}{A_{\mathrm{head}}(f)}\label{eq:R}\end{equation}
+$R<1$ となる帯域を $\Omega_1$(RQ1)，46周波数の視覚刺激に対するゲイン線図 $H_{\mathrm{vis}}$ が有意となる帯域を $\Omega_2$(RQ2)とし，両者が一致するか(RQ3)，映像固定から空間固定への変化が $H_{\mathrm{vis}}$ の関数 $G$ として構成できるか(RQ4)を調べる．
+
+\section{方法}
+\textbf{計測．}被験者1名(kishi)，2026-12-30．床反力計の前後COP($Mx/Fz$，前方正，mm)を100 Hzで取得した．実験1は点群壁を提示し，映像固定5試行(002, 003, 006, 007, 010)と空間固定5試行(001, 004, 005, 008, 009)，各100 s．実験2は46周波数刺激の5試行(011, 012, 113, 114, 115．013は途中終了のため除外)，各100 s．
+
+\textbf{実験1の解析．}COP(平均除去)から 0.05 Hz 以下のドリフトを4次バターワース低域通過(零位相)で除去し，100 s のハン窓でFFTして振幅スペクトルを得た．周波数ごと(中心 0.06〜1.0 Hz，0.01 Hz 刻み)に 1/3 オクターブ幅の帯域RMSを試行ごとに求め，$R(f)$ は映像固定・空間固定の対数RMSの平均の差(幾何平均比)とした．検定は，各周波数の対数RMSの Welch $t$ を統計量とし，10試行を5対5に分ける全252通りの並べ替えを用いた片側クラスター検定(閾値 $t<-1.90$，クラスター質量は $|t|$ の和)とした．
+
+\textbf{実験2の刺激と解析．}刺激は 0.05〜0.50 Hz を 0.01 Hz 刻みにした46成分の和で，各成分の速度振幅を一定(9.0 mm/s)，位相をランダムとし，100 s，両端 5 s の滑らかなランプを付けた(Fig.~\ref{fig:stim})．速度のp-pは272 mm/s，変位のp-pは30 cm である．刺激速度を入力，COPを出力として，100 s 窓のFFT(0.01 Hz 刻みが各刺激成分に一致)から，試行をまたぐクロススペクトルを $\pm0.03$ Hz で平滑化して $H_{\mathrm{vis}}$ とコヒーレンスを求めた．コヒーレンスの95\%有意水準は $1-0.05^{1/(L-1)}=0.084$($L=35$)，ゲインの信頼区間は5試行の復元抽出(ブートストラップ，2000回)による95\%区間とした．
+
+\textbf{RQ3・RQ4．}RQ3では，実験2から定めた $\Omega_2$(0.10〜0.25 Hz)内で $R$ が1より小さいか，帯域外(0.25〜1.0 Hz)との差があるかを，同じ並べ替え検定(252通り，片側)で調べた．RQ4では，映像固定のCOPを $x_{\mathrm{h}}$ として，視覚による制御 $C(s)$ を付けた系 $x=x_{\mathrm{h}}/(1+C H_{\mathrm{vis}})$ を考え，式(\ref{eq:G})の $G$ の振幅を $R(f)$ に合わせた．
+\begin{equation}G(s)=\frac{1}{1+C(s)H_{\mathrm{vis}}(s)}\label{eq:G}\end{equation}
+制御器は $C=K$，$Ks$，$Ke^{-s\tau}$ の3種とし，比較として $H_{\mathrm{vis}}$ を使わない定数比 $c$ も用いた．フィット区間は $\Omega_2$，0.25〜0.50 Hz を検証区間とし，最小化した目的関数は $J=\sum_k\bigl[\ln R_k-\ln|G(j2\pi f_k)|\bigr]^2$ である．
+
+\section{結果}
+\subsection{実験1(RQ1)}
+映像固定・空間固定それぞれの中央値の試行(006, 004)のCOP生波形を Fig.~\ref{fig:drift} に示す．0.05 Hz 以下のドリフトが波形の大部分を占め，除去すると標準偏差は映像固定で 6.0$\to$3.2 mm，空間固定で 3.7$\to$2.4 mm になった．ドリフト除去後のスペクトル(Fig.~\ref{fig:fft})では，0.1〜0.35 Hz で映像固定のほうがやや大きい．
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.88\textwidth]{exp1_drift.png}
+\caption{実験1の代表試行のCOP前後(左: 生波形と 0.05 Hz 以下のドリフト，右: ドリフト除去後)．上段=映像固定(試行006)，下段=空間固定(試行004)．}\label{fig:drift}
+\end{figure*}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{exp1_fft_detrended.png}
+\caption{ドリフト除去後のCOP前後のFFT振幅(代表試行．太線=除去後，薄線=除去前)．}\label{fig:fft}
+\end{figure}
+
+振幅比 $R(f)$(Fig.~\ref{fig:ratio})は 0.12〜0.30 Hz で 0.5〜0.7 と1を下回り，最小は 0.2 Hz の 0.52 だった．しかし周波数を自由に探索するクラスター並べ替え検定では，閾値を超えたクラスターのうち最大のもの(0.19〜0.24 Hz)でも $p=0.18$ で，有意な帯域は検出されなかった(RQ1)．一方，0.2〜0.4 Hz の帯域では，探索的に，空間固定が映像固定の約0.7倍だった(片側 $p=0.016$，3帯域 Holm 補正後 $p=0.048$)．
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{exp1_ratio_cluster.png}
+\caption{振幅比 $R(f)$(上，帯=95\%区間)と各周波数の Welch $t$(下，橙=閾値を超えたクラスター)．有意なクラスターはなかった．}\label{fig:ratio}
+\end{figure}
+
+\subsection{実験2(RQ2)}
+刺激速度を Fig.~\ref{fig:stim} に示す．ゲイン線図(Fig.~\ref{fig:frf})は 0.10〜0.25 Hz で 45〜86 mm/(m/s) と大きく，0.19 Hz で最大(86 mm/(m/s)，95\%区間 64〜109)となり，0.3 Hz 以上では 10〜20 に低下した．コヒーレンスは 0.10〜0.25 Hz で有意水準 0.084 を超え(最大 0.30)，これを $\Omega_2$ とした(RQ2)．
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.88\textwidth]{exp2_stimulus_velocity.png}
+\caption{実験2の刺激速度(46周波数の重ね合わせ，0.05〜0.50 Hz・0.01 Hz 刻み，成分速度 9.0 mm/s 一定，100 s)．}\label{fig:stim}
+\end{figure*}
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{exp2_frf.png}
+\caption{実験2のゲイン線図(5試行，100 s 窓・$\pm0.03$ Hz 平滑化．帯=試行のブートストラップによる95\%区間)．}\label{fig:frf}
+\end{figure}
+
+\subsection{RQ3：$\Omega_1$ と $\Omega_2$ の一致}
+$\Omega_2$ は実験2から決めたため，実験1のデータで事前の帯域として検定できる．$\Omega_2$ 内の $R$ は 0.60(片側 $p=0.052$)，帯域外は 0.86 で，内外の差は $p=0.079$ だった(Fig.~\ref{fig:rq3})．$R$ の谷がゲインの山と同じ帯域に重なる傾向はあるが，有意水準には届かなかった．
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{exp2_rq3.png}
+\caption{$R(f)$(上)とゲイン線図(下)．橙=$\Omega_2$(0.10〜0.25 Hz)．}\label{fig:rq3}
+\end{figure}
+
+\subsection{RQ4：伝達関数 $G$ の構成}
+Table~\ref{tab:fit} と Fig.~\ref{fig:rq4} に結果を示す．フィット区間内では $C=Ks$ が最も誤差が小さく($J=0.26$)，$H_{\mathrm{vis}}$ を使わない定数比(0.40)より小さかった(AIC 7 小)．しかし検証区間では $C=Ks$ は制御なし($G=1$，0.19)より悪く，$C=K$ のみが制御なしより良かった(0.11)．単純な1つの $C$ では全帯域を説明できていない．なお，$K$ のブートストラップ95\%区間は 0.0001〜0.024 で，下限は0に近い．位相は用いていない．
+
+\begin{table}[t]\centering\footnotesize
+\caption{伝達関数 $G$ の当てはめ(フィット区間 0.10〜0.25 Hz，検証区間 0.26〜0.50 Hz)}\label{tab:fit}
+\begin{tabular}{lrrr}\toprule
+モデル & $J$ & AIC & 検証RMS誤差 [ln]\\\midrule
+制御なし($G=1$) & 3.71 & --- & 0.19\\
+定数比 $c$($H_{\mathrm{vis}}$ なし) & 0.40 & $-56.9$ & 0.31\\
+$C=K$ & 0.48 & $-54.2$ & \textbf{0.11}\\
+$C=Ks$ & \textbf{0.26} & $\mathbf{-63.9}$ & 0.37\\
+$C=Ke^{-s\tau}$ & 0.31 & $-59.2$ & 0.23\\\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.74\textwidth]{exp2_rq4.png}
+\caption{視覚フィードバックモデル $G=1/(1+CH_{\mathrm{vis}})$ による $R(f)$ の再現(橙=フィット区間，最小化 $J=\sum[\ln R-\ln|G|]^2$)．帯=ブートストラップ95\%区間($C=Ks$)．}\label{fig:rq4}
+\end{figure*}
+
+\section{考察と限界}
+\begin{itemize}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\item 被験者1名・各5試行であり，有意性は限定的である．周波数の自由探索では有意な帯域は得られず，0.2〜0.4 Hz の差は探索的な結果として扱う．$\Omega_2$ 内の検定($p=0.052$)も境界的である．
+\item 先行データの効果(比0.70)が真であれば，被験者約20名(各5試行，個人差のSD 0.4以下)で，Holm補正後でも検出力は93\%以上と見積もられる．効果が比0.80の場合は，個人差のSDが0.3で75\%である(被験者ごとの対数比を対応ありで検定した場合の見積もり)．12/29の別の2名(各条件2試行)では 0.2〜0.4 Hz の差が再現せず，個人差が大きい可能性がある．
+\item $R(f)$ は振幅比のみで，位相は未検証である．制御器 $C$ の構造と符号の解釈は本実験のデータで検討する．
+\item 刺激速度のピーク(約0.145 m/s)は，実装上の暫定上限(0.10 m/s)を超えており，人に対する安全性を確立したものではない．本実験の前に見直す必要がある．
+\end{itemize}
+
+\section{今後}
+本実験(約20名)で，事前に定めた帯域($\Omega_2$ 内外)の検定により $\Omega_1$ と $\Omega_2$ の一致を検証し，位相情報も用いて $G$ の構造を決める．
+\end{document}
